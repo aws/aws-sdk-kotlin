@@ -1,6 +1,0 @@
-{
-  "id": "4606982b-f6b0-4363-ac3c-be06c3c9d138",
-  "type": "feature",
-  "description": "Add support for presigning GetPart requests",
-  "module": "s3"
-}

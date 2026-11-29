@@ -133,6 +133,12 @@
             "brazilName": "AwsSdkKotlinAppconfig"
         },
         {
+            "sdkId": "AppConfigCloudExtension",
+            "namespace": "aws.sdk.kotlin.services.appconfigcloudextension",
+            "artifactName": "appconfigcloudextension",
+            "brazilName": "AwsSdkKotlinAppconfigcloudextension"
+        },
+        {
             "sdkId": "AppConfigData",
             "namespace": "aws.sdk.kotlin.services.appconfigdata",
             "artifactName": "appconfigdata",
@@ -149,6 +155,12 @@
             "namespace": "aws.sdk.kotlin.services.appintegrations",
             "artifactName": "appintegrations",
             "brazilName": "AwsSdkKotlinAppintegrations"
+        },
+        {
+            "sdkId": "AppMonetization",
+            "namespace": "aws.sdk.kotlin.services.appmonetization",
+            "artifactName": "appmonetization",
+            "brazilName": "AwsSdkKotlinAppmonetization"
         },
         {
             "sdkId": "AppRunner",
@@ -263,6 +275,12 @@
             "namespace": "aws.sdk.kotlin.services.backup",
             "artifactName": "backup",
             "brazilName": "AwsSdkKotlinBackup"
+        },
+        {
+            "sdkId": "Backup External",
+            "namespace": "aws.sdk.kotlin.services.backupexternal",
+            "artifactName": "backupexternal",
+            "brazilName": "AwsSdkKotlinBackupExternal"
         },
         {
             "sdkId": "Backup Gateway",
@@ -413,6 +431,12 @@
             "namespace": "aws.sdk.kotlin.services.clouddirectory",
             "artifactName": "clouddirectory",
             "brazilName": "AwsSdkKotlinClouddirectory"
+        },
+        {
+            "sdkId": "CloudExtensions",
+            "namespace": "aws.sdk.kotlin.services.cloudextensions",
+            "artifactName": "cloudextensions",
+            "brazilName": "AwsSdkKotlinCloudextensions"
         },
         {
             "sdkId": "CloudFormation",
@@ -683,6 +707,18 @@
             "namespace": "aws.sdk.kotlin.services.costandusagereportservice",
             "artifactName": "costandusagereportservice",
             "brazilName": "AwsSdkKotlinCostAndUsageReportService"
+        },
+        {
+            "sdkId": "CredentialBroker",
+            "namespace": "aws.sdk.kotlin.services.credentialbroker",
+            "artifactName": "credentialbroker",
+            "brazilName": "AwsSdkKotlinCredentialbroker"
+        },
+        {
+            "sdkId": "CredentialBroker Control",
+            "namespace": "aws.sdk.kotlin.services.credentialbrokercontrol",
+            "artifactName": "credentialbrokercontrol",
+            "brazilName": "AwsSdkKotlinCredentialbrokerControl"
         },
         {
             "sdkId": "Customer Profiles",
