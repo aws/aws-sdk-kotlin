@@ -8,7 +8,10 @@ package aws.sdk.kotlin.runtime.auth.credentials
 import aws.sdk.kotlin.runtime.auth.credentials.internal.credentials
 import aws.sdk.kotlin.runtime.http.interceptors.businessmetrics.AwsBusinessMetric
 import aws.sdk.kotlin.runtime.http.interceptors.businessmetrics.withBusinessMetric
+import aws.smithy.kotlin.runtime.auth.awscredentials.CallerHasValidCachedCredentials
 import aws.smithy.kotlin.runtime.auth.awscredentials.CredentialsRefreshBehavior
+import aws.smithy.kotlin.runtime.auth.awscredentials.isNonRecoverableCredentialsError
+import aws.smithy.kotlin.runtime.collections.attributesOf
 import aws.smithy.kotlin.runtime.http.Headers
 import aws.smithy.kotlin.runtime.http.HttpBody
 import aws.smithy.kotlin.runtime.http.HttpStatusCode
@@ -25,6 +28,7 @@ import kotlinx.coroutines.test.runTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFailsWith
+import kotlin.test.assertFalse
 import kotlin.test.assertTrue
 
 class SsoCredentialsProviderTest {
@@ -115,6 +119,38 @@ class SsoCredentialsProviderTest {
         }
         ex.message.shouldContain("The SSO session has expired")
         assertTrue(ex.sdkErrorMetadata.isNonRecoverable)
+    }
+
+    @Test
+    fun testExpiredLegacyTokenIsRecoverableWhileTheCachedCredentialsAreValid() = runTest {
+        val testClock = ManualClock(epoch = Instant.fromIso8601("2020-10-16T03:56:00Z"))
+        val contents = """
+        {
+            "accessToken": "a-token",
+            "expiresAt": "2020-10-16T03:51:00Z"
+        }
+        """
+        val key = getCacheFilename("https://expired-token")
+        val testPlatform = TestPlatformProvider.of(
+            env = mapOf("HOME" to "/home"),
+            fs = mapOf("/home/.aws/sso/cache/$key" to TestFile(contents)),
+        )
+        val provider = SsoCredentialsProvider(
+            accountId = "123456789",
+            roleName = "TestRole",
+            startUrl = "https://expired-token",
+            ssoRegion = "us-east-2",
+            httpClient = TestConnection(),
+            platformProvider = testPlatform,
+            clock = testClock,
+        )
+
+        val ex = assertFailsWith<ProviderConfigurationException> {
+            provider.resolve(attributesOf { CallerHasValidCachedCredentials to true })
+        }
+
+        ex.message.shouldContain("The SSO session has expired")
+        assertFalse(ex.isNonRecoverableCredentialsError(), "the cached role credentials still authorize requests")
     }
 
     @Test

@@ -96,7 +96,7 @@ public class SsoCredentialsProvider public constructor(
             ssoTokenProvider.resolve(attributes)
         } else {
             logger.trace { "Attempting to load token from file using legacy format" }
-            legacyLoadTokenFile()
+            legacyLoadTokenFile(attributes)
         }
 
         val telemetry = coroutineContext.telemetryProvider
@@ -145,10 +145,19 @@ public class SsoCredentialsProvider public constructor(
     }
 
     // non sso-session legacy token flow
-    private suspend fun legacyLoadTokenFile(): SsoToken {
+    private suspend fun legacyLoadTokenFile(attributes: Attributes): SsoToken {
         val token = readTokenFromCache(startUrl, platformProvider)
         val now = clock.now()
-        if (now > token.expiration) throw ProviderConfigurationException("The SSO session has expired. To refresh this SSO session run `aws sso login` with the corresponding profile.").nonRecoverable()
+        if (now > token.expiration) {
+            val message = "The SSO session has expired. To refresh this SSO session run `aws sso login` with the corresponding profile."
+            // A legacy token cannot be refreshed. While a credentials cache above still holds valid role credentials,
+            // they still authorize requests, so the failure is recoverable until they expire. The cache logs it, with this
+            // message, as a warning.
+            if (attributes.getOrNull(CallerHasValidCachedCredentials) == true) {
+                throw ProviderConfigurationException(message.removeSuffix("."))
+            }
+            throw ProviderConfigurationException(message).nonRecoverable()
+        }
 
         return token
     }
