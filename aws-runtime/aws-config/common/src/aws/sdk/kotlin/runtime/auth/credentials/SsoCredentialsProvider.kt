@@ -131,7 +131,9 @@ public class SsoCredentialsProvider public constructor(
             accessKeyId = checkNotNull(roleCredentials.accessKeyId) { "Expected accessKeyId in SSO roleCredentials response" },
             secretAccessKey = checkNotNull(roleCredentials.secretAccessKey) { "Expected secretAccessKey in SSO roleCredentials response" },
             sessionToken = roleCredentials.sessionToken,
-            expiration = Instant.fromEpochMilliseconds(roleCredentials.expiration),
+            // The model marks the field optional, and its default is 0: that means the response had no expiration, not
+            // credentials that expired in 1970.
+            expiration = roleCredentials.expiration.takeIf { it != 0L }?.let(Instant::fromEpochMilliseconds),
             PROVIDER_NAME,
             accountId = accountId,
             refreshBehavior = CredentialsRefreshBehavior.RefreshableWithStaticStability,

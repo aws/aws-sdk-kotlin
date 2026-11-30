@@ -194,6 +194,39 @@ class SsoCredentialsProviderTest {
     }
 
     @Test
+    fun testAResponseWithoutAnExpirationHasNoExpiration() = runTest {
+        // The field is optional in the model, whose default is 0: absent and 0 both mean no expiration.
+        listOf("", ", \"expiration\": 0").forEach { expirationField ->
+            val serviceResp = """{ "roleCredentials": { "accessKeyId": "AKID", "secretAccessKey": "secret", "sessionToken": "session-token"$expirationField } }"""
+            val engine = buildTestConnection {
+                expect(HttpResponse(HttpStatusCode.OK, Headers.Empty, HttpBody.fromBytes(serviceResp.encodeToByteArray())))
+            }
+            val contents = """
+            {
+                "accessToken": "a-token",
+                "expiresAt": "2020-10-16T05:20:00Z",
+                "startUrl": "https://no-expiration"
+            }
+            """
+            val testPlatform = TestPlatformProvider.of(
+                env = mapOf("HOME" to "/home"),
+                fs = mapOf("/home/.aws/sso/cache/${getCacheFilename("https://no-expiration")}" to TestFile(contents)),
+            )
+            val provider = SsoCredentialsProvider(
+                accountId = "123456789",
+                roleName = "TestRole",
+                startUrl = "https://no-expiration",
+                ssoRegion = "us-east-2",
+                httpClient = engine,
+                platformProvider = testPlatform,
+                clock = ManualClock(epoch = Instant.fromIso8601("2020-10-16T03:56:00Z")),
+            )
+
+            assertEquals(null, provider.resolve().expiration, "for `$expirationField`: missing, not 1970-01-01")
+        }
+    }
+
+    @Test
     fun testSuccess() = runTest {
         val expectedExpiration = Instant.fromIso8601("2020-10-16T04:30:00Z")
 
