@@ -229,6 +229,12 @@
             "brazilName": "AwsSdkKotlinArtifact"
         },
         {
+            "sdkId": "Assurance",
+            "namespace": "aws.sdk.kotlin.services.assurance",
+            "artifactName": "assurance",
+            "brazilName": "AwsSdkKotlinAssurance"
+        },
+        {
             "sdkId": "Athena",
             "namespace": "aws.sdk.kotlin.services.athena",
             "artifactName": "athena",
@@ -677,6 +683,12 @@
             "namespace": "aws.sdk.kotlin.services.connectscheduling",
             "artifactName": "connectscheduling",
             "brazilName": "AwsSdkKotlinConnectscheduling"
+        },
+        {
+            "sdkId": "Context",
+            "namespace": "aws.sdk.kotlin.services.context",
+            "artifactName": "context",
+            "brazilName": "AwsSdkKotlinContext"
         },
         {
             "sdkId": "Continuum",
