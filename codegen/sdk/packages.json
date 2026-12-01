@@ -103,6 +103,12 @@
             "brazilName": "AwsSdkKotlinAmplifybackend"
         },
         {
+            "sdkId": "AmplifyGen3",
+            "namespace": "aws.sdk.kotlin.services.amplifygen3",
+            "artifactName": "amplifygen3",
+            "brazilName": "AwsSdkKotlinAmplifygen3"
+        },
+        {
             "sdkId": "AmplifyUIBuilder",
             "namespace": "aws.sdk.kotlin.services.amplifyuibuilder",
             "artifactName": "amplifyuibuilder",
