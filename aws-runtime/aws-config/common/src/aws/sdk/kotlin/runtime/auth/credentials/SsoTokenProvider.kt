@@ -125,8 +125,15 @@ public class SsoTokenProvider(
 
     private suspend fun attemptRefresh(oldToken: SsoToken): SsoToken {
         coroutineContext.debug<SsoTokenProvider> { "attempting to refresh token for sso-session: $ssoSessionName" }
+        val result = try {
+            Result.success(refreshToken(oldToken))
+        } catch (ex: CancellationException) {
+            // The caller was cancelled: not a failed refresh, so it doesn't start the 30-second interval.
+            throw ex
+        } catch (ex: Exception) {
+            Result.failure(ex)
+        }
         lastRefreshAttempt.value = clock.now()
-        val result = runCatching { refreshToken(oldToken) }
         lastRefreshFailure.value = result.exceptionOrNull()
         return result
             .onSuccess { refreshed ->

@@ -8,8 +8,10 @@ package aws.sdk.kotlin.runtime.auth.credentials
 import aws.smithy.kotlin.runtime.http.Headers
 import aws.smithy.kotlin.runtime.http.HttpBody
 import aws.smithy.kotlin.runtime.http.HttpStatusCode
+import aws.smithy.kotlin.runtime.http.engine.HttpClientEngine
 import aws.smithy.kotlin.runtime.http.response.HttpResponse
 import aws.smithy.kotlin.runtime.httptest.TestConnection
+import aws.smithy.kotlin.runtime.httptest.TestEngine
 import aws.smithy.kotlin.runtime.httptest.buildTestConnection
 import aws.smithy.kotlin.runtime.time.Instant
 import aws.smithy.kotlin.runtime.time.ManualClock
@@ -22,6 +24,7 @@ import aws.smithy.kotlin.runtime.util.WriteType
 import io.kotest.matchers.string.shouldContain
 import kotlinx.coroutines.test.runTest
 import kotlinx.serialization.json.*
+import kotlin.coroutines.cancellation.CancellationException
 import kotlin.test.*
 import kotlin.time.Duration.Companion.minutes
 import kotlin.time.Duration.Companion.seconds
@@ -158,7 +161,7 @@ class SsoTokenProviderTest {
         HttpBody.fromBytes("""{"error":"invalid_grant"}""".encodeToByteArray()),
     )
 
-    private fun provider(cachedToken: String, engine: TestConnection, clock: ManualClock): SsoTokenProvider {
+    private fun provider(cachedToken: String, engine: HttpClientEngine, clock: ManualClock): SsoTokenProvider {
         val testPlatform = TestPlatformProvider.of(
             env = mapOf("HOME" to "/home"),
             fs = mapOf("/home/.aws/sso/cache/${getCacheFilename("test-session")}" to TestFile(cachedToken)),
@@ -188,6 +191,23 @@ class SsoTokenProviderTest {
         clock.advance(2.seconds)
         assertFailsWith<InvalidSsoTokenException> { tokenProvider.resolve() }
         assertEquals(2, engine.requests().size, "a refresh is attempted again once 30 seconds have passed")
+    }
+
+    @Test
+    fun testACancelledRefreshPropagatesAndDoesNotStartTheInterval() = runTest {
+        val clock = ManualClock(now)
+        val responses = buildTestConnection { expect(invalidGrant()) }
+        var calls = 0
+        val engine = TestEngine { context, request ->
+            calls++
+            if (calls == 1) throw CancellationException("the caller was cancelled")
+            responses.roundTrip(context, request)
+        }
+        val tokenProvider = provider(refreshableToken(expiresAt = now - 10.seconds), engine, clock)
+
+        assertFailsWith<CancellationException> { tokenProvider.resolve() }
+        assertFailsWith<InvalidSsoTokenException> { tokenProvider.resolve() }
+        assertEquals(2, calls, "a cancelled refresh is not a failed attempt, so the next resolution refreshes")
     }
 
     @Test
