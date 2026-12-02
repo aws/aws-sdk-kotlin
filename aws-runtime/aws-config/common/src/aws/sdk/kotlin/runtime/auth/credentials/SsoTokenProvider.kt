@@ -13,6 +13,8 @@ import aws.sdk.kotlin.runtime.auth.credentials.internal.ssooidc.model.CreateToke
 import aws.sdk.kotlin.runtime.config.AwsSdkSetting
 import aws.sdk.kotlin.runtime.config.profile.normalizePath
 import aws.smithy.kotlin.runtime.ErrorMetadata
+import aws.smithy.kotlin.runtime.auth.awscredentials.CallerHasValidCachedCredentials
+import aws.smithy.kotlin.runtime.auth.awscredentials.CredentialsProviderException
 import aws.smithy.kotlin.runtime.collections.Attributes
 import aws.smithy.kotlin.runtime.collections.emptyAttributes
 import aws.smithy.kotlin.runtime.config.resolve
@@ -32,6 +34,7 @@ import aws.smithy.kotlin.runtime.time.TimestampFormat
 import aws.smithy.kotlin.runtime.util.PlatformProvider
 import aws.smithy.kotlin.runtime.util.SingleFlightGroup
 import aws.smithy.kotlin.runtime.util.WriteType
+import kotlin.coroutines.cancellation.CancellationException
 import kotlin.coroutines.coroutineContext
 import kotlin.time.Duration
 import kotlin.time.Duration.Companion.seconds
@@ -93,15 +96,15 @@ public class SsoTokenProvider(
 
         // token is within expiry window
         if (token.canRefresh) {
-            return attemptRefresh(token)
+            return attemptRefresh(token, attributes)
         }
 
         return token.takeIf { clock.now() < it.expiration }?.also {
             coroutineContext.debug<SsoTokenProvider> { "cached token is not refreshable but still valid until ${it.expiration} for sso-session: $ssoSessionName" }
-        } ?: throwTokenExpired()
+        } ?: throwTokenExpired(attributes)
     }
 
-    private suspend fun attemptRefresh(oldToken: SsoToken): SsoToken {
+    private suspend fun attemptRefresh(oldToken: SsoToken, attributes: Attributes): SsoToken {
         coroutineContext.debug<SsoTokenProvider> { "attempting to refresh token for sso-session: $ssoSessionName" }
         val result = runCatching { refreshToken(oldToken) }
         return result
@@ -109,7 +112,7 @@ public class SsoTokenProvider(
             .getOrElse { cause ->
                 if (clock.now() >= oldToken.expiration) {
                     coroutineContext.error<SsoTokenProvider>(cause) { "token refresh failed" }
-                    throwTokenExpired(cause)
+                    throwTokenExpired(attributes, cause)
                 }
                 coroutineContext.debug<SsoTokenProvider> { "refresh token failed, original token is still valid until ${oldToken.expiration} for sso-session: $ssoSessionName, re-using" }
                 oldToken
@@ -122,18 +125,35 @@ public class SsoTokenProvider(
         try {
             val contents = serializeSsoToken(refreshed)
 
-            platformProvider.write(
+            platformProvider.writeFile(
                 filepath,
                 contents,
                 WriteType.OVERWRITE,
                 permissions = tokenFilePermissions.posixOctal,
             )
+        } catch (ex: CancellationException) {
+            throw ex
         } catch (ex: Exception) {
             coroutineContext.debug<SsoTokenProvider>(ex) { "failed to write refreshed token back to disk at $filepath" }
         }
     }
 
-    private fun throwTokenExpired(cause: Throwable? = null): Nothing = throw InvalidSsoTokenException("SSO token for sso-session: $ssoSessionName is expired", cause)
+    /**
+     * Raises the failure for an expired token that could not be refreshed. It needs the customer to sign in again, so
+     * it is non-recoverable, unless a credentials cache above still holds valid role credentials obtained with this
+     * token: those still authorize requests, so the failure is recoverable and the cache keeps using them, with the
+     * refresh backoff, until they expire.
+     */
+    private suspend fun throwTokenExpired(attributes: Attributes, cause: Throwable? = null): Nothing {
+        if (attributes.getOrNull(CallerHasValidCachedCredentials) == true) {
+            // The cache logs this failure, with its message, as a warning.
+            throw CredentialsProviderException(
+                "SSO token for sso-session: $ssoSessionName is expired and could not be refreshed; run `aws sso login` to start a new session",
+                cause,
+            )
+        }
+        throw InvalidSsoTokenException("SSO token for sso-session: $ssoSessionName is expired", cause)
+    }
 
     private suspend fun refreshToken(oldToken: SsoToken): SsoToken {
         val telemetry = coroutineContext.telemetryProvider
