@@ -1,8 +1,0 @@
-{
-    "id": "c8e9e80d-4739-4d95-a05a-738295a41a70",
-    "type": "feature",
-    "description": "Bump **smithy-kotlin** version to [**v1.7.18**](https://github.com/smithy-lang/smithy-kotlin/releases/tag/v1.7.18) to pick up opt-in HTTP/2 PING health checks for the OkHttp engines via `pingInterval`",
-    "issues": [
-        "https://github.com/aws/aws-sdk-kotlin/issues/2194"
-    ]
-}
