@@ -1,5 +1,13 @@
 # Changelog
 
+## [1.9.52] - 12/02/2026
+
+### Features
+* (**devopsagent**) AWS DevOps Agent adds Agent Space constellations, letting you link Agent Spaces as lead, member, dependency, or consumer so their agents can coordinate investigations across teams.
+* (**networkmanager**) Add new API operations for AWS Ops Agent for Networking, a networking specialist that runs inside AWS DevOps Agent to help you investigate and troubleshoot AWS networking issues. The new operations surface network security findings, look into network resources, manage network scope, and more.
+* (**rds**) Adding support for AuroraPostgreSQL Integrations with S3Tables, Aurora Branching, Aurora DB Cluster Groups, and Aurora Data groups.
+* [#2194](https://github.com/aws/aws-sdk-kotlin/issues/2194) Bump **smithy-kotlin** version to [**v1.7.18**](https://github.com/smithy-lang/smithy-kotlin/releases/tag/v1.7.18) to pick up opt-in HTTP/2 PING health checks for the OkHttp engines via `pingInterval`
+
 ## [1.9.51] - 12/01/2026
 
 ### Features
