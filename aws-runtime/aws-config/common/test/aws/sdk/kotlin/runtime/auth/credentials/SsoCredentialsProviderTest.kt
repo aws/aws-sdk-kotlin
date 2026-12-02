@@ -9,6 +9,7 @@ import aws.sdk.kotlin.runtime.auth.credentials.internal.credentials
 import aws.sdk.kotlin.runtime.http.interceptors.businessmetrics.AwsBusinessMetric
 import aws.sdk.kotlin.runtime.http.interceptors.businessmetrics.withBusinessMetric
 import aws.smithy.kotlin.runtime.auth.awscredentials.CallerHasValidCachedCredentials
+import aws.smithy.kotlin.runtime.auth.awscredentials.CallerOwnsCredentialsRefresh
 import aws.smithy.kotlin.runtime.auth.awscredentials.CredentialsRefreshBehavior
 import aws.smithy.kotlin.runtime.auth.awscredentials.isNonRecoverableCredentialsError
 import aws.smithy.kotlin.runtime.collections.attributesOf
@@ -146,7 +147,14 @@ class SsoCredentialsProviderTest {
         )
 
         val ex = assertFailsWith<ProviderConfigurationException> {
-            provider.resolve(attributesOf { CallerHasValidCachedCredentials to true })
+            // As called by a credentials cache above that holds valid role credentials. Without
+            // CallerOwnsCredentialsRefresh, the provider's own cache, which holds nothing, would answer instead.
+            provider.resolve(
+                attributesOf {
+                    CallerOwnsCredentialsRefresh to true
+                    CallerHasValidCachedCredentials to true
+                },
+            )
         }
 
         ex.message.shouldContain("The SSO session has expired")
