@@ -9,6 +9,7 @@ import aws.sdk.kotlin.runtime.auth.credentials.internal.credentials
 import aws.sdk.kotlin.runtime.http.interceptors.businessmetrics.AwsBusinessMetric
 import aws.sdk.kotlin.runtime.http.interceptors.businessmetrics.withBusinessMetric
 import aws.smithy.kotlin.runtime.auth.awscredentials.CredentialsProviderException
+import aws.smithy.kotlin.runtime.auth.awscredentials.CredentialsRefreshBehavior
 import aws.smithy.kotlin.runtime.http.Headers
 import aws.smithy.kotlin.runtime.http.HttpBody
 import aws.smithy.kotlin.runtime.http.HttpStatusCode
@@ -25,6 +26,7 @@ import kotlinx.coroutines.test.runTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFailsWith
+import kotlin.time.Duration.Companion.hours
 import kotlin.time.Duration.Companion.minutes
 
 private const val TOKEN_PATH = "token-path"
@@ -37,6 +39,7 @@ private val CREDENTIALS = credentials(
     StsTestUtils.EPOCH + 15.minutes,
     "WebIdentityToken",
     "1234567",
+    refreshBehavior = CredentialsRefreshBehavior.RefreshableWithStaticStability,
 ).withBusinessMetric(AwsBusinessMetric.Credentials.CREDENTIALS_STS_ASSUME_ROLE_WEB_ID)
 
 class StsWebIdentityCredentialsProviderTest {
@@ -148,6 +151,32 @@ class StsWebIdentityCredentialsProviderTest {
         assertEquals(CREDENTIALS, actual)
 
         testEngine.assertRequests(CallAsserter.MatchingBodies)
+    }
+
+    @Test
+    fun testCachesBetweenResolutions() = runTest {
+        // An hour of lifetime, so both resolutions below land well inside the refresh window. This provider has no
+        // injectable clock, so the expiration is stated relative to the real one.
+        val testEngine = buildTestConnection {
+            // A single expectation: a second `AssumeRoleWithWebIdentity` call would fail the assertion below.
+            expect(stsResponse(expiration = Instant.now() + 1.hours))
+        }
+
+        val testPlatform = TestPlatformProvider.of(
+            fs = mapOf(TOKEN_PATH to TestFile(TOKEN_VALUE)),
+        )
+
+        val provider = StsWebIdentityCredentialsProvider(
+            roleArn = StsTestUtils.ARN,
+            roleSessionName = StsTestUtils.SESSION_NAME,
+            webIdentityTokenFilePath = TOKEN_PATH,
+            region = StsTestUtils.REGION,
+            httpClient = testEngine,
+            platformProvider = testPlatform,
+        )
+
+        assertEquals(provider.resolve(), provider.resolve())
+        testEngine.assertRequests()
     }
 
     @Test
