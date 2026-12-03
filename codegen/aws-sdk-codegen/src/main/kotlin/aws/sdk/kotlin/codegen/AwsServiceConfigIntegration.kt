@@ -5,6 +5,7 @@
 package aws.sdk.kotlin.codegen
 
 import aws.smithy.kotlin.codegen.core.CodegenContext
+import aws.smithy.kotlin.codegen.core.KotlinDependency
 import aws.smithy.kotlin.codegen.core.RuntimeTypes
 import aws.smithy.kotlin.codegen.core.getContextValue
 import aws.smithy.kotlin.codegen.integration.AppendingSectionWriter
@@ -12,7 +13,9 @@ import aws.smithy.kotlin.codegen.integration.KotlinIntegration
 import aws.smithy.kotlin.codegen.integration.SectionWriterBinding
 import aws.smithy.kotlin.codegen.lang.KotlinTypes
 import aws.smithy.kotlin.codegen.model.asNullable
+import aws.smithy.kotlin.codegen.model.buildSymbol
 import aws.smithy.kotlin.codegen.model.knowledge.AwsSignatureVersion4
+import aws.smithy.kotlin.codegen.model.namespace
 import aws.smithy.kotlin.codegen.model.nullable
 import aws.smithy.kotlin.codegen.rendering.ServiceClientGenerator
 import aws.smithy.kotlin.codegen.rendering.protocol.HttpProtocolClientGenerator
@@ -24,6 +27,13 @@ import software.amazon.smithy.model.traits.HttpBearerAuthTrait
 
 class AwsServiceConfigIntegration : KotlinIntegration {
     companion object {
+        // runtime-core's internal blocking helper: runBlocking on JVM and Kotlin/Native, a placeholder on wasmJs
+        // (which has no runBlocking). Not in RuntimeTypes yet, so it is defined here.
+        private val runBlockingBridge = buildSymbol {
+            name = "runBlockingBridge"
+            namespace(KotlinDependency.CORE, "io.internal")
+        }
+
         // Override the region property registered by AWS protocol support
         val RegionProp: ConfigProperty = ConfigProperty {
             name = "region"
@@ -47,7 +57,7 @@ class AwsServiceConfigIntegration : KotlinIntegration {
                         "override val #1L: #2T? = (builder.#1L ?: #3T { builder.regionProvider?.getRegion() ?: #4T() })?.let { #5T(it) }",
                         prop.propertyName,
                         prop.symbol,
-                        RuntimeTypes.KotlinxCoroutines.runBlocking,
+                        runBlockingBridge,
                         AwsRuntimeTypes.Config.Region.resolveRegion,
                         AwsRuntimeTypes.Config.Region.validateRegion,
                     )

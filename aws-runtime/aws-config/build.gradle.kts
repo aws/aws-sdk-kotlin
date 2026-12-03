@@ -241,6 +241,8 @@ NOTE: We need the following tasks to depend on codegen for gradle caching/up-to-
 *
 * For Kotlin/Native, an additional dependency is introduced:
 * `compileKotlin<Platform>` (Type=KotlinNativeCompile) (e.g. compileKotlinLinuxX64)
+*
+* For wasmJs: `compileKotlinWasmJs` (Type=Kotlin2JsCompile)
 */
 tasks.withType<org.jetbrains.kotlin.gradle.tasks.KotlinCompile> {
     dependsOn(tasks.generateSmithyProjections)
@@ -259,6 +261,10 @@ tasks.withType<org.jetbrains.kotlin.gradle.tasks.KotlinNativeCompile> {
 }
 
 tasks.withType<org.jetbrains.kotlin.gradle.tasks.KotlinCompileCommon> {
+    dependsOn(tasks.generateSmithyProjections)
+}
+
+tasks.withType<org.jetbrains.kotlin.gradle.tasks.Kotlin2JsCompile> {
     dependsOn(tasks.generateSmithyProjections)
 }
 
