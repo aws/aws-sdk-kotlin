@@ -28,7 +28,7 @@ jobs:
         id: build
         env:
           GITHUB_REPOSITORY: ${{ github.repository }}
-          UPLOAD: 'true'
+          UPLOAD: ${{ github.repository == 'aws/aws-sdk-kotlin' }}
           RELEASE_METRICS: 'false'
           IDENTIFIER: ${{ github.ref_name }}
         uses: aws-actions/aws-codebuild-run-build@v1
@@ -38,6 +38,7 @@ jobs:
           env-vars-for-codebuild: GITHUB_REPOSITORY, UPLOAD, RELEASE_METRICS, IDENTIFIER
 
       - name: Process metrics
+        if: github.repository == 'aws/aws-sdk-kotlin'
         uses: aws/aws-kotlin-repo-tools/.github/actions/artifact-size-metrics/download-and-process@main
         with:
           download: 'true'
