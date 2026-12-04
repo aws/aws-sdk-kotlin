@@ -1747,6 +1747,12 @@
             "brazilName": "AwsSdkKotlinPartnercentralAccount"
         },
         {
+            "sdkId": "PartnerCentral Analytics",
+            "namespace": "aws.sdk.kotlin.services.partnercentralanalytics",
+            "artifactName": "partnercentralanalytics",
+            "brazilName": "AwsSdkKotlinPartnercentralAnalytics"
+        },
+        {
             "sdkId": "PartnerCentral Benefits",
             "namespace": "aws.sdk.kotlin.services.partnercentralbenefits",
             "artifactName": "partnercentralbenefits",
