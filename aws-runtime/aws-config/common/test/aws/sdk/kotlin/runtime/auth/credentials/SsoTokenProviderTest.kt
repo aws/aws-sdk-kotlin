@@ -5,6 +5,9 @@
 
 package aws.sdk.kotlin.runtime.auth.credentials
 
+import aws.smithy.kotlin.runtime.auth.awscredentials.CallerHasValidCachedCredentials
+import aws.smithy.kotlin.runtime.auth.awscredentials.isNonRecoverableCredentialsError
+import aws.smithy.kotlin.runtime.collections.attributesOf
 import aws.smithy.kotlin.runtime.http.Headers
 import aws.smithy.kotlin.runtime.http.HttpBody
 import aws.smithy.kotlin.runtime.http.HttpStatusCode
@@ -62,6 +65,58 @@ class SsoTokenProviderTest {
                 return CacheBehaviorTestCase(name, currentTime, cachedTokenJson, expectedToken, refreshResponse, expectedTokenWriteBack, expectedError)
             }
         }
+    }
+
+    private fun expiredRefreshableToken(failure: HttpStatusCode): Pair<SsoTokenProvider, TestPlatformProvider> {
+        val sessionName = "test-session"
+        val cachePath = "/home/.aws/sso/cache/${getCacheFilename(sessionName)}"
+        val contents = """
+        {
+            "startUrl": "https://d-123.awsapps.com/start",
+            "region": "us-west-2",
+            "accessToken": "cachedtoken",
+            "expiresAt": "2021-12-25T13:00:00Z",
+            "clientId": "clientid",
+            "clientSecret": "YSBzZWNyZXQ=",
+            "registrationExpiresAt": "2022-12-25T13:30:00Z",
+            "refreshToken": "cachedrefreshtoken"
+        }
+        """
+        val testPlatform = TestPlatformProvider.of(env = mapOf("HOME" to "/home"), fs = mapOf(cachePath to TestFile(contents)))
+        val httpClient = buildTestConnection {
+            // SSO OIDC is unavailable: the refresh fails transiently, and is retried by the client.
+            repeat(3) { expect(HttpResponse(failure, Headers.Empty, HttpBody.Empty)) }
+        }
+        val provider = SsoTokenProvider(
+            sessionName,
+            "start-url",
+            "sso-region",
+            0.seconds,
+            httpClient,
+            testPlatform,
+            ManualClock(Instant.fromIso8601("2021-12-25T13:30:00Z")),
+        )
+        return provider to testPlatform
+    }
+
+    @Test
+    fun testAnExpiredTokenThatCannotBeRefreshedIsNonRecoverable() = runTest {
+        val (provider, _) = expiredRefreshableToken(HttpStatusCode.ServiceUnavailable)
+
+        val ex = assertFailsWith<InvalidSsoTokenException> { provider.resolve(attributesOf { CallerHasValidCachedCredentials to false }) }
+
+        assertTrue(ex.isNonRecoverableCredentialsError(), "no valid cached credentials: the customer must sign in again")
+    }
+
+    @Test
+    fun testAnExpiredTokenThatCannotBeRefreshedIsRecoverableWhileTheCachedCredentialsAreValid() = runTest {
+        val (provider, _) = expiredRefreshableToken(HttpStatusCode.ServiceUnavailable)
+
+        val ex = assertFails { provider.resolve(attributesOf { CallerHasValidCachedCredentials to true }) }
+
+        assertFalse(ex.isNonRecoverableCredentialsError(), "the cached role credentials still authorize requests")
+        ex.message.shouldContain("could not be refreshed")
+        ex.message.shouldContain("aws sso login")
     }
 
     @Test
@@ -208,6 +263,23 @@ class SsoTokenProviderTest {
         assertFailsWith<CancellationException> { tokenProvider.resolve() }
         assertFailsWith<InvalidSsoTokenException> { tokenProvider.resolve() }
         assertEquals(2, calls, "a cancelled refresh is not a failed attempt, so the next resolution refreshes")
+    }
+
+    @Test
+    fun testAnExpiredTokenBetweenRefreshAttemptsIsRecoverableWhileTheCachedCredentialsAreValid() = runTest {
+        val clock = ManualClock(now)
+        val engine = buildTestConnection { expect(invalidGrant()) }
+        val tokenProvider = provider(refreshableToken(expiresAt = now - 10.seconds), engine, clock)
+        val validCached = attributesOf { CallerHasValidCachedCredentials to true }
+
+        assertFails { tokenProvider.resolve(validCached) }
+        clock.advance(5.seconds)
+        val ex = assertFails { tokenProvider.resolve(validCached) }
+        assertEquals(1, engine.requests().size, "no refresh within 30 seconds of the last attempt")
+        assertFalse(ex.isNonRecoverableCredentialsError(), "the cached role credentials still authorize requests")
+
+        val withoutCached = assertFailsWith<InvalidSsoTokenException> { tokenProvider.resolve() }
+        assertTrue(withoutCached.isNonRecoverableCredentialsError())
     }
 
     @Test
