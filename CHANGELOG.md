@@ -1,5 +1,30 @@
 # Changelog
 
+## [1.9.53] - 12/04/2026
+
+### Features
+* (**appfabric**) Documentation update release for AWS service
+* (**applicationinsights**) Documentation update release for AWS service
+* (**controlcatalog**) Documentation update release for AWS service
+* (**customerprofiles**) Amazon Connect Customer Profiles now supports domain replication for Amazon Connect Global Resiliency. Use CreateDomainReplicaDefinition, GetDomainReplicaDefinition, UpdateDomainReplicaDefinition, and ListDomainReplicaDefinitions to replicate a domain's configuration to the paired Region.
+* (**efs**) We are changing the encryption controls for new file systems to always create encrypted file systems. Starting in December 2026, all new file systems created will be encrypted.
+* (**groundstation**) Documentation update release for AWS service
+* (**invoicing**) Add Zip as an AWS-supported 3rd party procurement portal.
+* (**marketplacecatalog**) This release enhances the ListEntities API to support new filter value of Amend for TargetAgreementIntent for the Offer entity type.
+* (**marketplacereporting**) This release adds data subscription APIs to Marketplace Reporting. Sellers can create and manage subscriptions that deliver their marketplace reporting datasets to an Amazon S3 bucket they own.
+* (**medialive**) AWS Elemental MediaLive adds a visibility mask (Vmask) profile with presets for Irdeto AB watermarking on CMAF Ingest and MediaPackage v2 outputs, adds frequency mode and initial offset controls to the Custom profile, and adds support for Dolby Vision profile 8.4 (HLG) in H.265 outputs.
+* (**medicalimaging**) Documentation update release for AWS service
+* (**partnercentralanalytics**) This release adds the Partner Central Analytics API. AWS Partners can create and manage data subscriptions that deliver Partner Central analytics datasets to an Amazon S3 bucket they own.
+* (**quicksight**) Adds support for new capability configurations.
+* (**wickr**) Adds support for tagging AWS Wickr networks through the Wickr Admin SDK, including tag-on-create and operations to add, remove, and list resource tags.
+
+### Fixes
+* (**aws-config**) Refresh a cached SSO token through the SSO OIDC service at most once every 30 seconds. Between attempts, a still-valid token keeps being used and an expired one raises `InvalidSsoTokenException`, instead of calling `CreateToken` again on every resolution
+
+### Documentation
+* (**connect**) Updating workspace visibility in docs for end customer workspace launch
+* (**connecthealth**) Documentation update for EncounterContext.unstructuredContext. The description now covers its two uses, background context the service uses to generate the clinical documentation after the session, and the optional periodontal exam setup block for real-time periodontal chart events (preview).
+
 ## [1.9.52] - 12/02/2026
 
 ### Features
