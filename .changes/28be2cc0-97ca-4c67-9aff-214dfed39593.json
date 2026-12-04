@@ -1,5 +1,0 @@
-{
-    "id": "28be2cc0-97ca-4c67-9aff-214dfed39593",
-    "type": "misc",
-    "description": "Add placeholder wasmJs implementations and a CI compile job so the runtime modules build for the opt-in wasmJs target"
-}
