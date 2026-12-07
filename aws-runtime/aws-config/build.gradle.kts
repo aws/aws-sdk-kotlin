@@ -235,37 +235,17 @@ smithyBuild {
 /*
 NOTE: We need the following tasks to depend on codegen for gradle caching/up-to-date checks to work correctly:
 
-* `compileKotlinJvm` (Type=KotlinCompile)
-* `compileKotlinMetadata` (Type=KotlinCompileCommon)
+* Every Kotlin compilation task (Type=KotlinCompilationTask), e.g. `compileKotlinJvm`, `compileKotlinMetadata`,
+*   `compileKotlinLinuxX64`, `compileKotlinWasmJs`
 * `sourcesJar` and `jvmSourcesJar` (Type=org.gradle.jvm.tasks.Jar)
-*
-* For Kotlin/Native, an additional dependency is introduced:
-* `compileKotlin<Platform>` (Type=KotlinNativeCompile) (e.g. compileKotlinLinuxX64)
-*
-* For wasmJs: `compileKotlinWasmJs` (Type=Kotlin2JsCompile)
 */
-tasks.withType<org.jetbrains.kotlin.gradle.tasks.KotlinCompile> {
+tasks.withType<org.jetbrains.kotlin.gradle.tasks.KotlinCompilationTask<*>> {
     dependsOn(tasks.generateSmithyProjections)
 
     compilerOptions {
         // generated sts/sso credential providers have quite a few warnings
         allWarningsAsErrors.set(false)
     }
-}
-
-tasks.withType<org.jetbrains.kotlin.gradle.tasks.KotlinNativeCompile> {
-    dependsOn(tasks.generateSmithyProjections)
-    compilerOptions {
-        allWarningsAsErrors.set(false)
-    }
-}
-
-tasks.withType<org.jetbrains.kotlin.gradle.tasks.KotlinCompileCommon> {
-    dependsOn(tasks.generateSmithyProjections)
-}
-
-tasks.withType<org.jetbrains.kotlin.gradle.tasks.Kotlin2JsCompile> {
-    dependsOn(tasks.generateSmithyProjections)
 }
 
 tasks.withType<org.gradle.jvm.tasks.Jar> {
