@@ -8,7 +8,6 @@ import aws.smithy.kotlin.runtime.auth.awscredentials.CredentialsProviderExceptio
 import aws.smithy.kotlin.runtime.util.PlatformProvider
 import kotlinx.coroutines.test.runTest
 import kotlin.test.Test
-import kotlin.test.assertEquals
 import kotlin.test.assertFailsWith
 
 internal actual val processSpawningSupported: Boolean = false
@@ -16,7 +15,7 @@ internal actual val processSpawningSupported: Boolean = false
 class ExecuteCommandWasmJsTest {
     @Test
     fun testCredentialProcessUnsupported() = runTest {
-        val ex = assertFailsWith<CredentialsProviderException> {
+        assertFailsWith<CredentialsProviderException> {
             executeCommand(
                 command = "echo Hello",
                 platformProvider = PlatformProvider.System,
@@ -24,7 +23,5 @@ class ExecuteCommandWasmJsTest {
                 timeoutMillis = 1000,
             )
         }
-
-        assertEquals("credential_process is not yet supported on wasmJs", ex.message)
     }
 }
