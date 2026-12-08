@@ -2347,6 +2347,12 @@
             "brazilName": "AwsSdkKotlinSsmSap"
         },
         {
+            "sdkId": "Startups",
+            "namespace": "aws.sdk.kotlin.services.startups",
+            "artifactName": "startups",
+            "brazilName": "AwsSdkKotlinStartups"
+        },
+        {
             "sdkId": "Storage Gateway",
             "namespace": "aws.sdk.kotlin.services.storagegateway",
             "artifactName": "storagegateway",
