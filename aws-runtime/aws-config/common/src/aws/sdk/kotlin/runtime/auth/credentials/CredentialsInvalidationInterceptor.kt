@@ -17,6 +17,7 @@ import aws.smithy.kotlin.runtime.http.request.HttpRequest
 import aws.smithy.kotlin.runtime.http.response.HttpResponse
 import aws.smithy.kotlin.runtime.telemetry.logging.debug
 import aws.smithy.kotlin.runtime.telemetry.logging.warn
+import kotlin.coroutines.cancellation.CancellationException
 import kotlin.coroutines.coroutineContext
 
 /**
@@ -69,6 +70,8 @@ public class CredentialsInvalidationInterceptor(
                 if (provider is RefreshAwareCredentialsProvider) {
                     ex.sdkErrorMetadata.attributes[CredentialsMarkedForRefresh] = true
                 }
+            } catch (ex: CancellationException) {
+                throw ex
             } catch (invalidationFailure: Exception) {
                 // an implementation is not expected to throw here, so log loudly enough that the bug gets reported —
                 // but never let invalidation bookkeeping replace the service error the caller needs to see
