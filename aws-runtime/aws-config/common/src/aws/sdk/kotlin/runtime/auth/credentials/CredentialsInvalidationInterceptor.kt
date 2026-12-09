@@ -9,12 +9,17 @@ import aws.sdk.kotlin.runtime.InternalSdkApi
 import aws.sdk.kotlin.runtime.http.retries.CredentialsMarkedForRefresh
 import aws.smithy.kotlin.runtime.SdkBaseException
 import aws.smithy.kotlin.runtime.ServiceErrorMetadata
+import aws.smithy.kotlin.runtime.auth.awscredentials.CredentialsRefreshBehavior
+import aws.smithy.kotlin.runtime.auth.awscredentials.CredentialsRefreshBehaviorKey
 import aws.smithy.kotlin.runtime.auth.awscredentials.RefreshAwareCredentialsProvider
 import aws.smithy.kotlin.runtime.client.ResponseInterceptorContext
 import aws.smithy.kotlin.runtime.http.interceptors.HttpInterceptor
 import aws.smithy.kotlin.runtime.http.operation.HttpOperationContext
 import aws.smithy.kotlin.runtime.http.request.HttpRequest
 import aws.smithy.kotlin.runtime.http.response.HttpResponse
+import aws.smithy.kotlin.runtime.identity.Identity
+import aws.smithy.kotlin.runtime.identity.IdentityProvider
+import aws.smithy.kotlin.runtime.identity.IdentityProviderChain
 import aws.smithy.kotlin.runtime.telemetry.logging.debug
 import aws.smithy.kotlin.runtime.telemetry.logging.warn
 import kotlin.coroutines.cancellation.CancellationException
@@ -67,7 +72,7 @@ public class CredentialsInvalidationInterceptor(
         if (identity != null && provider != null) {
             try {
                 provider.invalidate(identity)
-                if (provider is RefreshAwareCredentialsProvider) {
+                if (provider.canRefresh() && identity.isRefreshable()) {
                     ex.sdkErrorMetadata.attributes[CredentialsMarkedForRefresh] = true
                 }
             } catch (ex: CancellationException) {
@@ -84,3 +89,20 @@ public class CredentialsInvalidationInterceptor(
         return context.response
     }
 }
+
+/**
+ * Whether invalidating this provider can lead to refreshed credentials: it caches and refreshes them itself, or it is a
+ * chain with a member that does. A chain forwards the invalidation to every member.
+ */
+private fun IdentityProvider.canRefresh(): Boolean = when (this) {
+    is RefreshAwareCredentialsProvider -> true
+    is IdentityProviderChain<*, *> -> anyProvider { it is RefreshAwareCredentialsProvider }
+    else -> false
+}
+
+/**
+ * Whether the rejected credentials can be refreshed at all. Credentials their provider declares not refreshable, such as
+ * static keys from the environment or a profile, would come back unchanged, so a retry would be signed with the same
+ * rejected key and only spend retry quota.
+ */
+private fun Identity.isRefreshable(): Boolean = attributes.getOrNull(CredentialsRefreshBehaviorKey) != CredentialsRefreshBehavior.NonRefreshable
