@@ -316,7 +316,7 @@ class SsoTokenProviderTest {
             fs = mapOf("/home/.aws/sso/cache/${getCacheFilename("test-session")}" to TestFile(refreshableToken(expiresAt = now - 10.seconds))),
         )
         val readOnlyPlatform = object : PlatformProvider by testPlatform {
-            override fun write(path: String, data: ByteArray, writeType: WriteType, mustExist: Boolean, permissions: String?) {
+            override suspend fun writeFile(path: String, data: ByteArray, writeType: WriteType, mustExist: Boolean, permissions: String?) {
                 error("read-only file system")
             }
         }
