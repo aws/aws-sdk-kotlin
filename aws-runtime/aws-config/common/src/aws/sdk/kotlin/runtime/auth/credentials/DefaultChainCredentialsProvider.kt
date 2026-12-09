@@ -17,6 +17,9 @@ import aws.smithy.kotlin.runtime.identity.Identity
 import aws.smithy.kotlin.runtime.io.Closeable
 import aws.smithy.kotlin.runtime.io.closeIfCloseable
 import aws.smithy.kotlin.runtime.util.PlatformProvider
+import kotlinx.atomicfu.atomic
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
 
 /**
  * Default AWS credential provider chain used by most AWS SDKs.
@@ -93,16 +96,37 @@ public class DefaultChainCredentialsProvider constructor(
 /**
  * Wrapper around [StsWebIdentityCredentialsProvider] that delays any exceptions until [resolve] is invoked.
  * This allows it to be part of the default chain and any failures result in the chain to move onto the next provider.
+ *
+ * The wrapped provider is created on the first resolution that can create it, from the environment at that point, and
+ * reused after that: it caches and refreshes its credentials, so creating it again on every resolution would discard
+ * that cache. The web identity token file it names is still read on every refresh, so a rotated token is picked up.
+ * Until it can be created, for example while the environment does not configure web identity, each resolution tries
+ * again and fails, so the default chain moves on.
  */
 public class StsWebIdentityProvider(
     public val platformProvider: PlatformProvider = PlatformProvider.System,
     public val httpClient: HttpClientEngine? = null,
     public val region: String? = null,
-) : CloseableCredentialsProvider {
-    override suspend fun resolve(attributes: Attributes): Credentials {
-        val wrapped = StsWebIdentityCredentialsProvider.fromEnvironment(platformProvider = platformProvider, httpClient = httpClient, region = region)
-        return wrapped.resolve(attributes).withBusinessMetric(AwsBusinessMetric.Credentials.CREDENTIALS_ENV_VARS_STS_WEB_ID_TOKEN)
+) : CloseableCredentialsProvider,
+    RefreshAwareCredentialsProvider {
+    private val wrapped = atomic<StsWebIdentityCredentialsProvider?>(null)
+    private val wrappedMu = Mutex()
+
+    private suspend fun wrapped(): StsWebIdentityCredentialsProvider = wrapped.value ?: wrappedMu.withLock {
+        wrapped.value ?: StsWebIdentityCredentialsProvider.fromEnvironment(
+            platformProvider = platformProvider,
+            httpClient = httpClient,
+            region = region,
+        ).also { wrapped.value = it }
     }
 
-    override fun close() { }
+    override suspend fun resolve(attributes: Attributes): Credentials = wrapped().resolve(attributes).withBusinessMetric(AwsBusinessMetric.Credentials.CREDENTIALS_ENV_VARS_STS_WEB_ID_TOKEN)
+
+    override suspend fun invalidate(rejectedIdentity: Identity) {
+        wrapped.value?.invalidate(rejectedIdentity)
+    }
+
+    override fun close() {
+        wrapped.value?.close()
+    }
 }
