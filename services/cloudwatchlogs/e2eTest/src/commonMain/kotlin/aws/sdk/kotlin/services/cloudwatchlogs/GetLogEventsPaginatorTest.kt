@@ -11,7 +11,6 @@ import aws.sdk.kotlin.services.cloudwatchlogs.paginators.getLogEventsPaginated
 import aws.smithy.kotlin.runtime.io.use
 import aws.smithy.kotlin.runtime.time.Instant
 import aws.smithy.kotlin.runtime.time.epochMilliseconds
-import aws.smithy.kotlin.runtime.util.Uuid
 import kotlinx.coroutines.*
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.test.runTest
@@ -19,6 +18,7 @@ import kotlin.test.Test
 import kotlin.test.assertTrue
 import kotlin.time.Duration.Companion.milliseconds
 import kotlin.time.Duration.Companion.seconds
+import kotlin.uuid.Uuid
 
 private const val MESSAGES_PER_BATCH = 100
 private const val BATCHES = 10
