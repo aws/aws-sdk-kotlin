@@ -9,9 +9,14 @@ import aws.sdk.kotlin.runtime.http.retries.CredentialsMarkedForRefresh
 import aws.smithy.kotlin.runtime.ServiceErrorMetadata
 import aws.smithy.kotlin.runtime.ServiceException
 import aws.smithy.kotlin.runtime.auth.awscredentials.Credentials
+import aws.smithy.kotlin.runtime.auth.awscredentials.CredentialsProviderChain
+import aws.smithy.kotlin.runtime.auth.awscredentials.CredentialsRefreshBehavior
+import aws.smithy.kotlin.runtime.auth.awscredentials.CredentialsRefreshBehaviorKey
 import aws.smithy.kotlin.runtime.auth.awscredentials.RefreshAwareCredentialsProvider
+import aws.smithy.kotlin.runtime.auth.awscredentials.copy
 import aws.smithy.kotlin.runtime.client.ResponseInterceptorContext
 import aws.smithy.kotlin.runtime.collections.Attributes
+import aws.smithy.kotlin.runtime.collections.attributesOf
 import aws.smithy.kotlin.runtime.http.operation.HttpOperationContext
 import aws.smithy.kotlin.runtime.http.request.HttpRequest
 import aws.smithy.kotlin.runtime.http.response.HttpResponse
@@ -81,6 +86,32 @@ class CredentialsInvalidationInterceptorTest {
         assertFailsWith<CancellationException> {
             CredentialsInvalidationInterceptor().modifyBeforeAttemptCompletion(context(Result.failure(serviceException("ExpiredToken")), credentials, cancelled))
         }
+    }
+
+    @Test
+    fun testMarksTheFailureWhenAChainContainsAProviderThatCaches() = runTest {
+        // A customer's chain of SDK providers: the chain forwards the invalidation to every member.
+        val ex = serviceException("ExpiredToken")
+        val caching = RecordingCachingProvider()
+        val chain = CredentialsProviderChain(StaticCredentialsProvider(credentials), caching)
+
+        CredentialsInvalidationInterceptor().modifyBeforeAttemptCompletion(context(Result.failure(ex), credentials, chain))
+
+        assertEquals(credentials, caching.rejected)
+        assertEquals(true, ex.sdkErrorMetadata.attributes.getOrNull(CredentialsMarkedForRefresh))
+    }
+
+    @Test
+    fun testDoesNotMarkTheFailureForCredentialsThatCannotBeRefreshed() = runTest {
+        // Static keys, for example from the environment through the default chain: a retry would re-sign the same key.
+        val ex = serviceException("ExpiredToken")
+        val static = credentials.copy(attributes = attributesOf { CredentialsRefreshBehaviorKey to CredentialsRefreshBehavior.NonRefreshable })
+        val provider = RecordingCachingProvider()
+
+        CredentialsInvalidationInterceptor().modifyBeforeAttemptCompletion(context(Result.failure(ex), static, provider))
+
+        assertEquals(static, provider.rejected, "still invalidated")
+        assertNull(ex.sdkErrorMetadata.attributes.getOrNull(CredentialsMarkedForRefresh), "but not retried")
     }
 
     @Test
