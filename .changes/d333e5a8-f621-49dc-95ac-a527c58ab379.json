@@ -1,0 +1,5 @@
+{
+    "id": "d333e5a8-f621-49dc-95ac-a527c58ab379",
+    "type": "bugfix",
+    "description": "Bump **smithy-kotlin** version to [**v1.7.19**](https://github.com/smithy-lang/smithy-kotlin/releases/tag/v1.7.19) to pick up enforced socket read and write timeouts in `CrtHttpEngine`, rejection of non-`http` proxy URLs, and a fix for response checksum validation when a body is read again after reaching the end"
+}
