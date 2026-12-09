@@ -216,7 +216,7 @@ class ImdsCredentialsProviderTest {
     }
 
     @Test
-    fun testAssumeRoleUnauthorizedAccessIsNonRecoverable() = runTest {
+    fun testAssumeRoleUnauthorizedAccessIsRecoverable() = runTest {
         val testClock = ManualClock()
 
         val connection = buildTestConnection {
@@ -254,7 +254,8 @@ class ImdsCredentialsProviderTest {
         )
 
         val ex = assertFailsWith<ProviderConfigurationException> { provider.resolve() }
-        assertTrue(ex.sdkErrorMetadata.isNonRecoverable)
+        ex.message.shouldContain("trust relationship")
+        assertFalse(ex.sdkErrorMetadata.isNonRecoverable, "cached IMDS credentials keep being served")
     }
 
     @Test
