@@ -146,7 +146,12 @@ public class SsoTokenProvider(
             }
             .getOrElse { cause ->
                 if (clock.now() >= oldToken.expiration) {
-                    coroutineContext.error<SsoTokenProvider>(cause) { "token refresh failed" }
+                    // While the cache holds valid credentials the failure is recoverable, and the cache logs it.
+                    if (attributes.getOrNull(CallerHasValidCachedCredentials) == true) {
+                        coroutineContext.debug<SsoTokenProvider>(cause) { "token refresh failed" }
+                    } else {
+                        coroutineContext.error<SsoTokenProvider>(cause) { "token refresh failed" }
+                    }
                     throwTokenExpired(attributes, cause)
                 }
                 coroutineContext.debug<SsoTokenProvider> { "refresh token failed, original token is still valid until ${oldToken.expiration} for sso-session: $ssoSessionName, re-using" }

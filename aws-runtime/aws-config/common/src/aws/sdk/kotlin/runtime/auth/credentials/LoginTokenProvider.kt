@@ -17,6 +17,7 @@ import aws.sdk.kotlin.runtime.auth.credentials.internal.signin.withConfig
 import aws.sdk.kotlin.runtime.config.AwsSdkSetting
 import aws.sdk.kotlin.runtime.config.profile.normalizePath
 import aws.smithy.kotlin.runtime.auth.awscredentials.CallerHasCachedCredentials
+import aws.smithy.kotlin.runtime.auth.awscredentials.CallerHasValidCachedCredentials
 import aws.smithy.kotlin.runtime.auth.awscredentials.CallerOwnsCredentialsRefresh
 import aws.smithy.kotlin.runtime.auth.awscredentials.CallerRejectedAccessKeyId
 import aws.smithy.kotlin.runtime.auth.awscredentials.Credentials
@@ -154,7 +155,12 @@ internal class LoginTokenProvider(
                 coroutineContext.debug<LoginTokenProvider> { "refresh token failed, original token is still valid until ${token.expiresAt} for login-session: $loginSessionName, re-using" }
                 return token
             }
-            coroutineContext.error<LoginTokenProvider>(e) { "token refresh failed" }
+            // While the cache holds valid credentials, it logs this failure itself.
+            if (attributes.getOrNull(CallerHasValidCachedCredentials) == true) {
+                coroutineContext.debug<LoginTokenProvider>(e) { "token refresh failed" }
+            } else {
+                coroutineContext.error<LoginTokenProvider>(e) { "token refresh failed" }
+            }
             throwTokenExpired(e)
         }
     }
