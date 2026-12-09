@@ -33,7 +33,7 @@ private val INVALIDATION_ERROR_CODES = setOf("ExpiredToken", "ExpiredTokenExcept
  * Signals credential invalidation back to the identity provider when a target service rejects the credentials that
  * signed the request.
  *
- * Registered per client. Does not change the response the caller sees. When the provider that resolved the credentials
+ * Registered on each operation by codegen. Does not change the response the caller sees. When the provider that resolved the credentials
  * caches them ([RefreshAwareCredentialsProvider]), the exception is marked with [CredentialsMarkedForRefresh] so the
  * retry policy retries the request, which then resolves refreshed credentials. A provider that does not cache cannot
  * refresh in response, so a retry would be signed with the same rejected credentials and is not attempted.
