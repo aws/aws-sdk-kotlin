@@ -19,8 +19,10 @@ import aws.smithy.kotlin.runtime.identity.Identity
 import aws.smithy.kotlin.runtime.identity.IdentityProvider
 import aws.smithy.kotlin.runtime.operation.ExecutionContext
 import kotlinx.coroutines.test.runTest
+import kotlin.coroutines.cancellation.CancellationException
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertFailsWith
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
 
@@ -67,6 +69,18 @@ class CredentialsInvalidationInterceptorTest {
         CredentialsInvalidationInterceptor().modifyBeforeAttemptCompletion(context(Result.failure(ex), credentials, RecordingProvider()))
 
         assertNull(ex.sdkErrorMetadata.attributes.getOrNull(CredentialsMarkedForRefresh))
+    }
+
+    @Test
+    fun testCancellationDuringInvalidationIsNotSwallowed() = runTest {
+        val cancelled = object : RefreshAwareCredentialsProvider {
+            override suspend fun resolve(attributes: Attributes): Credentials = error("not needed for test")
+            override suspend fun invalidate(rejectedIdentity: Identity) = throw CancellationException("the caller was cancelled")
+        }
+
+        assertFailsWith<CancellationException> {
+            CredentialsInvalidationInterceptor().modifyBeforeAttemptCompletion(context(Result.failure(serviceException("ExpiredToken")), credentials, cancelled))
+        }
     }
 
     @Test
