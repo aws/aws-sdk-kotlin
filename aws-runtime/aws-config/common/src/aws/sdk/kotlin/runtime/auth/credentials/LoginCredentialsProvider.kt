@@ -13,10 +13,10 @@ import aws.smithy.kotlin.runtime.auth.awscredentials.Credentials
 import aws.smithy.kotlin.runtime.auth.awscredentials.CredentialsProvider
 import aws.smithy.kotlin.runtime.collections.Attributes
 import aws.smithy.kotlin.runtime.http.engine.HttpClientEngine
+import aws.smithy.kotlin.runtime.io.internal.runBlockingBridge
 import aws.smithy.kotlin.runtime.telemetry.logging.logger
 import aws.smithy.kotlin.runtime.time.Clock
 import aws.smithy.kotlin.runtime.util.PlatformProvider
-import kotlinx.coroutines.runBlocking
 import kotlin.coroutines.coroutineContext
 
 /**
@@ -60,7 +60,7 @@ public class LoginCredentialsProvider public constructor(
     private val clock: Clock = Clock.System,
 ) : CloseableCredentialsProvider {
     private val cacheDirectory = resolveCacheDir(platformProvider)
-    private val client = runBlocking { signinClient(region, httpClient) }
+    private val client = runBlockingBridge { signinClient(region, httpClient) }
 
     override suspend fun resolve(attributes: Attributes): Credentials {
         val logger = coroutineContext.logger<LoginCredentialsProvider>()

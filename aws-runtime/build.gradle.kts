@@ -66,10 +66,9 @@ subprojects {
         compilerOptions {
             jvmTarget.set(JvmTarget.JVM_1_8)
             freeCompilerArgs.add("-Xjdk-release=1.8")
-            freeCompilerArgs.add("-Xexpect-actual-classes")
         }
     }
-    tasks.withType<org.jetbrains.kotlin.gradle.tasks.KotlinNativeCompile> {
+    tasks.withType<org.jetbrains.kotlin.gradle.tasks.KotlinCompilationTask<*>> {
         compilerOptions {
             freeCompilerArgs.add("-Xexpect-actual-classes")
         }
