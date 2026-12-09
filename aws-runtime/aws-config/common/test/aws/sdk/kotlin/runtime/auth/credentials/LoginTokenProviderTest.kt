@@ -290,6 +290,51 @@ class LoginTokenProviderTest {
         assertEquals("eu-central-1", json["signInRegion"]?.jsonPrimitive?.content)
         assertEquals("new_refresh", json["refreshToken"]?.jsonPrimitive?.content)
     }
+
+    @Test
+    fun testRefreshWithoutRefreshTokenFails() = assertRefreshFailsWithMissingField(
+        missingField = "refreshToken",
+        responseBody = """
+        {"accessToken":{"accessKeyId":"NEWKEY","secretAccessKey":"newSecret","sessionToken":"newSession"},
+        "tokenType":"aws_sigv4","expiresIn":900}
+        """,
+    )
+
+    @Test
+    fun testRefreshWithoutAccessTokenFails() = assertRefreshFailsWithMissingField(
+        missingField = "accessToken",
+        responseBody = """{"tokenType":"aws_sigv4","refreshToken":"new_refresh","expiresIn":900}""",
+    )
+
+    private fun assertRefreshFailsWithMissingField(missingField: String, responseBody: String) = runTest {
+        val loginSessionName = "arn:aws:sts::012345678910:assumed-role/Admin/admin"
+        val filename = getLoginCacheFilename(loginSessionName)
+        val cachePath = "/home/.aws/login/cache/$filename"
+        val originalToken = tokenJson()
+        val testPlatform = TestPlatformProvider.of(
+            env = mapOf("HOME" to "/home"),
+            fs = mapOf(cachePath to TestFile(originalToken)),
+        )
+        val httpClient = buildTestConnection {
+            expect(HttpResponse(HttpStatusCode.OK, Headers.Empty, HttpBody.fromBytes(responseBody.encodeToByteArray())))
+        }
+        val tokenProvider = LoginTokenProvider(
+            loginSessionName = loginSessionName,
+            region = "us-west-2",
+            refreshBufferWindow = 0.seconds,
+            httpClient = httpClient,
+            platformProvider = testPlatform,
+            clock = ManualClock(Instant.fromIso8601("2025-11-19T00:00:00Z")),
+            cacheDirectory = resolveCacheDir(testPlatform),
+            client = signinClient("us-west-2", providedHttpClient = httpClient),
+        )
+
+        val ex = assertFailsWith<InvalidLoginTokenException> { tokenProvider.resolve() }
+        assertTrue(generateSequence<Throwable>(ex) { it.cause }.any { it.message?.contains("missing `$missingField`") == true })
+
+        val cached = assertNotNull(testPlatform.readFileOrNull(cachePath)).decodeToString()
+        assertEquals(Json.parseToJsonElement(originalToken), Json.parseToJsonElement(cached))
+    }
 }
 
 // Note to implementer: these test cases are copied from SEP: https://code.amazon.com/packages/AwsDrSeps/blobs/aadc5f3e3212c3b0a29a2ab6b1ce8dc548f7cfff/--/seps/accepted/shared/login/login-provider-test-cases.json
