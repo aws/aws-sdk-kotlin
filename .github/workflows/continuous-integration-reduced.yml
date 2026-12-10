@@ -85,8 +85,11 @@ jobs:
       - name: Publish reduced Smithy Kotlin to Maven Local
         working-directory: './smithy-kotlin'
         run: |
-          ./gradlew publishToMavenLocal # publish full size and reduced JARs
-          ./gradlew replaceMavenLocalFullSizeJars # reduce JARs become the default
+          ./gradlew publishToMavenLocal
+          # Branches that still publish reduced JARs with the "optimized" classifier need them copied over the full-size JARs
+          if ./gradlew -q tasks --all | grep -qE '^replaceMavenLocalFullSizeJars( |$)'; then
+            ./gradlew replaceMavenLocalFullSizeJars
+          fi
 
       # The checked out Smithy Kotlin version might be a SNAPSHOT version e.g. in cross repo features (and include builds are off).
       - name: Depend on checked out Smithy Kotlin version
