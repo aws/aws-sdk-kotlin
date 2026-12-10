@@ -1411,12 +1411,6 @@
             "brazilName": "AwsSdkKotlinLocation"
         },
         {
-            "sdkId": "LookoutEquipment",
-            "namespace": "aws.sdk.kotlin.services.lookoutequipment",
-            "artifactName": "lookoutequipment",
-            "brazilName": "AwsSdkKotlinLookoutequipment"
-        },
-        {
             "sdkId": "MPA",
             "namespace": "aws.sdk.kotlin.services.mpa",
             "artifactName": "mpa",
@@ -1877,12 +1871,6 @@
             "namespace": "aws.sdk.kotlin.services.pricingplanmanager",
             "artifactName": "pricingplanmanager",
             "brazilName": "AwsSdkKotlinPricingPlanManager"
-        },
-        {
-            "sdkId": "Proton",
-            "namespace": "aws.sdk.kotlin.services.proton",
-            "artifactName": "proton",
-            "brazilName": "AwsSdkKotlinProton"
         },
         {
             "sdkId": "QApps",
