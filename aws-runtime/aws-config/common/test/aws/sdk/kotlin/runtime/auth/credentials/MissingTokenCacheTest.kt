@@ -17,14 +17,14 @@ import kotlin.test.assertTrue
 class MissingTokenCacheTest {
     @Test
     fun testMissingSsoTokenCacheIsNonRecoverable() = runTest {
-        val ex = assertFailsWith<ProviderConfigurationException> { readTokenFromCache("start-url", TestPlatformProvider()) }
+        val ex = assertFailsWith<ProviderConfigurationException> { readTokenFromCache("start-url", TestPlatformProvider.of()) }
         assertTrue(ex.sdkErrorMetadata.isNonRecoverable)
     }
 
     @Test
     fun testMissingLoginTokenCacheIsNonRecoverable() = runTest {
         val ex = assertFailsWith<ProviderConfigurationException> {
-            readLoginTokenFromCache("arn:aws:iam::123456789012:user/test", TestPlatformProvider(), "/home/.aws/login/cache")
+            readLoginTokenFromCache("arn:aws:iam::123456789012:user/test", TestPlatformProvider.of(), "/home/.aws/login/cache")
         }
         assertTrue(ex.sdkErrorMetadata.isNonRecoverable)
     }
