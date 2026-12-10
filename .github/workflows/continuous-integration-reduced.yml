@@ -87,6 +87,7 @@ jobs:
         run: |
           ./gradlew publishToMavenLocal
           # Branches that still publish reduced JARs with the "optimized" classifier need them copied over the full-size JARs
+          # TODO: Remove this check, and the replace step, once no smithy-kotlin branch registers replaceMavenLocalFullSizeJars
           if ./gradlew -q tasks --all | grep -qE '^replaceMavenLocalFullSizeJars( |$)'; then
             ./gradlew replaceMavenLocalFullSizeJars
           fi
