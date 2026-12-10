@@ -113,6 +113,9 @@
       "sa-east-1" : {
         "description" : "South America (Sao Paulo)"
       },
+      "sa-west-1" : {
+        "description" : "South America (Chile)"
+      },
       "us-east-1" : {
         "description" : "US East (N. Virginia)"
       },
@@ -353,6 +356,7 @@
               "tags" : [ "dualstack" ]
             } ]
           },
+          "sa-west-1" : { },
           "us-east-1" : {
             "variants" : [ {
               "hostname" : "access-analyzer-fips.us-east-1.amazonaws.com",
@@ -471,6 +475,7 @@
           "me-south-1" : { },
           "mx-central-1" : { },
           "sa-east-1" : { },
+          "sa-west-1" : { },
           "us-east-1" : {
             "variants" : [ {
               "hostname" : "acm-fips.us-east-1.amazonaws.com",
@@ -612,6 +617,7 @@
           "me-south-1" : { },
           "mx-central-1" : { },
           "sa-east-1" : { },
+          "sa-west-1" : { },
           "us-east-1" : {
             "variants" : [ {
               "hostname" : "acm-pca-fips.us-east-1.amazonaws.com",
@@ -676,6 +682,7 @@
           "il-central-1" : { },
           "me-central-1" : { },
           "me-south-1" : { },
+          "mx-central-1" : { },
           "sa-east-1" : { },
           "us-east-1" : { },
           "us-east-2" : { },
@@ -755,6 +762,7 @@
       },
       "aoss" : {
         "endpoints" : {
+          "af-south-1" : { },
           "ap-east-1" : { },
           "ap-northeast-1" : { },
           "ap-northeast-2" : { },
@@ -1363,6 +1371,7 @@
               "tags" : [ "dualstack" ]
             } ]
           },
+          "sa-west-1" : { },
           "us-east-1" : {
             "credentialScope" : {
               "region" : "us-east-1"
@@ -1962,6 +1971,7 @@
           "me-south-1" : { },
           "mx-central-1" : { },
           "sa-east-1" : { },
+          "sa-west-1" : { },
           "us-east-1" : {
             "variants" : [ {
               "hostname" : "apigateway-fips.us-east-1.amazonaws.com",
@@ -2034,6 +2044,7 @@
           "me-south-1" : { },
           "mx-central-1" : { },
           "sa-east-1" : { },
+          "sa-west-1" : { },
           "us-east-1" : { },
           "us-east-2" : { },
           "us-west-1" : { },
@@ -2072,6 +2083,7 @@
           "me-south-1" : { },
           "mx-central-1" : { },
           "sa-east-1" : { },
+          "sa-west-1" : { },
           "us-east-1" : { },
           "us-east-2" : { },
           "us-west-1" : { },
@@ -2181,6 +2193,7 @@
           "me-south-1" : { },
           "mx-central-1" : { },
           "sa-east-1" : { },
+          "sa-west-1" : { },
           "us-east-1" : { },
           "us-east-2" : { },
           "us-west-1" : { },
@@ -2723,12 +2736,15 @@
         "endpoints" : {
           "ap-northeast-1" : { },
           "ap-northeast-2" : { },
+          "ap-northeast-3" : { },
           "ap-south-1" : { },
           "ap-southeast-1" : { },
           "ap-southeast-2" : { },
           "ap-southeast-5" : { },
           "ca-central-1" : { },
+          "ca-west-1" : { },
           "eu-central-1" : { },
+          "eu-central-2" : { },
           "eu-south-1" : { },
           "eu-south-2" : { },
           "eu-west-1" : { },
@@ -3097,6 +3113,7 @@
           "me-south-1" : { },
           "mx-central-1" : { },
           "sa-east-1" : { },
+          "sa-west-1" : { },
           "us-east-1" : { },
           "us-east-2" : { },
           "us-west-1" : { },
@@ -3520,6 +3537,7 @@
           "me-south-1" : { },
           "mx-central-1" : { },
           "sa-east-1" : { },
+          "sa-west-1" : { },
           "us-east-1" : {
             "variants" : [ {
               "hostname" : "autoscaling-fips.us-east-1.amazonaws.com",
@@ -3607,6 +3625,7 @@
           "me-south-1" : { },
           "mx-central-1" : { },
           "sa-east-1" : { },
+          "sa-west-1" : { },
           "us-east-1" : { },
           "us-east-2" : { },
           "us-west-1" : { },
@@ -3704,6 +3723,7 @@
           "me-south-1" : { },
           "mx-central-1" : { },
           "sa-east-1" : { },
+          "sa-west-1" : { },
           "us-east-1" : {
             "variants" : [ {
               "hostname" : "fips.batch.us-east-1.amazonaws.com",
@@ -4145,16 +4165,26 @@
         "endpoints" : {
           "af-south-1" : { },
           "ap-east-1" : { },
+          "ap-east-2" : { },
           "ap-northeast-1" : { },
           "ap-northeast-2" : { },
+          "ap-northeast-3" : { },
           "ap-south-1" : { },
+          "ap-south-2" : { },
           "ap-southeast-1" : { },
           "ap-southeast-2" : { },
+          "ap-southeast-3" : { },
+          "ap-southeast-4" : { },
           "ap-southeast-5" : { },
+          "ap-southeast-6" : { },
           "ap-southeast-7" : { },
           "ca-central-1" : { },
+          "ca-west-1" : { },
           "eu-central-1" : { },
+          "eu-central-2" : { },
           "eu-north-1" : { },
+          "eu-south-1" : { },
+          "eu-south-2" : { },
           "eu-west-1" : { },
           "eu-west-2" : { },
           "eu-west-3" : { },
@@ -4172,8 +4202,10 @@
             "deprecated" : true,
             "hostname" : "cassandra-fips.us-west-2.amazonaws.com"
           },
+          "il-central-1" : { },
           "me-central-1" : { },
           "me-south-1" : { },
+          "mx-central-1" : { },
           "sa-east-1" : { },
           "us-east-1" : {
             "variants" : [ {
@@ -4738,6 +4770,7 @@
               "tags" : [ "dualstack" ]
             } ]
           },
+          "sa-west-1" : { },
           "us-east-1" : {
             "variants" : [ {
               "hostname" : "cloudcontrolapi-fips.us-east-1.amazonaws.com",
@@ -4833,6 +4866,7 @@
           "me-south-1" : { },
           "mx-central-1" : { },
           "sa-east-1" : { },
+          "sa-west-1" : { },
           "us-east-1" : {
             "variants" : [ {
               "hostname" : "cloudformation-fips.us-east-1.amazonaws.com",
@@ -5150,6 +5184,7 @@
           "me-south-1" : { },
           "mx-central-1" : { },
           "sa-east-1" : { },
+          "sa-west-1" : { },
           "us-east-1" : {
             "variants" : [ {
               "hostname" : "cloudtrail-fips.us-east-1.amazonaws.com",
@@ -5440,6 +5475,7 @@
           "me-south-1" : { },
           "mx-central-1" : { },
           "sa-east-1" : { },
+          "sa-west-1" : { },
           "us-east-1" : {
             "variants" : [ {
               "hostname" : "codedeploy-fips.us-east-1.amazonaws.com",
@@ -6576,6 +6612,7 @@
           "me-south-1" : { },
           "mx-central-1" : { },
           "sa-east-1" : { },
+          "sa-west-1" : { },
           "us-east-1" : {
             "variants" : [ {
               "hostname" : "config-fips.us-east-1.amazonaws.com",
@@ -7429,6 +7466,7 @@
               "tags" : [ "dualstack" ]
             } ]
           },
+          "sa-west-1" : { },
           "us-east-1" : {
             "variants" : [ {
               "hostname" : "datasync-fips.us-east-1.amazonaws.com",
@@ -7571,6 +7609,7 @@
           "sa-east-1" : {
             "hostname" : "datazone.sa-east-1.api.aws"
           },
+          "sa-west-1" : { },
           "us-east-1" : {
             "hostname" : "datazone.us-east-1.api.aws",
             "variants" : [ {
@@ -7599,16 +7638,33 @@
       },
       "dax" : {
         "endpoints" : {
+          "af-south-1" : { },
+          "ap-east-1" : { },
+          "ap-east-2" : { },
           "ap-northeast-1" : { },
+          "ap-northeast-2" : { },
+          "ap-northeast-3" : { },
           "ap-south-1" : { },
+          "ap-south-2" : { },
           "ap-southeast-1" : { },
           "ap-southeast-2" : { },
+          "ap-southeast-3" : { },
+          "ap-southeast-4" : { },
+          "ap-southeast-5" : { },
+          "ap-southeast-6" : { },
+          "ap-southeast-7" : { },
+          "ca-central-1" : { },
+          "ca-west-1" : { },
           "eu-central-1" : { },
+          "eu-central-2" : { },
           "eu-north-1" : { },
+          "eu-south-1" : { },
           "eu-south-2" : { },
           "eu-west-1" : { },
           "eu-west-2" : { },
           "eu-west-3" : { },
+          "il-central-1" : { },
+          "mx-central-1" : { },
           "sa-east-1" : { },
           "us-east-1" : { },
           "us-east-2" : { },
@@ -7788,6 +7844,7 @@
           "me-south-1" : { },
           "mx-central-1" : { },
           "sa-east-1" : { },
+          "sa-west-1" : { },
           "us-east-1" : {
             "variants" : [ {
               "hostname" : "directconnect-fips.us-east-1.amazonaws.com",
@@ -8003,6 +8060,7 @@
               "tags" : [ "dualstack" ]
             } ]
           },
+          "sa-west-1" : { },
           "us-east-1" : {
             "variants" : [ {
               "hostname" : "dlm-fips.us-east-1.api.aws",
@@ -8090,6 +8148,7 @@
           "me-south-1" : { },
           "mx-central-1" : { },
           "sa-east-1" : { },
+          "sa-west-1" : { },
           "us-east-1" : {
             "variants" : [ {
               "hostname" : "dms-fips.us-east-1.amazonaws.com",
@@ -8492,6 +8551,7 @@
           "me-south-1" : { },
           "mx-central-1" : { },
           "sa-east-1" : { },
+          "sa-west-1" : { },
           "us-east-1" : {
             "variants" : [ {
               "hostname" : "dynamodb-fips.us-east-1.amazonaws.com",
@@ -8630,6 +8690,7 @@
           "me-south-1" : { },
           "mx-central-1" : { },
           "sa-east-1" : { },
+          "sa-west-1" : { },
           "us-east-1" : {
             "variants" : [ {
               "hostname" : "ebs-fips.us-east-1.amazonaws.com",
@@ -8821,6 +8882,7 @@
               "tags" : [ "dualstack" ]
             } ]
           },
+          "sa-west-1" : { },
           "us-east-1" : {
             "variants" : [ {
               "hostname" : "ec2-fips.us-east-1.amazonaws.com",
@@ -8919,6 +8981,7 @@
           "me-south-1" : { },
           "mx-central-1" : { },
           "sa-east-1" : { },
+          "sa-west-1" : { },
           "us-east-1" : {
             "variants" : [ {
               "hostname" : "ecs-fips.us-east-1.amazonaws.com",
@@ -9022,6 +9085,7 @@
           "me-south-1" : { },
           "mx-central-1" : { },
           "sa-east-1" : { },
+          "sa-west-1" : { },
           "us-east-1" : {
             "variants" : [ {
               "hostname" : "fips.eks.us-east-1.amazonaws.com",
@@ -9144,6 +9208,7 @@
           "sa-east-1" : {
             "hostname" : "eks-auth.sa-east-1.api.aws"
           },
+          "sa-west-1" : { },
           "us-east-1" : {
             "hostname" : "eks-auth.us-east-1.api.aws"
           },
@@ -9197,6 +9262,7 @@
           "me-south-1" : { },
           "mx-central-1" : { },
           "sa-east-1" : { },
+          "sa-west-1" : { },
           "us-east-1" : {
             "variants" : [ {
               "hostname" : "elasticache-fips.us-east-1.amazonaws.com",
@@ -9850,6 +9916,7 @@
               "tags" : [ "fips" ]
             } ]
           },
+          "sa-west-1" : { },
           "us-east-1" : {
             "variants" : [ {
               "hostname" : "elasticfilesystem-fips.us-east-1.amazonaws.com",
@@ -9939,6 +10006,7 @@
           "me-south-1" : { },
           "mx-central-1" : { },
           "sa-east-1" : { },
+          "sa-west-1" : { },
           "us-east-1" : {
             "variants" : [ {
               "hostname" : "elasticloadbalancing-fips.us-east-1.amazonaws.com",
@@ -10055,6 +10123,7 @@
           "me-south-1" : { },
           "mx-central-1" : { },
           "sa-east-1" : { },
+          "sa-west-1" : { },
           "us-east-1" : {
             "sslCommonName" : "{service}.{region}.{dnsSuffix}",
             "variants" : [ {
@@ -10088,6 +10157,7 @@
       "email" : {
         "endpoints" : {
           "af-south-1" : { },
+          "ap-east-2" : { },
           "ap-northeast-1" : { },
           "ap-northeast-2" : { },
           "ap-northeast-3" : { },
@@ -10096,7 +10166,10 @@
           "ap-southeast-1" : { },
           "ap-southeast-2" : { },
           "ap-southeast-3" : { },
+          "ap-southeast-4" : { },
           "ap-southeast-5" : { },
+          "ap-southeast-6" : { },
+          "ap-southeast-7" : { },
           "ca-central-1" : {
             "variants" : [ {
               "hostname" : "email-fips.ca-central-1.amazonaws.com",
@@ -10108,6 +10181,7 @@
           "eu-central-2" : { },
           "eu-north-1" : { },
           "eu-south-1" : { },
+          "eu-south-2" : { },
           "eu-west-1" : { },
           "eu-west-2" : { },
           "eu-west-3" : { },
@@ -10149,6 +10223,7 @@
           "il-central-1" : { },
           "me-central-1" : { },
           "me-south-1" : { },
+          "mx-central-1" : { },
           "sa-east-1" : { },
           "us-east-1" : {
             "variants" : [ {
@@ -10188,6 +10263,7 @@
           "ap-southeast-1" : { },
           "ap-southeast-2" : { },
           "ap-southeast-3" : { },
+          "ap-southeast-7" : { },
           "ca-central-1" : {
             "variants" : [ {
               "hostname" : "emr-containers-fips.ca-central-1.amazonaws.com",
@@ -10559,6 +10635,7 @@
               "tags" : [ "dualstack" ]
             } ]
           },
+          "sa-west-1" : { },
           "us-east-1" : {
             "variants" : [ {
               "hostname" : "aos.us-east-1.api.aws",
@@ -10825,6 +10902,7 @@
               "tags" : [ "dualstack" ]
             } ]
           },
+          "sa-west-1" : { },
           "us-east-1" : {
             "variants" : [ {
               "hostname" : "events-fips.us-east-1.amazonaws.com",
@@ -10875,23 +10953,18 @@
           }
         }
       },
-      "finspace" : {
+      "eventsv2" : {
         "endpoints" : {
+          "ap-east-1" : { },
           "ap-northeast-1" : { },
+          "ap-south-1" : { },
           "ap-southeast-1" : { },
           "ap-southeast-2" : { },
-          "ca-central-1" : { },
+          "ap-southeast-5" : { },
+          "ap-southeast-7" : { },
           "eu-central-1" : { },
-          "eu-west-1" : { },
-          "eu-west-2" : { },
-          "us-east-1" : { },
-          "us-east-2" : { },
-          "us-west-2" : { }
-        }
-      },
-      "finspace-api" : {
-        "endpoints" : {
-          "ca-central-1" : { },
+          "eu-north-1" : { },
+          "eu-south-2" : { },
           "eu-west-1" : { },
           "us-east-1" : { },
           "us-east-2" : { },
@@ -11754,18 +11827,23 @@
           "ap-northeast-2" : { },
           "ap-northeast-3" : { },
           "ap-south-1" : { },
+          "ap-south-2" : { },
           "ap-southeast-1" : { },
           "ap-southeast-2" : { },
+          "ap-southeast-3" : { },
           "ap-southeast-5" : { },
           "ap-southeast-7" : { },
           "ca-central-1" : { },
           "eu-central-1" : { },
           "eu-north-1" : { },
           "eu-south-1" : { },
+          "eu-south-2" : { },
           "eu-west-1" : { },
           "eu-west-2" : { },
           "eu-west-3" : { },
+          "il-central-1" : { },
           "me-south-1" : { },
+          "mx-central-1" : { },
           "sa-east-1" : { },
           "us-east-1" : { },
           "us-east-2" : { },
@@ -11869,6 +11947,7 @@
           "sa-east-1" : {
             "hostname" : "gameliftstreams.sa-east-1.api.aws"
           },
+          "sa-west-1" : { },
           "us-east-1" : {
             "hostname" : "gameliftstreams.us-east-1.api.aws"
           },
@@ -12765,6 +12844,7 @@
           "me-south-1" : { },
           "mx-central-1" : { },
           "sa-east-1" : { },
+          "sa-west-1" : { },
           "us-east-1" : { },
           "us-east-2" : { },
           "us-west-1" : { },
@@ -13191,6 +13271,7 @@
               "tags" : [ "dualstack" ]
             } ]
           },
+          "sa-west-1" : { },
           "us-east-1" : {
             "hostname" : "internetmonitor.us-east-1.api.aws",
             "variants" : [ {
@@ -14042,6 +14123,7 @@
           "sa-east-1" : {
             "hostname" : "kendra-ranking.sa-east-1.api.aws"
           },
+          "sa-west-1" : { },
           "us-east-1" : {
             "hostname" : "kendra-ranking.us-east-1.api.aws",
             "variants" : [ {
@@ -14128,6 +14210,7 @@
           "me-south-1" : { },
           "mx-central-1" : { },
           "sa-east-1" : { },
+          "sa-west-1" : { },
           "us-east-1" : {
             "variants" : [ {
               "hostname" : "kinesis-fips.us-east-1.amazonaws.com",
@@ -14663,6 +14746,7 @@
             "deprecated" : true,
             "hostname" : "kms-fips.sa-east-1.amazonaws.com"
           },
+          "sa-west-1" : { },
           "us-east-1" : {
             "variants" : [ {
               "hostname" : "kms-fips.us-east-1.amazonaws.com",
@@ -15167,6 +15251,7 @@
               "tags" : [ "dualstack" ]
             } ]
           },
+          "sa-west-1" : { },
           "us-east-1" : {
             "variants" : [ {
               "hostname" : "lambda-fips.us-east-1.amazonaws.com",
@@ -15392,6 +15477,7 @@
           "ap-southeast-3" : { },
           "ap-southeast-4" : { },
           "ap-southeast-5" : { },
+          "ap-southeast-6" : { },
           "ap-southeast-7" : { },
           "ca-central-1" : { },
           "ca-west-1" : { },
@@ -15690,6 +15776,7 @@
               "tags" : [ "dualstack" ]
             } ]
           },
+          "sa-west-1" : { },
           "us-east-1" : {
             "variants" : [ {
               "hostname" : "logs-fips.us-east-1.amazonaws.com",
@@ -17101,6 +17188,7 @@
           "me-south-1" : { },
           "mx-central-1" : { },
           "sa-east-1" : { },
+          "sa-west-1" : { },
           "us-east-1" : {
             "variants" : [ {
               "hostname" : "monitoring-fips.us-east-1.amazonaws.com",
@@ -17557,6 +17645,7 @@
           "sa-east-1" : {
             "hostname" : "notifications.sa-east-1.api.aws"
           },
+          "sa-west-1" : { },
           "us-east-1" : {
             "hostname" : "notifications.us-east-1.api.aws"
           },
@@ -17620,6 +17709,7 @@
           "me-south-1" : { },
           "mx-central-1" : { },
           "sa-east-1" : { },
+          "sa-west-1" : { },
           "us-east-1" : { },
           "us-east-2" : { },
           "us-west-1" : { },
@@ -17921,6 +18011,7 @@
           "eu-south-2" : { },
           "eu-west-1" : { },
           "eu-west-2" : { },
+          "eu-west-3" : { },
           "sa-east-1" : { },
           "us-east-1" : { },
           "us-east-2" : { },
@@ -18330,6 +18421,7 @@
               "tags" : [ "dualstack" ]
             } ]
           },
+          "sa-west-1" : { },
           "us-east-1" : {
             "protocols" : [ "https" ],
             "variants" : [ {
@@ -19051,6 +19143,7 @@
           "sa-east-1" : {
             "hostname" : "qbusiness.sa-east-1.api.aws"
           },
+          "sa-west-1" : { },
           "us-east-1" : {
             "hostname" : "qbusiness.us-east-1.api.aws"
           },
@@ -19302,6 +19395,7 @@
               "tags" : [ "dualstack" ]
             } ]
           },
+          "sa-west-1" : { },
           "us-east-1" : {
             "variants" : [ {
               "tags" : [ "dualstack" ]
@@ -19564,6 +19658,7 @@
               "tags" : [ "dualstack" ]
             } ]
           },
+          "sa-west-1" : { },
           "us-east-1" : {
             "variants" : [ {
               "hostname" : "rbin-fips.us-east-1.amazonaws.com",
@@ -19772,6 +19867,7 @@
             } ]
           },
           "sa-east-1" : { },
+          "sa-west-1" : { },
           "us-east-1" : {
             "sslCommonName" : "{service}.{dnsSuffix}",
             "variants" : [ {
@@ -19977,6 +20073,7 @@
           "me-south-1" : { },
           "mx-central-1" : { },
           "sa-east-1" : { },
+          "sa-west-1" : { },
           "us-east-1" : {
             "variants" : [ {
               "hostname" : "redshift-fips.us-east-1.amazonaws.com",
@@ -20074,6 +20171,7 @@
           "me-central-1" : { },
           "mx-central-1" : { },
           "sa-east-1" : { },
+          "sa-west-1" : { },
           "us-east-1" : {
             "variants" : [ {
               "hostname" : "redshift-serverless-fips.us-east-1.amazonaws.com",
@@ -20561,6 +20659,7 @@
           "me-south-1" : { },
           "mx-central-1" : { },
           "sa-east-1" : { },
+          "sa-west-1" : { },
           "us-east-1" : {
             "variants" : [ {
               "hostname" : "resource-explorer-2-fips.us-east-1.amazonaws.com",
@@ -20659,6 +20758,7 @@
           "me-south-1" : { },
           "mx-central-1" : { },
           "sa-east-1" : { },
+          "sa-west-1" : { },
           "us-east-1" : {
             "variants" : [ {
               "hostname" : "resource-groups-fips.us-east-1.amazonaws.com",
@@ -20972,6 +21072,7 @@
               "tags" : [ "dualstack" ]
             } ]
           },
+          "sa-west-1" : { },
           "us-east-1" : {
             "variants" : [ {
               "hostname" : "route53profiles-fips.us-east-1.api.aws",
@@ -21211,6 +21312,7 @@
               "tags" : [ "dualstack" ]
             } ]
           },
+          "sa-west-1" : { },
           "us-east-1" : {
             "variants" : [ {
               "hostname" : "route53resolver-fips.us-east-1.amazonaws.com",
@@ -21740,6 +21842,7 @@
               "tags" : [ "dualstack" ]
             } ]
           },
+          "sa-west-1" : { },
           "us-east-1" : {
             "hostname" : "s3.us-east-1.amazonaws.com",
             "signatureVersions" : [ "s3", "s3v4" ],
@@ -21835,6 +21938,7 @@
               "tags" : [ "dualstack" ]
             } ]
           },
+          "ap-east-2" : { },
           "ap-northeast-1" : {
             "credentialScope" : {
               "region" : "ap-northeast-1"
@@ -21934,6 +22038,9 @@
               "tags" : [ "dualstack" ]
             } ]
           },
+          "ap-southeast-5" : { },
+          "ap-southeast-6" : { },
+          "ap-southeast-7" : { },
           "ca-central-1" : {
             "credentialScope" : {
               "region" : "ca-central-1"
@@ -22105,6 +22212,7 @@
               "tags" : [ "dualstack" ]
             } ]
           },
+          "mx-central-1" : { },
           "sa-east-1" : {
             "credentialScope" : {
               "region" : "sa-east-1"
@@ -22421,6 +22529,7 @@
           "me-south-1" : { },
           "mx-central-1" : { },
           "sa-east-1" : { },
+          "sa-west-1" : { },
           "us-east-1" : { },
           "us-east-2" : { },
           "us-west-1" : { },
@@ -22632,6 +22741,7 @@
               "tags" : [ "dualstack" ]
             } ]
           },
+          "sa-west-1" : { },
           "us-east-1" : {
             "variants" : [ {
               "tags" : [ "dualstack" ]
@@ -23490,6 +23600,7 @@
               "tags" : [ "dualstack" ]
             } ]
           },
+          "sa-west-1" : { },
           "us-east-1" : {
             "variants" : [ {
               "hostname" : "servicediscovery-fips.us-east-1.amazonaws.com",
@@ -23603,6 +23714,7 @@
           "me-south-1" : { },
           "mx-central-1" : { },
           "sa-east-1" : { },
+          "sa-west-1" : { },
           "us-east-1" : { },
           "us-east-2" : { },
           "us-west-1" : { },
@@ -24759,6 +24871,7 @@
               "tags" : [ "dualstack" ]
             } ]
           },
+          "sa-west-1" : { },
           "us-east-1" : {
             "variants" : [ {
               "hostname" : "sns-fips.us-east-1.amazonaws.com",
@@ -25021,6 +25134,7 @@
               "tags" : [ "dualstack" ]
             } ]
           },
+          "sa-west-1" : { },
           "us-east-1" : {
             "sslCommonName" : "queue.{dnsSuffix}",
             "variants" : [ {
@@ -25144,6 +25258,7 @@
           "me-south-1" : { },
           "mx-central-1" : { },
           "sa-east-1" : { },
+          "sa-west-1" : { },
           "us-east-1" : {
             "variants" : [ {
               "hostname" : "ssm-fips.us-east-1.amazonaws.com",
@@ -25758,6 +25873,11 @@
           "us-west-2" : { }
         }
       },
+      "startups" : {
+        "endpoints" : {
+          "us-east-1" : { }
+        }
+      },
       "states" : {
         "endpoints" : {
           "af-south-1" : { },
@@ -25842,6 +25962,7 @@
           "me-south-1" : { },
           "mx-central-1" : { },
           "sa-east-1" : { },
+          "sa-west-1" : { },
           "us-east-1" : {
             "variants" : [ {
               "hostname" : "states-fips.us-east-1.amazonaws.com",
@@ -25924,6 +26045,7 @@
           "me-south-1" : { },
           "mx-central-1" : { },
           "sa-east-1" : { },
+          "sa-west-1" : { },
           "us-east-1" : {
             "variants" : [ {
               "hostname" : "storagegateway-fips.us-east-1.amazonaws.com",
@@ -26023,6 +26145,7 @@
           "me-south-1" : { },
           "mx-central-1" : { },
           "sa-east-1" : { },
+          "sa-west-1" : { },
           "us-east-1" : { },
           "us-east-2" : { },
           "us-west-1" : { },
@@ -26067,6 +26190,7 @@
           "me-south-1" : { },
           "mx-central-1" : { },
           "sa-east-1" : { },
+          "sa-west-1" : { },
           "us-east-1" : {
             "variants" : [ {
               "hostname" : "sts-fips.us-east-1.amazonaws.com",
@@ -26224,6 +26348,7 @@
           "me-south-1" : { },
           "mx-central-1" : { },
           "sa-east-1" : { },
+          "sa-west-1" : { },
           "us-east-1" : {
             "variants" : [ {
               "hostname" : "swf-fips.us-east-1.amazonaws.com",
@@ -26476,6 +26601,7 @@
               "tags" : [ "dualstack" ]
             } ]
           },
+          "sa-west-1" : { },
           "us-east-1" : {
             "variants" : [ {
               "hostname" : "synthetics-fips.us-east-1.amazonaws.com",
@@ -26558,6 +26684,7 @@
           "me-south-1" : { },
           "mx-central-1" : { },
           "sa-east-1" : { },
+          "sa-west-1" : { },
           "us-east-1" : { },
           "us-east-2" : { },
           "us-west-1" : { },
@@ -26578,6 +26705,7 @@
       },
       "textract" : {
         "endpoints" : {
+          "ap-northeast-1" : { },
           "ap-northeast-2" : {
             "variants" : [ {
               "hostname" : "textract.ap-northeast-2.api.aws",
@@ -26620,6 +26748,7 @@
               "tags" : [ "dualstack" ]
             } ]
           },
+          "eu-central-2" : { },
           "eu-south-2" : {
             "variants" : [ {
               "hostname" : "textract.eu-south-2.api.aws",
@@ -26736,20 +26865,6 @@
           "eu-central-1" : { },
           "eu-west-1" : { },
           "eu-west-2" : { },
-          "us-east-1" : { },
-          "us-west-2" : { }
-        }
-      },
-      "tnb" : {
-        "endpoints" : {
-          "ap-northeast-2" : { },
-          "ap-southeast-2" : { },
-          "ca-central-1" : { },
-          "eu-central-1" : { },
-          "eu-north-1" : { },
-          "eu-south-2" : { },
-          "eu-west-3" : { },
-          "sa-east-1" : { },
           "us-east-1" : { },
           "us-west-2" : { }
         }
@@ -28947,6 +29062,7 @@
           "me-south-1" : { },
           "mx-central-1" : { },
           "sa-east-1" : { },
+          "sa-west-1" : { },
           "us-east-1" : {
             "variants" : [ {
               "hostname" : "xray-fips.us-east-1.amazonaws.com",
@@ -30250,6 +30366,12 @@
         }
       },
       "redshift-serverless" : {
+        "endpoints" : {
+          "cn-north-1" : { },
+          "cn-northwest-1" : { }
+        }
+      },
+      "resource-explorer-2" : {
         "endpoints" : {
           "cn-north-1" : { },
           "cn-northwest-1" : { }
@@ -31887,7 +32009,8 @@
       },
       "codestar-connections" : {
         "endpoints" : {
-          "us-gov-east-1" : { }
+          "us-gov-east-1" : { },
+          "us-gov-west-1" : { }
         }
       },
       "cognito-identity" : {
@@ -32267,6 +32390,12 @@
           "us-gov-west-1" : {
             "hostname" : "datazone.us-gov-west-1.api.aws"
           }
+        }
+      },
+      "dax" : {
+        "endpoints" : {
+          "us-gov-east-1" : { },
+          "us-gov-west-1" : { }
         }
       },
       "directconnect" : {
@@ -34368,6 +34497,12 @@
         "isRegionalized" : false,
         "partitionEndpoint" : "aws-us-gov-global"
       },
+      "osis" : {
+        "endpoints" : {
+          "us-gov-east-1" : { },
+          "us-gov-west-1" : { }
+        }
+      },
       "outposts" : {
         "endpoints" : {
           "fips-us-gov-east-1" : {
@@ -36459,6 +36594,12 @@
           "us-iso-west-1" : { }
         }
       },
+      "aps" : {
+        "endpoints" : {
+          "us-iso-east-1" : { },
+          "us-iso-west-1" : { }
+        }
+      },
       "arc-zonal-shift" : {
         "endpoints" : {
           "us-iso-east-1" : { },
@@ -37012,6 +37153,16 @@
         "isRegionalized" : false,
         "partitionEndpoint" : "aws-iso-global"
       },
+      "identitystore" : {
+        "endpoints" : {
+          "us-iso-east-1" : { }
+        }
+      },
+      "kafka" : {
+        "endpoints" : {
+          "us-iso-east-1" : { }
+        }
+      },
       "kinesis" : {
         "endpoints" : {
           "us-iso-east-1" : { },
@@ -37277,6 +37428,12 @@
         },
         "isRegionalized" : false,
         "partitionEndpoint" : "aws-iso-global"
+      },
+      "route53profiles" : {
+        "endpoints" : {
+          "us-iso-east-1" : { },
+          "us-iso-west-1" : { }
+        }
       },
       "route53resolver" : {
         "endpoints" : {
@@ -37651,6 +37808,12 @@
           }
         }
       },
+      "verifiedpermissions" : {
+        "endpoints" : {
+          "us-iso-east-1" : { },
+          "us-iso-west-1" : { }
+        }
+      },
       "wafv2" : {
         "endpoints" : {
           "us-iso-east-1" : { }
@@ -37994,7 +38157,8 @@
               "hostname" : "ds-fips.us-isob-east-1.sc2s.sgov.gov",
               "tags" : [ "fips" ]
             } ]
-          }
+          },
+          "us-isob-west-1" : { }
         }
       },
       "dynamodb" : {
@@ -38157,6 +38321,11 @@
         },
         "isRegionalized" : false,
         "partitionEndpoint" : "aws-iso-b-global"
+      },
+      "identitystore" : {
+        "endpoints" : {
+          "us-isob-east-1" : { }
+        }
       },
       "kinesis" : {
         "endpoints" : {
@@ -38370,6 +38539,12 @@
         },
         "isRegionalized" : false,
         "partitionEndpoint" : "aws-iso-b-global"
+      },
+      "route53profiles" : {
+        "endpoints" : {
+          "us-isob-east-1" : { },
+          "us-isob-west-1" : { }
+        }
       },
       "route53resolver" : {
         "endpoints" : {
@@ -38959,6 +39134,11 @@
           "eu-isoe-west-1" : { }
         }
       },
+      "guardduty" : {
+        "endpoints" : {
+          "eu-isoe-west-1" : { }
+        }
+      },
       "health" : {
         "endpoints" : {
           "eu-isoe-west-1" : {
@@ -39121,6 +39301,11 @@
           "eu-isoe-west-1" : { }
         }
       },
+      "runtime.sagemaker" : {
+        "endpoints" : {
+          "eu-isoe-west-1" : { }
+        }
+      },
       "s3" : {
         "defaults" : {
           "protocols" : [ "http", "https" ],
@@ -39153,6 +39338,11 @@
         }
       },
       "secretsmanager" : {
+        "endpoints" : {
+          "eu-isoe-west-1" : { }
+        }
+      },
+      "securityhub" : {
         "endpoints" : {
           "eu-isoe-west-1" : { }
         }
@@ -39331,6 +39521,12 @@
         }
       },
       "api.sagemaker" : {
+        "endpoints" : {
+          "us-isof-east-1" : { },
+          "us-isof-south-1" : { }
+        }
+      },
+      "apigateway" : {
         "endpoints" : {
           "us-isof-east-1" : { },
           "us-isof-south-1" : { }
@@ -39720,7 +39916,8 @@
       },
       "identitystore" : {
         "endpoints" : {
-          "us-isof-east-1" : { }
+          "us-isof-east-1" : { },
+          "us-isof-south-1" : { }
         }
       },
       "kinesis" : {
@@ -40208,6 +40405,11 @@
           "eusc-de-east-1" : { }
         }
       },
+      "aps" : {
+        "endpoints" : {
+          "eusc-de-east-1" : { }
+        }
+      },
       "arc-zonal-shift" : {
         "endpoints" : {
           "eusc-de-east-1" : { }
@@ -40253,7 +40455,22 @@
           "eusc-de-east-1" : { }
         }
       },
+      "codebuild" : {
+        "endpoints" : {
+          "eusc-de-east-1" : { }
+        }
+      },
+      "codecommit" : {
+        "endpoints" : {
+          "eusc-de-east-1" : { }
+        }
+      },
       "codedeploy" : {
+        "endpoints" : {
+          "eusc-de-east-1" : { }
+        }
+      },
+      "codepipeline" : {
         "endpoints" : {
           "eusc-de-east-1" : { }
         }
@@ -40378,6 +40595,11 @@
           "eusc-de-east-1" : { }
         }
       },
+      "emr-containers" : {
+        "endpoints" : {
+          "eusc-de-east-1" : { }
+        }
+      },
       "emr-serverless" : {
         "endpoints" : {
           "eusc-de-east-1" : { }
@@ -40441,6 +40663,11 @@
         }
       },
       "kafka" : {
+        "endpoints" : {
+          "eusc-de-east-1" : { }
+        }
+      },
+      "kafkaconnect" : {
         "endpoints" : {
           "eusc-de-east-1" : { }
         }
@@ -40525,6 +40752,11 @@
           "eusc-de-east-1" : { }
         }
       },
+      "outposts" : {
+        "endpoints" : {
+          "eusc-de-east-1" : { }
+        }
+      },
       "pi" : {
         "endpoints" : {
           "eusc-de-east-1" : { }
@@ -40566,6 +40798,11 @@
         }
       },
       "redshift-serverless" : {
+        "endpoints" : {
+          "eusc-de-east-1" : { }
+        }
+      },
+      "resource-explorer-2" : {
         "endpoints" : {
           "eusc-de-east-1" : { }
         }
@@ -40700,12 +40937,27 @@
           "eusc-de-east-1" : { }
         }
       },
+      "transcribe" : {
+        "endpoints" : {
+          "eusc-de-east-1" : { }
+        }
+      },
+      "transcribestreaming" : {
+        "endpoints" : {
+          "eusc-de-east-1" : { }
+        }
+      },
       "transfer" : {
         "endpoints" : {
           "eusc-de-east-1" : { }
         }
       },
       "trustedadvisor" : {
+        "endpoints" : {
+          "eusc-de-east-1" : { }
+        }
+      },
+      "verifiedpermissions" : {
         "endpoints" : {
           "eusc-de-east-1" : { }
         }

@@ -25,6 +25,12 @@
             "brazilName": "AwsSdkKotlinApiGateway"
         },
         {
+            "sdkId": "APIPortal",
+            "namespace": "aws.sdk.kotlin.services.apiportal",
+            "artifactName": "apiportal",
+            "brazilName": "AwsSdkKotlinApiportal"
+        },
+        {
             "sdkId": "ARC Region switch",
             "namespace": "aws.sdk.kotlin.services.arcregionswitch",
             "artifactName": "arcregionswitch",
@@ -35,6 +41,12 @@
             "namespace": "aws.sdk.kotlin.services.arczonalshift",
             "artifactName": "arczonalshift",
             "brazilName": "AwsSdkKotlinArcZonalShift"
+        },
+        {
+            "sdkId": "Abuse Signal",
+            "namespace": "aws.sdk.kotlin.services.abusesignal",
+            "artifactName": "abusesignal",
+            "brazilName": "AwsSdkKotlinAbuseSignal"
         },
         {
             "sdkId": "AccessAnalyzer",
@@ -49,6 +61,36 @@
             "brazilName": "AwsSdkKotlinAccount"
         },
         {
+            "sdkId": "Account Access",
+            "namespace": "aws.sdk.kotlin.services.accountaccess",
+            "artifactName": "accountaccess",
+            "brazilName": "AwsSdkKotlinAccountAccess"
+        },
+        {
+            "sdkId": "Account Access Runtime",
+            "namespace": "aws.sdk.kotlin.services.accountaccessruntime",
+            "artifactName": "accountaccessruntime",
+            "brazilName": "AwsSdkKotlinAccountAccessRuntime"
+        },
+        {
+            "sdkId": "Agent Discovery",
+            "namespace": "aws.sdk.kotlin.services.agentdiscovery",
+            "artifactName": "agentdiscovery",
+            "brazilName": "AwsSdkKotlinAgentDiscovery"
+        },
+        {
+            "sdkId": "Agent Registry",
+            "namespace": "aws.sdk.kotlin.services.agentregistry",
+            "artifactName": "agentregistry",
+            "brazilName": "AwsSdkKotlinAgentRegistry"
+        },
+        {
+            "sdkId": "Agent Registry Control",
+            "namespace": "aws.sdk.kotlin.services.agentregistrycontrol",
+            "artifactName": "agentregistrycontrol",
+            "brazilName": "AwsSdkKotlinAgentRegistryControl"
+        },
+        {
             "sdkId": "Amplify",
             "namespace": "aws.sdk.kotlin.services.amplify",
             "artifactName": "amplify",
@@ -59,6 +101,12 @@
             "namespace": "aws.sdk.kotlin.services.amplifybackend",
             "artifactName": "amplifybackend",
             "brazilName": "AwsSdkKotlinAmplifybackend"
+        },
+        {
+            "sdkId": "AmplifyGen3",
+            "namespace": "aws.sdk.kotlin.services.amplifygen3",
+            "artifactName": "amplifygen3",
+            "brazilName": "AwsSdkKotlinAmplifygen3"
         },
         {
             "sdkId": "AmplifyUIBuilder",
@@ -91,6 +139,12 @@
             "brazilName": "AwsSdkKotlinAppconfig"
         },
         {
+            "sdkId": "AppConfigCloudExtension",
+            "namespace": "aws.sdk.kotlin.services.appconfigcloudextension",
+            "artifactName": "appconfigcloudextension",
+            "brazilName": "AwsSdkKotlinAppconfigcloudextension"
+        },
+        {
             "sdkId": "AppConfigData",
             "namespace": "aws.sdk.kotlin.services.appconfigdata",
             "artifactName": "appconfigdata",
@@ -107,6 +161,12 @@
             "namespace": "aws.sdk.kotlin.services.appintegrations",
             "artifactName": "appintegrations",
             "brazilName": "AwsSdkKotlinAppintegrations"
+        },
+        {
+            "sdkId": "AppMonetization",
+            "namespace": "aws.sdk.kotlin.services.appmonetization",
+            "artifactName": "appmonetization",
+            "brazilName": "AwsSdkKotlinAppmonetization"
         },
         {
             "sdkId": "AppRunner",
@@ -169,6 +229,12 @@
             "brazilName": "AwsSdkKotlinArtifact"
         },
         {
+            "sdkId": "Assurance",
+            "namespace": "aws.sdk.kotlin.services.assurance",
+            "artifactName": "assurance",
+            "brazilName": "AwsSdkKotlinAssurance"
+        },
+        {
             "sdkId": "Athena",
             "namespace": "aws.sdk.kotlin.services.athena",
             "artifactName": "athena",
@@ -221,6 +287,12 @@
             "namespace": "aws.sdk.kotlin.services.backup",
             "artifactName": "backup",
             "brazilName": "AwsSdkKotlinBackup"
+        },
+        {
+            "sdkId": "Backup External",
+            "namespace": "aws.sdk.kotlin.services.backupexternal",
+            "artifactName": "backupexternal",
+            "brazilName": "AwsSdkKotlinBackupExternal"
         },
         {
             "sdkId": "Backup Gateway",
@@ -373,6 +445,12 @@
             "brazilName": "AwsSdkKotlinClouddirectory"
         },
         {
+            "sdkId": "CloudExtensions",
+            "namespace": "aws.sdk.kotlin.services.cloudextensions",
+            "artifactName": "cloudextensions",
+            "brazilName": "AwsSdkKotlinCloudextensions"
+        },
+        {
             "sdkId": "CloudFormation",
             "namespace": "aws.sdk.kotlin.services.cloudformation",
             "artifactName": "cloudformation",
@@ -443,6 +521,12 @@
             "namespace": "aws.sdk.kotlin.services.cloudwatchlogs",
             "artifactName": "cloudwatchlogs",
             "brazilName": "AwsSdkKotlinCloudwatchLogs"
+        },
+        {
+            "sdkId": "CloudWatchOmni",
+            "namespace": "aws.sdk.kotlin.services.cloudwatchomni",
+            "artifactName": "cloudwatchomni",
+            "brazilName": "AwsSdkKotlinCloudwatchomni"
         },
         {
             "sdkId": "CodeBuild",
@@ -595,6 +679,24 @@
             "brazilName": "AwsSdkKotlinConnectparticipant"
         },
         {
+            "sdkId": "ConnectScheduling",
+            "namespace": "aws.sdk.kotlin.services.connectscheduling",
+            "artifactName": "connectscheduling",
+            "brazilName": "AwsSdkKotlinConnectscheduling"
+        },
+        {
+            "sdkId": "Context",
+            "namespace": "aws.sdk.kotlin.services.context",
+            "artifactName": "context",
+            "brazilName": "AwsSdkKotlinContext"
+        },
+        {
+            "sdkId": "Continuum",
+            "namespace": "aws.sdk.kotlin.services.continuum",
+            "artifactName": "continuum",
+            "brazilName": "AwsSdkKotlinContinuum"
+        },
+        {
             "sdkId": "ControlCatalog",
             "namespace": "aws.sdk.kotlin.services.controlcatalog",
             "artifactName": "controlcatalog",
@@ -623,6 +725,18 @@
             "namespace": "aws.sdk.kotlin.services.costandusagereportservice",
             "artifactName": "costandusagereportservice",
             "brazilName": "AwsSdkKotlinCostAndUsageReportService"
+        },
+        {
+            "sdkId": "CredentialBroker",
+            "namespace": "aws.sdk.kotlin.services.credentialbroker",
+            "artifactName": "credentialbroker",
+            "brazilName": "AwsSdkKotlinCredentialbroker"
+        },
+        {
+            "sdkId": "CredentialBroker Control",
+            "namespace": "aws.sdk.kotlin.services.credentialbrokercontrol",
+            "artifactName": "credentialbrokercontrol",
+            "brazilName": "AwsSdkKotlinCredentialbrokerControl"
         },
         {
             "sdkId": "Customer Profiles",
@@ -805,6 +919,12 @@
             "brazilName": "AwsSdkKotlinEksAuth"
         },
         {
+            "sdkId": "ELB Proxy",
+            "namespace": "aws.sdk.kotlin.services.elbproxy",
+            "artifactName": "elbproxy",
+            "brazilName": "AwsSdkKotlinElbProxy"
+        },
+        {
             "sdkId": "EMR",
             "namespace": "aws.sdk.kotlin.services.emr",
             "artifactName": "emr",
@@ -859,6 +979,12 @@
             "brazilName": "AwsSdkKotlinElementalinference"
         },
         {
+            "sdkId": "EndUserMessaging",
+            "namespace": "aws.sdk.kotlin.services.endusermessaging",
+            "artifactName": "endusermessaging",
+            "brazilName": "AwsSdkKotlinEndusermessaging"
+        },
+        {
             "sdkId": "EntityResolution",
             "namespace": "aws.sdk.kotlin.services.entityresolution",
             "artifactName": "entityresolution",
@@ -869,6 +995,12 @@
             "namespace": "aws.sdk.kotlin.services.eventbridge",
             "artifactName": "eventbridge",
             "brazilName": "AwsSdkKotlinEventbridge"
+        },
+        {
+            "sdkId": "EventBridgeV2",
+            "namespace": "aws.sdk.kotlin.services.eventbridgev2",
+            "artifactName": "eventbridgev2",
+            "brazilName": "AwsSdkKotlinEventbridgev2"
         },
         {
             "sdkId": "FMS",
@@ -989,6 +1121,12 @@
             "namespace": "aws.sdk.kotlin.services.iam",
             "artifactName": "iam",
             "brazilName": "AwsSdkKotlinIam"
+        },
+        {
+            "sdkId": "IAM Toolbox",
+            "namespace": "aws.sdk.kotlin.services.iamtoolbox",
+            "artifactName": "iamtoolbox",
+            "brazilName": "AwsSdkKotlinIamToolbox"
         },
         {
             "sdkId": "IVS RealTime",
@@ -1205,6 +1343,12 @@
             "namespace": "aws.sdk.kotlin.services.lambdamicrovms",
             "artifactName": "lambdamicrovms",
             "brazilName": "AwsSdkKotlinLambdaMicrovms"
+        },
+        {
+            "sdkId": "Lambda Web",
+            "namespace": "aws.sdk.kotlin.services.lambdaweb",
+            "artifactName": "lambdaweb",
+            "brazilName": "AwsSdkKotlinLambdaWeb"
         },
         {
             "sdkId": "Launch Wizard",
@@ -1489,6 +1633,12 @@
             "brazilName": "AwsSdkKotlinNetworkFirewall"
         },
         {
+            "sdkId": "Network Security Manager",
+            "namespace": "aws.sdk.kotlin.services.networksecuritymanager",
+            "artifactName": "networksecuritymanager",
+            "brazilName": "AwsSdkKotlinNetworkSecurityManager"
+        },
+        {
             "sdkId": "NetworkFlowMonitor",
             "namespace": "aws.sdk.kotlin.services.networkflowmonitor",
             "artifactName": "networkflowmonitor",
@@ -1555,6 +1705,12 @@
             "brazilName": "AwsSdkKotlinOpensearch"
         },
         {
+            "sdkId": "OpenSearchMemory",
+            "namespace": "aws.sdk.kotlin.services.opensearchmemory",
+            "artifactName": "opensearchmemory",
+            "brazilName": "AwsSdkKotlinOpensearchmemory"
+        },
+        {
             "sdkId": "OpenSearchServerless",
             "namespace": "aws.sdk.kotlin.services.opensearchserverless",
             "artifactName": "opensearchserverless",
@@ -1591,6 +1747,12 @@
             "brazilName": "AwsSdkKotlinPartnercentralAccount"
         },
         {
+            "sdkId": "PartnerCentral Analytics",
+            "namespace": "aws.sdk.kotlin.services.partnercentralanalytics",
+            "artifactName": "partnercentralanalytics",
+            "brazilName": "AwsSdkKotlinPartnercentralAnalytics"
+        },
+        {
             "sdkId": "PartnerCentral Benefits",
             "namespace": "aws.sdk.kotlin.services.partnercentralbenefits",
             "artifactName": "partnercentralbenefits",
@@ -1601,6 +1763,12 @@
             "namespace": "aws.sdk.kotlin.services.partnercentralchannel",
             "artifactName": "partnercentralchannel",
             "brazilName": "AwsSdkKotlinPartnercentralChannel"
+        },
+        {
+            "sdkId": "PartnerCentral Marketing",
+            "namespace": "aws.sdk.kotlin.services.partnercentralmarketing",
+            "artifactName": "partnercentralmarketing",
+            "brazilName": "AwsSdkKotlinPartnercentralMarketing"
         },
         {
             "sdkId": "PartnerCentral Revenue Measurement",
@@ -1625,6 +1793,12 @@
             "namespace": "aws.sdk.kotlin.services.paymentcryptographydata",
             "artifactName": "paymentcryptographydata",
             "brazilName": "AwsSdkKotlinPaymentCryptographyData"
+        },
+        {
+            "sdkId": "Payments",
+            "namespace": "aws.sdk.kotlin.services.payments",
+            "artifactName": "payments",
+            "brazilName": "AwsSdkKotlinPayments"
         },
         {
             "sdkId": "Pca Connector Ad",
@@ -2005,10 +2179,22 @@
             "brazilName": "AwsSdkKotlinSagemakerFeaturestoreRuntime"
         },
         {
+            "sdkId": "SageMaker Gateway Runtime",
+            "namespace": "aws.sdk.kotlin.services.sagemakergatewayruntime",
+            "artifactName": "sagemakergatewayruntime",
+            "brazilName": "AwsSdkKotlinSagemakerGatewayRuntime"
+        },
+        {
             "sdkId": "SageMaker Geospatial",
             "namespace": "aws.sdk.kotlin.services.sagemakergeospatial",
             "artifactName": "sagemakergeospatial",
             "brazilName": "AwsSdkKotlinSagemakerGeospatial"
+        },
+        {
+            "sdkId": "SageMaker Inference Router Runtime",
+            "namespace": "aws.sdk.kotlin.services.sagemakerinferencerouterruntime",
+            "artifactName": "sagemakerinferencerouterruntime",
+            "brazilName": "AwsSdkKotlinSagemakerInferenceRouterRuntime"
         },
         {
             "sdkId": "SageMaker Metrics",
@@ -2027,6 +2213,12 @@
             "namespace": "aws.sdk.kotlin.services.sagemakerruntimehttp2",
             "artifactName": "sagemakerruntimehttp2",
             "brazilName": "AwsSdkKotlinSagemakerRuntimeHttp2"
+        },
+        {
+            "sdkId": "SageMakerTrainingSessionRuntime",
+            "namespace": "aws.sdk.kotlin.services.sagemakertrainingsessionruntime",
+            "artifactName": "sagemakertrainingsessionruntime",
+            "brazilName": "AwsSdkKotlinSagemakertrainingsessionruntime"
         },
         {
             "sdkId": "Sagemaker Edge",
@@ -2153,6 +2345,12 @@
             "namespace": "aws.sdk.kotlin.services.ssmsap",
             "artifactName": "ssmsap",
             "brazilName": "AwsSdkKotlinSsmSap"
+        },
+        {
+            "sdkId": "Startups",
+            "namespace": "aws.sdk.kotlin.services.startups",
+            "artifactName": "startups",
+            "brazilName": "AwsSdkKotlinStartups"
         },
         {
             "sdkId": "Storage Gateway",
@@ -2407,18 +2605,6 @@
             "brazilName": "AwsSdkKotlinEvs"
         },
         {
-            "sdkId": "finspace",
-            "namespace": "aws.sdk.kotlin.services.finspace",
-            "artifactName": "finspace",
-            "brazilName": "AwsSdkKotlinFinspace"
-        },
-        {
-            "sdkId": "finspace data",
-            "namespace": "aws.sdk.kotlin.services.finspacedata",
-            "artifactName": "finspacedata",
-            "brazilName": "AwsSdkKotlinFinspaceData"
-        },
-        {
             "sdkId": "fis",
             "namespace": "aws.sdk.kotlin.services.fis",
             "artifactName": "fis",
@@ -2549,12 +2735,6 @@
             "namespace": "aws.sdk.kotlin.services.synthetics",
             "artifactName": "synthetics",
             "brazilName": "AwsSdkKotlinSynthetics"
-        },
-        {
-            "sdkId": "tnb",
-            "namespace": "aws.sdk.kotlin.services.tnb",
-            "artifactName": "tnb",
-            "brazilName": "AwsSdkKotlinTnb"
         },
         {
             "sdkId": "uxc",
