@@ -6,8 +6,10 @@
 package aws.sdk.kotlin.runtime.auth.credentials
 
 import aws.sdk.kotlin.runtime.auth.credentials.internal.credentials
+import aws.sdk.kotlin.runtime.auth.credentials.internal.nonRecoverable
 import aws.sdk.kotlin.runtime.auth.credentials.internal.sso.SsoClient
 import aws.sdk.kotlin.runtime.auth.credentials.internal.sso.getRoleCredentials
+import aws.sdk.kotlin.runtime.auth.credentials.internal.sso.model.UnauthorizedException
 import aws.sdk.kotlin.runtime.config.AwsSdkClientOption
 import aws.sdk.kotlin.runtime.http.interceptors.businessmetrics.AwsBusinessMetric
 import aws.sdk.kotlin.runtime.http.interceptors.businessmetrics.withBusinessMetric
@@ -15,6 +17,7 @@ import aws.smithy.kotlin.runtime.auth.awscredentials.*
 import aws.smithy.kotlin.runtime.client.SdkClientOption
 import aws.smithy.kotlin.runtime.collections.Attributes
 import aws.smithy.kotlin.runtime.http.engine.HttpClientEngine
+import aws.smithy.kotlin.runtime.identity.Identity
 import aws.smithy.kotlin.runtime.telemetry.logging.logger
 import aws.smithy.kotlin.runtime.telemetry.telemetryProvider
 import aws.smithy.kotlin.runtime.time.Clock
@@ -41,19 +44,15 @@ private const val PROVIDER_NAME = "SSO"
  * information to load and retrieve temporary credentials using an access token from `~/.aws/sso/cache`.
  *
  * ```
- * val source = SsoCredentialsProvider(
+ * val ssoProvider = SsoCredentialsProvider(
  *     accountId = "123456789",
  *     roleName = "SsoReadOnlyRole",
  *     startUrl = "https://my-sso-portal.awsapps.com/start",
  *     ssoRegion = "us-east-2"
  * )
- *
- * // Wrap the provider with a caching provider to cache the credentials until their expiration time
- * val ssoProvider = CachedCredentialsProvider(source)
  * ```
- * It is important that you wrap the provider with [CachedCredentialsProvider] if you are programmatically constructing
- * the provider directly. This prevents your application from accessing the cached access token and requesting new
- * credentials each time the provider is used to source credentials.
+ * This provider caches and refreshes credentials internally, so it does not need to be wrapped in a caching provider.
+ * Close it when you are done with it to release the cache.
  *
  *
  * **Additional Resources**
@@ -80,13 +79,24 @@ public class SsoCredentialsProvider public constructor(
     public val httpClient: HttpClientEngine? = null,
     public val platformProvider: PlatformProvider = PlatformProvider.System,
     private val clock: Clock = Clock.System,
-) : CredentialsProvider {
+) : CloseableCredentialsProvider,
+    RefreshAwareCredentialsProvider {
 
     private val ssoTokenProvider = ssoSessionName?.let { sessName ->
         SsoTokenProvider(sessName, startUrl, ssoRegion, httpClient = httpClient, platformProvider = platformProvider, clock = clock)
     }
 
-    override suspend fun resolve(attributes: Attributes): Credentials {
+    private val refresh = SelfManagedRefresh(::resolveUncached, clock = clock)
+
+    override suspend fun resolve(attributes: Attributes): Credentials = refresh.resolve(attributes)
+
+    override suspend fun invalidate(rejectedIdentity: Identity): Unit = refresh.invalidate(rejectedIdentity)
+
+    /**
+     * Calls `GetRoleCredentials` with no caching or pacing of its own. The caller's cache decides what a failure or an
+     * already-past expiration means.
+     */
+    private suspend fun resolveUncached(attributes: Attributes): Credentials {
         val logger = coroutineContext.logger<SsoCredentialsProvider>()
 
         val token = if (ssoTokenProvider != null) {
@@ -94,7 +104,7 @@ public class SsoCredentialsProvider public constructor(
             ssoTokenProvider.resolve(attributes)
         } else {
             logger.trace { "Attempting to load token from file using legacy format" }
-            legacyLoadTokenFile()
+            legacyLoadTokenFile(attributes)
         }
 
         val telemetry = coroutineContext.telemetryProvider
@@ -114,7 +124,11 @@ public class SsoCredentialsProvider public constructor(
                 accessToken = token.token
             }
         } catch (ex: Exception) {
-            throw CredentialsNotLoadedException("GetRoleCredentials operation failed", ex)
+            // GetRoleCredentials models exactly one error that a retry cannot fix, so no error-code list is needed.
+            // The other three - InvalidRequestException, ResourceNotFoundException and TooManyRequestsException -
+            // stay recoverable: the last is a throttle, and the first two can follow a transient misconfiguration.
+            val wrapped = CredentialsNotLoadedException("GetRoleCredentials operation failed", ex)
+            throw if (ex is UnauthorizedException) wrapped.nonRecoverable() else wrapped
         } finally {
             client.close()
         }
@@ -125,9 +139,12 @@ public class SsoCredentialsProvider public constructor(
             accessKeyId = checkNotNull(roleCredentials.accessKeyId) { "Expected accessKeyId in SSO roleCredentials response" },
             secretAccessKey = checkNotNull(roleCredentials.secretAccessKey) { "Expected secretAccessKey in SSO roleCredentials response" },
             sessionToken = roleCredentials.sessionToken,
-            expiration = Instant.fromEpochMilliseconds(roleCredentials.expiration),
+            // The model marks the field optional, and its default is 0: that means the response had no expiration, not
+            // credentials that expired in 1970.
+            expiration = roleCredentials.expiration.takeIf { it != 0L }?.let(Instant::fromEpochMilliseconds),
             PROVIDER_NAME,
             accountId = accountId,
+            refreshBehavior = CredentialsRefreshBehavior.RefreshableWithStaticStability,
         )
 
         return if (ssoTokenProvider != null) {
@@ -138,12 +155,29 @@ public class SsoCredentialsProvider public constructor(
     }
 
     // non sso-session legacy token flow
-    private suspend fun legacyLoadTokenFile(): SsoToken {
+    private suspend fun legacyLoadTokenFile(attributes: Attributes): SsoToken {
         val token = readTokenFromCache(startUrl, platformProvider)
         val now = clock.now()
-        if (now > token.expiration) throw ProviderConfigurationException("The SSO session has expired. To refresh this SSO session run `aws sso login` with the corresponding profile.")
+        if (now > token.expiration) {
+            val message = "The SSO session has expired. To refresh this SSO session run `aws sso login` with the corresponding profile."
+            // A legacy token cannot be refreshed. While a credentials cache above still holds valid role credentials,
+            // they still authorize requests, so the failure is recoverable until they expire. The cache logs it, with this
+            // message, as a warning.
+            if (attributes.getOrNull(CallerHasValidCachedCredentials) == true) {
+                throw ProviderConfigurationException(message.removeSuffix("."))
+            }
+            throw ProviderConfigurationException(message).nonRecoverable()
+        }
 
         return token
+    }
+
+    /**
+     * Releases the refresh lifecycle. The `SsoClient` each resolution builds is closed by that resolution, and the
+     * token provider holds nothing closeable, so there is nothing else to release here.
+     */
+    override fun close() {
+        refresh.close()
     }
 
     override fun toString(): String = this.simpleClassName
