@@ -1,0 +1,6 @@
+{
+    "id": "12ebf548-1c08-455d-b5c8-044c0ab44dd7",
+    "type": "misc",
+    "description": "⚠ **IMPORTANT**: Publish only the [reduced-size JVM JARs](https://github.com/aws/aws-sdk-kotlin/discussions/1818). The default JAR for each artifact is now the reduced JAR, and the `optimized` classifier is no longer published. Remove the `optimized` classifier from any dependencies that use it.",
+    "requiresMinorVersionBump": true
+}
