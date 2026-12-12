@@ -1,0 +1,6 @@
+{
+  "id": "d7e0c44c-b11b-4cef-bfd6-9285832710bb",
+  "type": "feature",
+  "description": "Supported AWS credential providers now continue using cached credentials after refresh failures and retry refresh with backoff. Requests rejected with `ExpiredToken` or `ExpiredTokenException` now invalidate cached credentials and are retried, with credentials resolved again for each retry attempt. This improves resilience to temporary credential source outages. Credential refresh also uses standard refresh windows. During an outage, requests may reach the service and return authentication errors instead of failing client-side during credential refresh. `SsoCredentialsProvider`, `StsAssumeRoleCredentialsProvider` and `StsWebIdentityCredentialsProvider` are now closeable; close them when you are done with them to release the cache. See https://docs.aws.amazon.com/sdkref/latest/guide/feature-credential-refresh.html for details and the full list of providers.",
+  "requiresMinorVersionBump": true
+}

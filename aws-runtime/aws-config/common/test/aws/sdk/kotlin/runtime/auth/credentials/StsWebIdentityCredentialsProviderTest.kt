@@ -9,6 +9,7 @@ import aws.sdk.kotlin.runtime.auth.credentials.internal.credentials
 import aws.sdk.kotlin.runtime.http.interceptors.businessmetrics.AwsBusinessMetric
 import aws.sdk.kotlin.runtime.http.interceptors.businessmetrics.withBusinessMetric
 import aws.smithy.kotlin.runtime.auth.awscredentials.CredentialsProviderException
+import aws.smithy.kotlin.runtime.auth.awscredentials.CredentialsRefreshBehavior
 import aws.smithy.kotlin.runtime.http.Headers
 import aws.smithy.kotlin.runtime.http.HttpBody
 import aws.smithy.kotlin.runtime.http.HttpStatusCode
@@ -24,7 +25,9 @@ import io.kotest.matchers.string.shouldContain
 import kotlinx.coroutines.test.runTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertFails
 import kotlin.test.assertFailsWith
+import kotlin.time.Duration.Companion.hours
 import kotlin.time.Duration.Companion.minutes
 
 private const val TOKEN_PATH = "token-path"
@@ -37,6 +40,7 @@ private val CREDENTIALS = credentials(
     StsTestUtils.EPOCH + 15.minutes,
     "WebIdentityToken",
     "1234567",
+    refreshBehavior = CredentialsRefreshBehavior.RefreshableWithStaticStability,
 ).withBusinessMetric(AwsBusinessMetric.Credentials.CREDENTIALS_STS_ASSUME_ROLE_WEB_ID)
 
 class StsWebIdentityCredentialsProviderTest {
@@ -148,6 +152,58 @@ class StsWebIdentityCredentialsProviderTest {
         assertEquals(CREDENTIALS, actual)
 
         testEngine.assertRequests(CallAsserter.MatchingBodies)
+    }
+
+    @Test
+    fun testCachesBetweenResolutions() = runTest {
+        // An hour of lifetime, so both resolutions below land well inside the refresh window. This provider has no
+        // injectable clock, so the expiration is stated relative to the real one.
+        val testEngine = buildTestConnection {
+            // A single expectation: a second `AssumeRoleWithWebIdentity` call would fail the assertion below.
+            expect(stsResponse(expiration = Instant.now() + 1.hours))
+        }
+
+        val testPlatform = TestPlatformProvider.of(
+            fs = mapOf(TOKEN_PATH to TestFile(TOKEN_VALUE)),
+        )
+
+        val provider = StsWebIdentityCredentialsProvider(
+            roleArn = StsTestUtils.ARN,
+            roleSessionName = StsTestUtils.SESSION_NAME,
+            webIdentityTokenFilePath = TOKEN_PATH,
+            region = StsTestUtils.REGION,
+            httpClient = testEngine,
+            platformProvider = testPlatform,
+        )
+
+        assertEquals(provider.resolve(), provider.resolve())
+        testEngine.assertRequests()
+    }
+
+    @Test
+    fun testTheDefaultChainWrapperCachesBetweenResolutions() = runTest {
+        // StsWebIdentityProvider, the default chain's web identity wrapper, used directly: it reuses one provider.
+        val testEngine = buildTestConnection {
+            expect(stsResponse(expiration = Instant.now() + 1.hours)) // a second call would fail assertRequests
+        }
+        val testPlatform = TestPlatformProvider.of(
+            env = mapOf("AWS_ROLE_ARN" to StsTestUtils.ARN, "AWS_WEB_IDENTITY_TOKEN_FILE" to TOKEN_PATH, "AWS_ROLE_SESSION_NAME" to StsTestUtils.SESSION_NAME),
+            fs = mapOf(TOKEN_PATH to TestFile(TOKEN_VALUE)),
+        )
+        val provider = StsWebIdentityProvider(platformProvider = testPlatform, httpClient = testEngine, region = StsTestUtils.REGION)
+
+        assertEquals(provider.resolve().accessKeyId, provider.resolve().accessKeyId)
+        testEngine.assertRequests()
+        provider.close()
+    }
+
+    @Test
+    fun testTheDefaultChainWrapperFailsUntilWebIdentityIsConfigured() = runTest {
+        val provider = StsWebIdentityProvider(platformProvider = TestPlatformProvider.of(), httpClient = buildTestConnection { }, region = StsTestUtils.REGION)
+
+        // Nothing configured: each resolution fails, so the default chain moves on to the next provider.
+        assertFails { provider.resolve() }
+        assertFails { provider.resolve() }
     }
 
     @Test
