@@ -57,7 +57,7 @@ jobs:
           role-to-assume: ${{ secrets.CI_AWS_ROLE_ARN }}
           aws-region: us-west-2
       - name: Setup kat
-        uses: aws/aws-kotlin-repo-tools/.github/actions/setup-kat@main
+        uses: aws/aws-kotlin-repo-tools/.github/actions/setup-kat@fix-setup-kat-windows-unzip
       - name: Test
         working-directory: ./aws-sdk-kotlin
         shell: bash
@@ -118,7 +118,7 @@ jobs:
           role-to-assume: ${{ secrets.CI_AWS_ROLE_ARN }}
           aws-region: us-west-2
       - name: Setup kat
-        uses: aws/aws-kotlin-repo-tools/.github/actions/setup-kat@main
+        uses: aws/aws-kotlin-repo-tools/.github/actions/setup-kat@fix-setup-kat-windows-unzip
       - name: Build and Test on Linux with Cross-Compile
         working-directory: ./aws-sdk-kotlin
         shell: bash
@@ -179,7 +179,7 @@ jobs:
           role-to-assume: ${{ secrets.CI_AWS_ROLE_ARN }}
           aws-region: us-west-2
       - name: Setup kat
-        uses: aws/aws-kotlin-repo-tools/.github/actions/setup-kat@main
+        uses: aws/aws-kotlin-repo-tools/.github/actions/setup-kat@fix-setup-kat-windows-unzip
       - name: Build and Test on Apple platforms
         working-directory: ./aws-sdk-kotlin
         shell: bash
@@ -240,7 +240,7 @@ jobs:
           role-to-assume: ${{ secrets.CI_AWS_ROLE_ARN }}
           aws-region: us-west-2
       - name: Setup kat
-        uses: aws/aws-kotlin-repo-tools/.github/actions/setup-kat@main
+        uses: aws/aws-kotlin-repo-tools/.github/actions/setup-kat@fix-setup-kat-windows-unzip
       - name: Build and Test on Windows
         working-directory: ./aws-sdk-kotlin
         shell: bash
@@ -299,7 +299,7 @@ jobs:
           role-to-assume: ${{ secrets.CI_AWS_ROLE_ARN }}
           aws-region: us-west-2
       - name: Setup kat
-        uses: aws/aws-kotlin-repo-tools/.github/actions/setup-kat@main
+        uses: aws/aws-kotlin-repo-tools/.github/actions/setup-kat@fix-setup-kat-windows-unzip
       - name: Configure Gradle - smithy-kotlin
         uses: aws/aws-kotlin-repo-tools/.github/actions/configure-gradle@main
         with:
