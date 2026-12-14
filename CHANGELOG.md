@@ -1,5 +1,32 @@
 # Changelog
 
+## [1.9.58] - 12/14/2026
+
+### Features
+* (**continuum**) Adds support for Continuum for penetration testing in the Continuum SDK
+* (**deadline**) Adds support for multi-Region fleets. Service-managed fleets can launch workers in additional AWS Regions when Amazon EC2 capacity is unavailable, queues can store job attachments in those Regions, and usage statistics can be grouped by Region.
+* (**detective**) Documentation update release for AWS service
+* (**eks**) Adds the PlatformVersionUpdate update type and the PreviousPlatformVersion update parameter to the Amazon EKS ListUpdates and DescribeUpdate APIs.
+* (**inspectorscan**) Adds optional scanDuplicates, truncated, and useVendorAdvisories parameters to the ScanSbom request.
+* (**ivschat**) Documentation update release for AWS service
+* (**kinesisanalyticsv2**) Documentation update release for AWS service
+* (**licensemanager**) Documentation update release for AWS service
+* (**licensemanagerlinuxsubscriptions**) Documentation update release for AWS service
+* (**networkfirewall**) Adds support for Logical Operators in Container Associations. Customer can now combine conditions with AND, OR and NOT to build more precise filters and rules.
+* (**observabilityadmin**) Added new TagFieldSpecifications field support in VPCFlowLogParameters for Observability Admin Telemetry Rule for account and organization level
+* (**omics**) Amazon HealthOmics adds support for task level VPC Configurations
+* (**paymentcryptography**) Adds new TR-31 key usage 11 to CreateKey and ImportKey, for keys used to derive DK (ZKA) PIN, MAC and data session keys.
+* (**paymentcryptographydata**) Adds support for DK (ZKA) session key derivation to the GenerateMac, VerifyMac, EncryptData and DecryptData APIs, and DK (ZKA) PAC session key derivation to the TranslatePinData API.
+* (**resiliencehubv2**) Adding support for custom test templates and on-demand test reports in AWS Resilience Hub.
+* (**route53**) Add paginator for ListHostedZonesByVPC API
+* (**sagemaker**) Add support for DetailedObservabilityConfig in SageMaker AI Training Jobs to publish detailed GPU (DCGM), host, network, and NCCL OpenTelemetry metrics from training instances to Amazon CloudWatch
+* (**vpclattice**) Amazon VPC Lattice now supports mutable max request duration on VPC Lattice Services
+
+### Documentation
+* (**costexplorer**) Adds the SERVICE dimension and product attributes to Cost Category rules, for categorizing costs by service name and by Amazon Bedrock model, provider, inference type, and feature.
+* (**dsql**) Update the documentation of the point-in-time recover feature.
+* (**s3**) Update the GetPart API reference, that objects in Archive Access tier or Deep Archive Access tier of the Intelligent Tiering storage class specifically are not supported.
+
 ## [1.9.57] - 12/10/2026
 
 ### Features
