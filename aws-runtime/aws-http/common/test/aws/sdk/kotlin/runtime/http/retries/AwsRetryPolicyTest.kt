@@ -28,6 +28,36 @@ class AwsRetryPolicyTest {
     }
 
     @Test
+    fun testInvalidCredentialErrorsAreRetriedWhenTheCredentialsWereMarkedForRefresh() {
+        listOf("ExpiredToken", "ExpiredTokenException").forEach { errorCode ->
+            val ex = ServiceException()
+            ex.sdkErrorMetadata.attributes[ServiceErrorMetadata.ErrorCode] = errorCode
+            ex.sdkErrorMetadata.attributes[CredentialsMarkedForRefresh] = true
+            val result = AwsRetryPolicy.Default.evaluate(Result.failure(ex))
+            assertEquals(RetryDirective.RetryError(RetryErrorType.Transient), result, "expected $errorCode to be retryable")
+        }
+    }
+
+    @Test
+    fun testInvalidCredentialErrorsAreNotRetriedOtherwise() {
+        // Without a refresh, a retry would be signed with the same rejected credentials and cannot succeed.
+        listOf("ExpiredToken", "ExpiredTokenException").forEach { errorCode ->
+            val ex = ServiceException()
+            ex.sdkErrorMetadata.attributes[ServiceErrorMetadata.ErrorCode] = errorCode
+            val result = AwsRetryPolicy.Default.evaluate(Result.failure(ex))
+            assertEquals(RetryDirective.TerminateAndFail, result, "expected $errorCode not to be retried")
+        }
+    }
+
+    @Test
+    fun testInvalidTokenIsNotAnInvalidCredentialError() {
+        val ex = ServiceException()
+        ex.sdkErrorMetadata.attributes[ServiceErrorMetadata.ErrorCode] = "InvalidToken"
+        ex.sdkErrorMetadata.attributes[CredentialsMarkedForRefresh] = true
+        assertEquals(RetryDirective.TerminateAndFail, AwsRetryPolicy.Default.evaluate(Result.failure(ex)))
+    }
+
+    @Test
     fun testErrorsByStatusCode() {
         AwsRetryPolicy.knownStatusCodes.forEach { (statusCode, errorType) ->
             val modeledStatusCode = HttpStatusCode.fromValue(statusCode)

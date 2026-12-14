@@ -3,11 +3,11 @@
  * SPDX-License-Identifier: Apache-2.0
  */
 
-import aws.sdk.kotlin.dokka.TrimNavigation
 import org.gradle.accessors.dm.LibrariesForLibs
 
 plugins {
     id("org.jetbrains.dokka")
+    id("aws.sdk.kotlin.gradle.dokkamarkdown")
 }
 
 // https://github.com/gradle/gradle/issues/15383
@@ -39,7 +39,6 @@ dokka {
         customAssets.from(
             rootProject.file("docs/dokka-presets/assets/logo-icon.svg"),
             rootProject.file("docs/dokka-presets/scripts/accessibility.js"),
-            rootProject.file("docs/dokka-presets/scripts/custom-navigation-loader.js"),
         )
 
         templatesDir.set(rootProject.file("docs/dokka-presets/templates"))
@@ -80,7 +79,7 @@ dokka {
         }
     }
 
-    dokkaPublications.html {
+    dokkaPublications.configureEach {
         val offline = properties["dokka.offlineMode"]?.toString()?.lowercase()?.toBooleanStrict() ?: false
         offlineMode.set(offline)
     }
@@ -104,12 +103,5 @@ configurations.matching { it.name.startsWith("dokka") }.configureEach {
 
 dependencies {
     dokkaPlugin(project(":dokka-aws"))
-}
-
-val trimNavigationTask = tasks.register<TrimNavigation>("trimNavigationFiles") {
-    sourceDirectory.set(layout.buildDirectory.get().dir("dokka/html"))
-}
-
-tasks.dokkaGenerate {
-    finalizedBy(trimNavigationTask)
+    dokkaHtmlPlugin(libs.aws.kotlin.repo.tools.dokka.lazy.load)
 }
