@@ -54,7 +54,7 @@ class CredentialDaemonProfileTest {
     @Test
     fun testAcceptanceThroughHomeLink() = runTest {
         FakeCredentialDaemon().use { daemon ->
-            val env = env(null, "[profile dev]\ndaemon_credential = dev", extra = mapOf("AWS_PROFILE" to "dev"))
+            val env = env(null, "[profile dev]\ncredential_daemon = dev", extra = mapOf("AWS_PROFILE" to "dev"))
             val aws = File(env.getValue("HOME"), ".aws").apply { mkdirs() }
             Files.createSymbolicLink(File(aws, "credential-daemon.sock").toPath(), Paths.get(daemon.path))
             DefaultChainCredentialsProvider(platformProvider = fakePlatform(env), region = "us-east-1").use { provider ->
@@ -67,7 +67,7 @@ class CredentialDaemonProfileTest {
     @Test
     fun testAcceptanceThroughDefaultChain() = runTest {
         FakeCredentialDaemon().use { daemon ->
-            val env = env(daemon, "[profile dev]\ndaemon_credential = dev", extra = mapOf("AWS_PROFILE" to "dev"))
+            val env = env(daemon, "[profile dev]\ncredential_daemon = dev", extra = mapOf("AWS_PROFILE" to "dev"))
             DefaultChainCredentialsProvider(platformProvider = fakePlatform(env), region = "us-east-1").use { provider ->
                 val creds = provider.resolve()
                 assertEquals("ASIADAEMON", creds.accessKeyId)
@@ -78,11 +78,26 @@ class CredentialDaemonProfileTest {
     }
 
     @Test
+    fun testSystemPropertySocketThroughDefaultChain() = runTest {
+        FakeCredentialDaemon().use { fromEnv ->
+            FakeCredentialDaemon().use { fromProp ->
+                val env = env(fromEnv, "[profile dev]\ncredential_daemon = dev", extra = mapOf("AWS_PROFILE" to "dev"))
+                val platform = fakePlatform(env, props = mapOf("aws.credentialDaemonSocket" to fromProp.path))
+                DefaultChainCredentialsProvider(platformProvider = platform, region = "us-east-1").use { provider ->
+                    assertEquals("ASIADAEMON", provider.resolve().accessKeyId)
+                }
+                assertEquals("dev", requestedCredential(fromProp))
+                assertEquals(0, fromEnv.requests.size)
+            }
+        }
+    }
+
+    @Test
     fun testEnvWebIdentityWithMissingTokenFallsThroughToDaemonProfile() = runTest {
         FakeCredentialDaemon().use { daemon ->
             val env = env(
                 daemon,
-                "[profile dev]\ndaemon_credential = dev",
+                "[profile dev]\ncredential_daemon = dev",
                 extra = mapOf(
                     "AWS_ROLE_ARN" to StsTestUtils.ARN,
                     "AWS_WEB_IDENTITY_TOKEN_FILE" to "/nonexistent/aws-web-identity-token",
@@ -103,7 +118,7 @@ class CredentialDaemonProfileTest {
         FakeCredentialDaemon().use { daemon ->
             val env = env(
                 daemon,
-                "[default]\ndaemon_credential = dev",
+                "[default]\ncredential_daemon = dev",
                 extra = mapOf("AWS_ACCESS_KEY_ID" to "AKIDENV", "AWS_SECRET_ACCESS_KEY" to "secret"),
             )
             DefaultChainCredentialsProvider(platformProvider = fakePlatform(env), region = "us-east-1").use { provider ->
@@ -124,7 +139,7 @@ class CredentialDaemonProfileTest {
                 source_profile = base
 
                 [profile base]
-                daemon_credential = base-cred
+                credential_daemon = base-cred
                 """,
             )
             val conn = buildTestConnection { expect(StsTestUtils.stsResponse()) }
@@ -143,7 +158,21 @@ class CredentialDaemonProfileTest {
     }
 
     @Test
-    fun testCredentialsFileValueIgnored() = runTest {
+    fun testCredentialsFileOnly() = runTest {
+        FakeCredentialDaemon().use { daemon ->
+            val env = env(
+                daemon,
+                "[profile dev]\nregion = us-east-1",
+                credentials = "[dev]\ncredential_daemon = dev",
+                extra = mapOf("AWS_PROFILE" to "dev"),
+            )
+            assertEquals("ASIADAEMON", ProfileCredentialsProvider(platformProvider = fakePlatform(env)).resolve().accessKeyId)
+            assertEquals("dev", requestedCredential(daemon))
+        }
+    }
+
+    @Test
+    fun testCredentialsFileDaemonWinsOverConfigStaticKeys() = runTest {
         FakeCredentialDaemon().use { daemon ->
             val env = env(
                 daemon,
@@ -154,24 +183,119 @@ class CredentialDaemonProfileTest {
                 """,
                 credentials = """
                 [default]
-                daemon_credential = dev
+                credential_daemon = dev
                 """,
             )
-            assertEquals("AKIDCONFIG", ProfileCredentialsProvider(platformProvider = fakePlatform(env)).resolve().accessKeyId)
+            assertEquals("ASIADAEMON", ProfileCredentialsProvider(platformProvider = fakePlatform(env)).resolve().accessKeyId)
+            assertEquals("dev", requestedCredential(daemon))
+        }
+    }
+
+    @Test
+    fun testRoleWithDaemonSourceProfileInCredentialsFile() = runTest {
+        FakeCredentialDaemon().use { daemon ->
+            val env = env(
+                daemon,
+                """
+                [default]
+                role_arn = ${StsTestUtils.ARN}
+                source_profile = base
+                """,
+                credentials = """
+                [base]
+                credential_daemon = base-cred
+                """,
+            )
+            val conn = buildTestConnection { expect(StsTestUtils.stsResponse()) }
+            val provider = ProfileCredentialsProvider(platformProvider = fakePlatform(env), httpClient = conn, region = StsTestUtils.REGION)
+            assertEquals("AKIDTest", provider.resolve().accessKeyId)
+            assertEquals("base-cred", requestedCredential(daemon))
+            val auth = conn.requests().single().actual.headers["Authorization"]
+            assertNotNull(auth)
+            assertTrue(auth.contains("Credential=ASIADAEMON/"), auth)
+        }
+    }
+
+    @Test
+    fun testBothFilesSameName() = runTest {
+        FakeCredentialDaemon().use { daemon ->
+            val env = env(
+                daemon,
+                "[profile dev]\ncredential_daemon = dev",
+                credentials = "[dev]\ncredential_daemon = dev",
+                extra = mapOf("AWS_PROFILE" to "dev"),
+            )
+            assertEquals("ASIADAEMON", ProfileCredentialsProvider(platformProvider = fakePlatform(env)).resolve().accessKeyId)
+            assertEquals("dev", requestedCredential(daemon))
+        }
+    }
+
+    @Test
+    fun testCredentialsFileOverridesConfig() = runTest {
+        // the credentials file wins over the config file for the same profile, as for every other profile key
+        FakeCredentialDaemon().use { daemon ->
+            val env = env(
+                daemon,
+                "[default]\ncredential_daemon = from-config",
+                credentials = "[default]\ncredential_daemon = from-credentials",
+            )
+            assertEquals("ASIADAEMON", ProfileCredentialsProvider(platformProvider = fakePlatform(env)).resolve().accessKeyId)
+            assertEquals("from-credentials", requestedCredential(daemon))
+        }
+    }
+
+    @Test
+    fun testSsoProfileWithNeitherKeyDoesNotCallDaemon() = runTest {
+        FakeCredentialDaemon().use { daemon ->
+            val env = env(
+                daemon,
+                """
+                [default]
+                sso_session = corp
+                credential_daemon = corp
+
+                [sso-session corp]
+                sso_start_url = https://some.url
+                sso_region = us-east-1
+                """,
+            )
+            val ex = assertFailsWith<ProviderConfigurationException> {
+                ProfileCredentialsProvider(platformProvider = fakePlatform(env)).resolve()
+            }
+            assertEquals("profile (default) missing `sso_account_id`", ex.message)
             assertEquals(0, daemon.requests.size)
         }
     }
 
     @Test
-    fun testCredentialsFileDoesNotOverrideConfig() = runTest {
+    fun testEarlierKeyInCredentialsFileIsNotRead() = runTest {
         FakeCredentialDaemon().use { daemon ->
             val env = env(
                 daemon,
-                "[default]\ndaemon_credential = from-config",
-                credentials = "[default]\ndaemon_credential = from-credentials",
+                "[profile dev]\nregion = us-east-1",
+                credentials = """
+                [dev]
+                daemon_credential = dev
+                aws_access_key_id = AKIDSTATIC
+                aws_secret_access_key = secret
+                """,
+                extra = mapOf("AWS_PROFILE" to "dev"),
             )
-            assertEquals("ASIADAEMON", ProfileCredentialsProvider(platformProvider = fakePlatform(env)).resolve().accessKeyId)
-            assertEquals("from-config", requestedCredential(daemon))
+            assertEquals("AKIDSTATIC", ProfileCredentialsProvider(platformProvider = fakePlatform(env)).resolve().accessKeyId)
+            assertEquals(0, daemon.requests.size)
+        }
+    }
+
+    @Test
+    fun testProfileWithoutKeyDoesNotCallDaemon() = runTest {
+        FakeCredentialDaemon().use { daemon ->
+            listOf("region = us-east-1", "daemon_credential = dev").forEach { line ->
+                val env = env(daemon, "[default]\n$line")
+                assertFailsWith<ProviderConfigurationException>(line) {
+                    ProfileCredentialsProvider(platformProvider = fakePlatform(env)).resolve()
+                }
+            }
+            assertEquals(0, daemon.requests.size)
         }
     }
 
@@ -183,7 +307,7 @@ class CredentialDaemonProfileTest {
                 daemon,
                 """
                 [default]
-                daemon_credential = dev
+                credential_daemon = dev
                 aws_access_key_id = AKIDSTATIC
                 aws_secret_access_key = secret
                 credential_process = touch ${marker.absolutePath}
@@ -201,7 +325,7 @@ class CredentialDaemonProfileTest {
     @Test
     fun testFeatureIdOnTheWire() = runTest {
         FakeCredentialDaemon().use { daemon ->
-            val env = env(daemon, "[default]\ndaemon_credential = dev")
+            val env = env(daemon, "[default]\ncredential_daemon = dev")
             val conn = buildTestConnection { expect(StsTestUtils.stsResponse()) }
             StsClient {
                 region = StsTestUtils.REGION
@@ -223,7 +347,7 @@ class CredentialDaemonProfileTest {
     fun testNoRequestWhenDaemonNotRunning() = runTest {
         FakeCredentialDaemon.assumeSupported()
         val missing = File(FakeCredentialDaemon.tempDir(), "missing.sock").absolutePath
-        val env = env(null, "[default]\ndaemon_credential = dev", extra = mapOf("AWS_CREDENTIAL_DAEMON_SOCKET" to missing))
+        val env = env(null, "[default]\ncredential_daemon = dev", extra = mapOf("AWS_CREDENTIAL_DAEMON_SOCKET" to missing))
         val conn = TestConnection()
         StsClient {
             region = StsTestUtils.REGION

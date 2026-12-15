@@ -159,15 +159,17 @@ class ProfileBearerTokenProviderTest {
         ex.message.shouldContain("profile (default) references non-existing sso_session = `$sessionName`")
     }
 
-    private fun daemonProfileProvider(daemonLine: String): ProfileBearerTokenProvider {
+    private fun daemonProfileProvider(daemonLine: String, credentials: String = ""): ProfileBearerTokenProvider {
         val sessionName = "my-session"
         val key = getCacheFilename(sessionName)
         val testProvider = TestPlatformProvider.of(
             env = mapOf(
                 "HOME" to "/home",
                 "AWS_CONFIG_FILE" to "config",
+                "AWS_SHARED_CREDENTIALS_FILE" to "credentials",
             ),
             fs = mapOf(
+                "credentials" to TestFile(credentials),
                 "config" to TestFile(
                     """
                 [default]
@@ -200,7 +202,15 @@ class ProfileBearerTokenProviderTest {
 
     @Test
     fun testCredentialDaemonProfileHasNoSsoSession() = runTest {
-        val provider = daemonProfileProvider("daemon_credential = dev")
+        val provider = daemonProfileProvider("credential_daemon = dev")
+        val ex = assertFailsWith<ProviderConfigurationException> { provider.resolve() }
+        ex.message.shouldContain("no bearer token providers available for profile `default`")
+        ex.message.shouldContain("credential daemon")
+    }
+
+    @Test
+    fun testCredentialDaemonInCredentialsFileHasNoSsoSession() = runTest {
+        val provider = daemonProfileProvider("", credentials = "[default]\ncredential_daemon = dev")
         val ex = assertFailsWith<ProviderConfigurationException> { provider.resolve() }
         ex.message.shouldContain("no bearer token providers available for profile `default`")
         ex.message.shouldContain("credential daemon")
