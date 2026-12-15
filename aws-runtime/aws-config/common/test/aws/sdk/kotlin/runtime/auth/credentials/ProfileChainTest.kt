@@ -875,6 +875,19 @@ class ProfileChainTest {
                 RoleArn("arn:aws:iam::123456789:role/RoleA", RoleArnSource.SOURCE_PROFILE),
             ),
         ),
+        TestCase(
+            "SSO profile with neither account nor role gives the SSO error it gives without credential_daemon",
+            """
+            [profile A]
+            sso_session = s
+            credential_daemon = corp
+
+            [sso-session s]
+            sso_region = us-east-1
+            sso_start_url = https://some.url
+            """,
+            TestOutput.Error("profile (A) missing `sso_account_id`"),
+        ),
     )
 
     private fun List<TestCase>.run() = this.forEachIndexed { idx, test ->

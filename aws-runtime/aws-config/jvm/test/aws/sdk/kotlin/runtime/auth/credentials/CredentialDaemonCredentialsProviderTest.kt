@@ -36,7 +36,6 @@ import kotlin.test.assertEquals
 import kotlin.test.assertFails
 import kotlin.test.assertFailsWith
 import kotlin.test.assertFalse
-import kotlin.test.assertNull
 import kotlin.test.assertTrue
 
 internal fun fakePlatform(
@@ -81,6 +80,20 @@ class CredentialDaemonCredentialsProviderTest {
             val request = Json.parseToJsonElement(daemon.requests.single()).jsonObject
             assertEquals("credential/get", request["method"]!!.jsonPrimitive.content)
             assertEquals("dev", request["params"]!!.jsonObject["credential"]!!.jsonPrimitive.content)
+        }
+    }
+
+    @Test
+    fun testPastExpiryIsReturnedAsReceived() = runTest {
+        val reply = FakeCredentialDaemon.sessionReply(expiresAt = "2026-10-31T23:59:00Z", extraMaterial = ""","account_id":"123456789012"""")
+        FakeCredentialDaemon(handler = { Action.Reply(reply) }).use { daemon ->
+            val creds = CredentialDaemonCredentialsProvider("dev", platformProvider = fakePlatform(envFor(daemon))).resolve()
+            assertEquals("ASIADAEMON", creds.accessKeyId)
+            assertEquals("secret", creds.secretAccessKey)
+            assertEquals("token", creds.sessionToken)
+            assertEquals("123456789012", creds.attributes.getOrNull(AwsClientOption.AccountId))
+            assertEquals(Instant.fromIso8601("2026-10-31T23:59:00Z"), creds.expiration)
+            assertEquals(1, daemon.requests.size)
         }
     }
 
@@ -517,12 +530,12 @@ class CredentialDaemonCredentialsProviderTest {
         """{"jsonrpc":"2.0","id":1,"result":{"credential":"dev","material":{"type":"session_credentials",""" +
             """"access_key_id":"ASIAREJECTED","secret_access_key":"s3cr3t","session_token":"token"},""" +
             """"expires_at":"2030-01-01T01:00:00Z"}}""" + "\n",
-    ) { cached, _ ->
+    ) { cached, daemon ->
         // needs the Credential Refresh SEP; when it is released in the Kotlin SDK, drop `assertFails` and the suffix.
+        // The daemon is called again, and the same key gives back the cached credentials (with refresh backoff).
         assertFails {
-            val ex = assertFailsWith<Throwable> { cached.resolve() }
-            assertNull((ex as? CredentialDaemonException)?.errorCode, ex.message)
-            assertFalse(ex.message.orEmpty().contains("s3cr3t"), ex.message)
+            assertEquals("ASIAREJECTED", cached.resolve().accessKeyId)
+            assertEquals(2, daemon.requests.size)
         }
     }
 

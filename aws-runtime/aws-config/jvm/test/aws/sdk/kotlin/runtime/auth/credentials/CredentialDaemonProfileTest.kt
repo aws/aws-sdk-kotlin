@@ -245,6 +245,61 @@ class CredentialDaemonProfileTest {
     }
 
     @Test
+    fun testSsoProfileWithNeitherKeyDoesNotCallDaemon() = runTest {
+        FakeCredentialDaemon().use { daemon ->
+            val env = env(
+                daemon,
+                """
+                [default]
+                sso_session = corp
+                credential_daemon = corp
+
+                [sso-session corp]
+                sso_start_url = https://some.url
+                sso_region = us-east-1
+                """,
+            )
+            val ex = assertFailsWith<ProviderConfigurationException> {
+                ProfileCredentialsProvider(platformProvider = fakePlatform(env)).resolve()
+            }
+            assertEquals("profile (default) missing `sso_account_id`", ex.message)
+            assertEquals(0, daemon.requests.size)
+        }
+    }
+
+    @Test
+    fun testEarlierKeyInCredentialsFileIsNotRead() = runTest {
+        FakeCredentialDaemon().use { daemon ->
+            val env = env(
+                daemon,
+                "[profile dev]\nregion = us-east-1",
+                credentials = """
+                [dev]
+                daemon_credential = dev
+                aws_access_key_id = AKIDSTATIC
+                aws_secret_access_key = secret
+                """,
+                extra = mapOf("AWS_PROFILE" to "dev"),
+            )
+            assertEquals("AKIDSTATIC", ProfileCredentialsProvider(platformProvider = fakePlatform(env)).resolve().accessKeyId)
+            assertEquals(0, daemon.requests.size)
+        }
+    }
+
+    @Test
+    fun testProfileWithoutKeyDoesNotCallDaemon() = runTest {
+        FakeCredentialDaemon().use { daemon ->
+            listOf("region = us-east-1", "daemon_credential = dev").forEach { line ->
+                val env = env(daemon, "[default]\n$line")
+                assertFailsWith<ProviderConfigurationException>(line) {
+                    ProfileCredentialsProvider(platformProvider = fakePlatform(env)).resolve()
+                }
+            }
+            assertEquals(0, daemon.requests.size)
+        }
+    }
+
+    @Test
     fun testDaemonFailureDoesNotFallBackWithinProfile() = runTest {
         FakeCredentialDaemon(handler = { Action.Reply(failingReply) }).use { daemon ->
             val marker = File(FakeCredentialDaemon.tempDir(), "process-ran")
