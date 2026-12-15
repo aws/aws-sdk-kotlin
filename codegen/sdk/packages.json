@@ -1411,12 +1411,6 @@
             "brazilName": "AwsSdkKotlinLocation"
         },
         {
-            "sdkId": "LookoutEquipment",
-            "namespace": "aws.sdk.kotlin.services.lookoutequipment",
-            "artifactName": "lookoutequipment",
-            "brazilName": "AwsSdkKotlinLookoutequipment"
-        },
-        {
             "sdkId": "MPA",
             "namespace": "aws.sdk.kotlin.services.mpa",
             "artifactName": "mpa",
@@ -1747,6 +1741,12 @@
             "brazilName": "AwsSdkKotlinPartnercentralAccount"
         },
         {
+            "sdkId": "PartnerCentral Analytics",
+            "namespace": "aws.sdk.kotlin.services.partnercentralanalytics",
+            "artifactName": "partnercentralanalytics",
+            "brazilName": "AwsSdkKotlinPartnercentralAnalytics"
+        },
+        {
             "sdkId": "PartnerCentral Benefits",
             "namespace": "aws.sdk.kotlin.services.partnercentralbenefits",
             "artifactName": "partnercentralbenefits",
@@ -1871,12 +1871,6 @@
             "namespace": "aws.sdk.kotlin.services.pricingplanmanager",
             "artifactName": "pricingplanmanager",
             "brazilName": "AwsSdkKotlinPricingPlanManager"
-        },
-        {
-            "sdkId": "Proton",
-            "namespace": "aws.sdk.kotlin.services.proton",
-            "artifactName": "proton",
-            "brazilName": "AwsSdkKotlinProton"
         },
         {
             "sdkId": "QApps",
@@ -2339,6 +2333,12 @@
             "namespace": "aws.sdk.kotlin.services.ssmsap",
             "artifactName": "ssmsap",
             "brazilName": "AwsSdkKotlinSsmSap"
+        },
+        {
+            "sdkId": "Startups",
+            "namespace": "aws.sdk.kotlin.services.startups",
+            "artifactName": "startups",
+            "brazilName": "AwsSdkKotlinStartups"
         },
         {
             "sdkId": "Storage Gateway",

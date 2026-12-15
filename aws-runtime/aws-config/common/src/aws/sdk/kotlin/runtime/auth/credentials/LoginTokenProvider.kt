@@ -184,12 +184,16 @@ internal class LoginTokenProvider(
                     }
                 }
 
+                val accessToken = result.tokenOutput!!.accessToken
+                    ?: throw InvalidLoginTokenException("CreateOAuth2Token response is missing `accessToken` for login-session: $loginSessionName")
+
                 oldToken.copy(
-                    accessKeyId = result.tokenOutput!!.accessToken!!.accessKeyId,
-                    secretAccessKey = result.tokenOutput.accessToken.secretAccessKey,
-                    sessionToken = result.tokenOutput.accessToken.sessionToken,
+                    accessKeyId = accessToken.accessKeyId,
+                    secretAccessKey = accessToken.secretAccessKey,
+                    sessionToken = accessToken.sessionToken,
                     expiresAt = clock.now() + result.tokenOutput.expiresIn.seconds,
-                    refreshToken = result.tokenOutput.refreshToken,
+                    refreshToken = result.tokenOutput.refreshToken.takeUnless { it.isNullOrEmpty() }
+                        ?: throw InvalidLoginTokenException("CreateOAuth2Token response is missing `refreshToken` for login-session: $loginSessionName"),
                 )
             } catch (e: Exception) {
                 if (e is AccessDeniedException) {
