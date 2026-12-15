@@ -354,3 +354,60 @@ jobs:
         with:
           name: test-reports
           path: '**/build/reports'
+
+  wasmjs:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Set start timestamp
+        id: start
+        run: printf 'timestamp=%(%s)T\n' >> "$GITHUB_OUTPUT"
+      - name: Checkout sources
+        uses: actions/checkout@v4
+        with:
+          path: 'aws-sdk-kotlin'
+      - name: Setup Build
+        uses: ./aws-sdk-kotlin/.github/actions/setup-build
+      - name: Configure Gradle
+        uses: aws/aws-kotlin-repo-tools/.github/actions/configure-gradle@main
+        with:
+          working-directory: ./aws-sdk-kotlin
+      - name: Configure AWS Credentials
+        uses: aws-actions/configure-aws-credentials@v4
+        with:
+          role-to-assume: ${{ secrets.CI_AWS_ROLE_ARN }}
+          aws-region: us-west-2
+      - name: Setup kat
+        uses: aws/aws-kotlin-repo-tools/.github/actions/setup-kat@main
+      - name: Compile for wasmJs
+        working-directory: ./aws-sdk-kotlin
+        shell: bash
+        run: |
+          # wasmJs is opt-in and compile-only for now: some wasmJs actuals are still placeholders.
+          # FIXME: e2e-test-util depends on the CRT HTTP engine in commonMain, which has no wasmJs artifact. Remove
+          # these -x flags once e2e-test-util resolves for wasmJs.
+          ./gradlew \
+            -Paws.kotlin.native=false \
+            -Paws.kotlin.wasm=true \
+            compileKotlinWasmJs \
+            compileTestKotlinWasmJs \
+            -x :tests:e2e-test-util:compileKotlinWasmJs \
+            -x :tests:e2e-test-util:compileTestKotlinWasmJs
+      - name: Calculate duration
+        id: end
+        if: always()
+        run: |
+          printf -v now '%(%s)T'
+          duration=$(( now - ${{ steps.start.outputs.timestamp }} ))
+          echo "duration=$duration" >> "$GITHUB_OUTPUT"
+      - name: Emit metrics
+        if: always() # run this step even if previous steps failed or the job is canceled
+        uses: aws/aws-kotlin-repo-tools/.github/actions/emit-metrics@main
+        with:
+          namespace: CI Metrics
+          dimensions: |
+            Product=aws-sdk-kotlin
+            JobName=${{ github.job }}
+            Branch=${{ github.base_ref || github.ref_name }}
+          metrics: |
+            WorkflowSucceeded:${{ job.status == 'success' && '1' || '0' }}:Count
+            WorkflowDuration:${{ steps.end.outputs.duration }}:Seconds

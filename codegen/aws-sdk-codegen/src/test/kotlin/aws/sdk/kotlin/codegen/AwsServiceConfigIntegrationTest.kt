@@ -48,11 +48,12 @@ class AwsServiceConfigIntegrationTest {
         val contents = writer.toString()
 
         val expectedProps = """
-    override val region: String? = (builder.region ?: runBlocking { builder.regionProvider?.getRegion() ?: resolveRegion() })?.let { validateRegion(it) }
+    override val region: String? = (builder.region ?: runBlockingBridge { builder.regionProvider?.getRegion() ?: resolveRegion() })?.let { validateRegion(it) }
     override val regionProvider: RegionProvider = builder.regionProvider ?: DefaultRegionProviderChain()
     override val credentialsProvider: CredentialsProvider = builder.credentialsProvider ?: DefaultChainCredentialsProvider(httpClient = httpClient, region = region).manage()
 """
         contents.shouldContainOnlyOnceWithDiff(expectedProps)
+        contents.shouldContainOnlyOnceWithDiff("import aws.smithy.kotlin.runtime.io.internal.runBlockingBridge")
 
         val expectedImpl = """
         /**
