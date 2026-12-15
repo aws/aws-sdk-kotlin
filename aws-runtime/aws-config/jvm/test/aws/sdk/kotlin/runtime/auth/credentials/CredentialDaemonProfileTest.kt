@@ -158,7 +158,21 @@ class CredentialDaemonProfileTest {
     }
 
     @Test
-    fun testCredentialsFileValueIgnored() = runTest {
+    fun testCredentialsFileOnly() = runTest {
+        FakeCredentialDaemon().use { daemon ->
+            val env = env(
+                daemon,
+                "[profile dev]\nregion = us-east-1",
+                credentials = "[dev]\ncredential_daemon = dev",
+                extra = mapOf("AWS_PROFILE" to "dev"),
+            )
+            assertEquals("ASIADAEMON", ProfileCredentialsProvider(platformProvider = fakePlatform(env)).resolve().accessKeyId)
+            assertEquals("dev", requestedCredential(daemon))
+        }
+    }
+
+    @Test
+    fun testCredentialsFileDaemonWinsOverConfigStaticKeys() = runTest {
         FakeCredentialDaemon().use { daemon ->
             val env = env(
                 daemon,
@@ -172,13 +186,53 @@ class CredentialDaemonProfileTest {
                 credential_daemon = dev
                 """,
             )
-            assertEquals("AKIDCONFIG", ProfileCredentialsProvider(platformProvider = fakePlatform(env)).resolve().accessKeyId)
-            assertEquals(0, daemon.requests.size)
+            assertEquals("ASIADAEMON", ProfileCredentialsProvider(platformProvider = fakePlatform(env)).resolve().accessKeyId)
+            assertEquals("dev", requestedCredential(daemon))
         }
     }
 
     @Test
-    fun testCredentialsFileDoesNotOverrideConfig() = runTest {
+    fun testRoleWithDaemonSourceProfileInCredentialsFile() = runTest {
+        FakeCredentialDaemon().use { daemon ->
+            val env = env(
+                daemon,
+                """
+                [default]
+                role_arn = ${StsTestUtils.ARN}
+                source_profile = base
+                """,
+                credentials = """
+                [base]
+                credential_daemon = base-cred
+                """,
+            )
+            val conn = buildTestConnection { expect(StsTestUtils.stsResponse()) }
+            val provider = ProfileCredentialsProvider(platformProvider = fakePlatform(env), httpClient = conn, region = StsTestUtils.REGION)
+            assertEquals("AKIDTest", provider.resolve().accessKeyId)
+            assertEquals("base-cred", requestedCredential(daemon))
+            val auth = conn.requests().single().actual.headers["Authorization"]
+            assertNotNull(auth)
+            assertTrue(auth.contains("Credential=ASIADAEMON/"), auth)
+        }
+    }
+
+    @Test
+    fun testBothFilesSameName() = runTest {
+        FakeCredentialDaemon().use { daemon ->
+            val env = env(
+                daemon,
+                "[profile dev]\ncredential_daemon = dev",
+                credentials = "[dev]\ncredential_daemon = dev",
+                extra = mapOf("AWS_PROFILE" to "dev"),
+            )
+            assertEquals("ASIADAEMON", ProfileCredentialsProvider(platformProvider = fakePlatform(env)).resolve().accessKeyId)
+            assertEquals("dev", requestedCredential(daemon))
+        }
+    }
+
+    @Test
+    fun testCredentialsFileOverridesConfig() = runTest {
+        // the credentials file wins over the config file for the same profile, as for every other profile key
         FakeCredentialDaemon().use { daemon ->
             val env = env(
                 daemon,
@@ -186,7 +240,7 @@ class CredentialDaemonProfileTest {
                 credentials = "[default]\ncredential_daemon = from-credentials",
             )
             assertEquals("ASIADAEMON", ProfileCredentialsProvider(platformProvider = fakePlatform(env)).resolve().accessKeyId)
-            assertEquals("from-config", requestedCredential(daemon))
+            assertEquals("from-credentials", requestedCredential(daemon))
         }
     }
 
