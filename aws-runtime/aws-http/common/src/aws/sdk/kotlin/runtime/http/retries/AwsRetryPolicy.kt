@@ -119,29 +119,8 @@ public open class AwsRetryPolicy : StandardRetryPolicy() {
      * An HTTP 429 response whose error was not matched to a modeled error is treated as throttling. Modeled errors set
      * their own error type, so they are left to [StandardRetryPolicy].
      */
-    private fun ServiceErrorMetadata.unmodeledThrottle() = if (retriesUnmodeledThrottling && statusCode == HttpStatusCode.TooManyRequests.value && errorType == ErrorType.Unknown) Throttling else null
-
-    /**
-     * Whether an HTTP 429 response that was not matched to a modeled error is retried as throttling
-     */
-    internal open val retriesUnmodeledThrottling: Boolean
-        get() = true
+    private fun ServiceErrorMetadata.unmodeledThrottle() = if (statusCode == HttpStatusCode.TooManyRequests.value && errorType == ErrorType.Unknown) Throttling else null
 
     private val ServiceErrorMetadata.statusCode: Int?
         get() = (protocolResponse as? HttpResponse)?.status?.value
-}
-
-/**
- * The [AwsRetryPolicy] for the legacy retry mode. It differs from [AwsRetryPolicy.Default] in two ways:
- *
- * * An HTTP 429 response that was not matched to a modeled error is not retried unless another rule applies
- * * A retryable [ServiceException] marked as throttling is evaluated by its `sdkErrorMetadata.errorType` first
- */
-@InternalSdkApi
-public object LegacyAwsRetryPolicy : AwsRetryPolicy() {
-    override val throttlingOverridesErrorType: Boolean
-        get() = false
-
-    override val retriesUnmodeledThrottling: Boolean
-        get() = false
 }

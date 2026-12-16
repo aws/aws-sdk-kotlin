@@ -29,12 +29,6 @@ internal const val STANDARD_SCALE_FACTOR = 2.0
 internal const val STANDARD_RETRY_COST = 14
 internal const val STANDARD_THROTTLING_RETRY_COST = 5
 
-// Legacy retry defaults, used only when the legacy retry mode is configured
-internal val LEGACY_INITIAL_DELAY = 10.milliseconds
-internal const val LEGACY_SCALE_FACTOR = 1.5
-internal const val LEGACY_RETRY_COST = 5
-internal const val LEGACY_TIMEOUT_RETRY_COST = 10
-
 /**
  * Resolved retry configuration sourced from environment variables and profile settings.
  */
@@ -86,13 +80,12 @@ internal fun buildRetryStrategy(
     val configuredMaxAttempts = config.maxAttempts
 
     return when (config.retryMode) {
-        RetryMode.STANDARD -> StandardRetryStrategy {
+        RetryMode.STANDARD, RetryMode.LEGACY -> StandardRetryStrategy {
             configureRetryDefaults(configuredMaxAttempts, defaultMaxAttempts, defaultInitialDelay)
         }
         RetryMode.ADAPTIVE -> AdaptiveRetryStrategy {
             configureRetryDefaults(configuredMaxAttempts, defaultMaxAttempts, defaultInitialDelay)
         }
-        RetryMode.LEGACY -> StandardRetryStrategy { configureLegacyRetryDefaults(configuredMaxAttempts) }
     }
 }
 
@@ -121,27 +114,4 @@ internal fun StandardRetryStrategy.Config.Builder.configureRetryDefaults(
     maxAttempts = configuredMaxAttempts
         ?: defaultMaxAttempts
         ?: StandardRetryStrategy.Config.DEFAULT_MAX_ATTEMPTS
-}
-
-/**
- * Configures the retry strategy builder with the legacy retry behavior: a 10 ms base delay, a 1.5 scale factor,
- * the legacy token costs, and no long-polling backoff. Service-specific defaults are not applied.
- */
-internal fun StandardRetryStrategy.Config.Builder.configureLegacyRetryDefaults(
-    configuredMaxAttempts: Int? = null,
-) {
-    enableLongPollingBackoff = false
-
-    delayProvider {
-        initialDelay = LEGACY_INITIAL_DELAY
-        scaleFactor = LEGACY_SCALE_FACTOR
-    }
-
-    tokenBucket {
-        this.useNewRetries = false
-        retryCost = LEGACY_RETRY_COST
-        timeoutRetryCost = LEGACY_TIMEOUT_RETRY_COST
-    }
-
-    maxAttempts = configuredMaxAttempts ?: StandardRetryStrategy.Config.DEFAULT_MAX_ATTEMPTS
 }

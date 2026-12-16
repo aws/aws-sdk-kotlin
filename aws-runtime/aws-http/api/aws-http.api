@@ -313,7 +313,3 @@ public final class aws/sdk/kotlin/runtime/http/retries/AwsRetryPolicyKt {
 	public static final fun getCredentialsMarkedForRefresh ()Laws/smithy/kotlin/runtime/collections/AttributeKey;
 }
 
-public final class aws/sdk/kotlin/runtime/http/retries/LegacyAwsRetryPolicy : aws/sdk/kotlin/runtime/http/retries/AwsRetryPolicy {
-	public static final field INSTANCE Laws/sdk/kotlin/runtime/http/retries/LegacyAwsRetryPolicy;
-}
-

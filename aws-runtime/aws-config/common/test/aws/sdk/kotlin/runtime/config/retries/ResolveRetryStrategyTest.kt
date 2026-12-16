@@ -7,7 +7,6 @@ package aws.sdk.kotlin.runtime.config.retries
 
 import aws.sdk.kotlin.runtime.ConfigurationException
 import aws.sdk.kotlin.runtime.config.AwsSdkSetting
-import aws.sdk.kotlin.runtime.config.profile.loadAwsSharedConfig
 import aws.smithy.kotlin.runtime.ClientException
 import aws.smithy.kotlin.runtime.client.config.RetryMode
 import aws.smithy.kotlin.runtime.retries.AdaptiveRetryStrategy
@@ -18,12 +17,10 @@ import aws.smithy.kotlin.runtime.retries.delay.StandardRetryTokenBucket
 import aws.smithy.kotlin.runtime.retries.policy.RetryErrorType
 import aws.smithy.kotlin.runtime.util.TestFile
 import aws.smithy.kotlin.runtime.util.TestPlatformProvider
-import aws.smithy.kotlin.runtime.util.asyncLazy
 import kotlinx.coroutines.test.runTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFailsWith
-import kotlin.test.assertFalse
 import kotlin.test.assertIs
 import kotlin.test.assertTrue
 import kotlin.time.Duration.Companion.milliseconds
@@ -308,37 +305,21 @@ class ResolveRetryStrategyTest {
     }
 
     @Test
-    fun itAppliesLegacyDefaultsInLegacyMode() = runTest {
-        val platform = TestPlatformProvider.of(
-            env = mapOf(AwsSdkSetting.AwsRetryMode.envVar to "legacy"),
+    fun itAppliesStandardDefaultsInLegacyMode() = runTest {
+        val strategy = assertIs<StandardRetryStrategy>(
+            buildRetryStrategy(ResolvedRetryConfig(null, RetryMode.LEGACY), defaultMaxAttempts = 4, defaultInitialDelay = 25.milliseconds),
         )
-
-        val strategy = assertIs<StandardRetryStrategy>(resolveRetryStrategy(platform))
+        assertTrue(strategy !is AdaptiveRetryStrategy)
         val delayConfig = assertIs<ExponentialBackoffWithJitter.Config>(strategy.config.delayProvider.config)
         val bucketConfig = assertIs<StandardRetryTokenBucket.Config>(strategy.config.tokenBucket.config)
 
-        assertEquals(LEGACY_INITIAL_DELAY, delayConfig.initialDelay)
-        assertEquals(LEGACY_SCALE_FACTOR, delayConfig.scaleFactor)
-        assertEquals(LEGACY_RETRY_COST, bucketConfig.retryCost)
-        assertEquals(LEGACY_TIMEOUT_RETRY_COST, bucketConfig.timeoutRetryCost)
-        assertFalse(strategy.config.enableLongPollingBackoff)
-        assertEquals(StandardRetryStrategy.Config.DEFAULT_MAX_ATTEMPTS, strategy.config.maxAttempts)
-
-        // Legacy cost model: transient retries are charged the timeout cost (10)
-        assertEquals(500 / LEGACY_TIMEOUT_RETRY_COST, countTransientRetries(strategy))
-    }
-
-    @Test
-    fun itIgnoresServiceDefaultsInLegacyMode() = runTest {
-        val platform = TestPlatformProvider.of()
-        val config = resolveRetryConfig(platform, asyncLazy { loadAwsSharedConfig(platform).activeProfile })
-        val legacy = config.copy(retryMode = RetryMode.LEGACY)
-
-        val strategy = assertIs<StandardRetryStrategy>(buildRetryStrategy(legacy, defaultMaxAttempts = 4, defaultInitialDelay = 25.milliseconds))
-        val delayConfig = assertIs<ExponentialBackoffWithJitter.Config>(strategy.config.delayProvider.config)
-
-        assertEquals(StandardRetryStrategy.Config.DEFAULT_MAX_ATTEMPTS, strategy.config.maxAttempts)
-        assertEquals(LEGACY_INITIAL_DELAY, delayConfig.initialDelay)
+        assertEquals(4, strategy.config.maxAttempts)
+        assertEquals(25.milliseconds, delayConfig.initialDelay)
+        assertEquals(STANDARD_SCALE_FACTOR, delayConfig.scaleFactor)
+        assertEquals(STANDARD_RETRY_COST, bucketConfig.retryCost)
+        assertEquals(STANDARD_THROTTLING_RETRY_COST, bucketConfig.timeoutRetryCost)
+        assertTrue(strategy.config.enableLongPollingBackoff)
+        assertEquals(500 / STANDARD_RETRY_COST, countTransientRetries(strategy))
     }
 
     @Test

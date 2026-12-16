@@ -19,19 +19,16 @@ import aws.sdk.kotlin.runtime.config.retries.buildRetryStrategy
 import aws.sdk.kotlin.runtime.config.retries.configureRetryDefaults
 import aws.sdk.kotlin.runtime.config.retries.resolveRetryConfig
 import aws.sdk.kotlin.runtime.config.useragent.resolveUserAgentAppId
-import aws.sdk.kotlin.runtime.http.retries.LegacyAwsRetryPolicy
 import aws.sdk.kotlin.runtime.region.resolveRegion
 import aws.sdk.kotlin.runtime.region.resolveSigV4aSigningRegionSet
 import aws.smithy.kotlin.runtime.auth.awscredentials.SigV4aClientConfig
 import aws.smithy.kotlin.runtime.client.AbstractSdkClientFactory
-import aws.smithy.kotlin.runtime.client.RetryClientConfig
 import aws.smithy.kotlin.runtime.client.RetryStrategyClientConfig
 import aws.smithy.kotlin.runtime.client.SdkClient
 import aws.smithy.kotlin.runtime.client.SdkClientConfig
 import aws.smithy.kotlin.runtime.client.config.ClientSettings
 import aws.smithy.kotlin.runtime.client.config.CompressionClientConfig
 import aws.smithy.kotlin.runtime.client.config.HttpChecksumConfig
-import aws.smithy.kotlin.runtime.client.config.RetryMode
 import aws.smithy.kotlin.runtime.config.resolve
 import aws.smithy.kotlin.runtime.http.auth.HttpAuthConfig
 import aws.smithy.kotlin.runtime.retries.StandardRetryStrategy
@@ -154,8 +151,7 @@ public abstract class AbstractAwsSdkClientFactory<
     }
 
     /**
-     * Resolve the retry strategy from the environment, profile and service defaults, and set it on [config]. In the
-     * legacy retry mode, also set the legacy retry policy on [config] if it accepts one.
+     * Resolve the retry strategy from the environment, profile and service defaults, and set it on [config].
      */
     private suspend fun seedRetryConfig(
         config: RetryStrategyClientConfig.Builder,
@@ -164,10 +160,6 @@ public abstract class AbstractAwsSdkClientFactory<
     ) {
         val retryConfig = resolveRetryConfig(platform, profile)
         config.retryStrategy = buildRetryStrategy(retryConfig, defaultMaxAttempts, defaultInitialDelay)
-
-        if (retryConfig.retryMode == RetryMode.LEGACY && config is RetryClientConfig.Builder) {
-            config.retryPolicy = LegacyAwsRetryPolicy
-        }
     }
 
     /**

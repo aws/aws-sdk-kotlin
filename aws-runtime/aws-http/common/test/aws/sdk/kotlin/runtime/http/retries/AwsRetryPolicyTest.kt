@@ -126,39 +126,4 @@ class AwsRetryPolicyTest {
         ex.sdkErrorMetadata.attributes[ServiceErrorMetadata.ErrorType] = ServiceException.ErrorType.Client
         assertEquals(RetryDirective.TerminateAndFail, evaluate(ex))
     }
-
-    private fun evaluateLegacy(ex: Throwable) = LegacyAwsRetryPolicy.evaluate(Result.failure(ex))
-
-    @Test
-    fun testLegacyUnmodeled429IsNotRetried() {
-        assertEquals(RetryDirective.TerminateAndFail, evaluateLegacy(ServiceException().with429()))
-        assertEquals(RetryDirective.TerminateAndFail, evaluateLegacy(ServiceException().with429("SomeUnknownCode")))
-    }
-
-    @Test
-    fun testLegacy429WithKnownErrorCodeUsesKnownErrorType() {
-        val result = evaluateLegacy(ServiceException().with429("ThrottlingException"))
-        assertEquals(RetryDirective.RetryError(RetryErrorType.Throttling), result)
-    }
-
-    @Test
-    fun testLegacyModeledThrottlingErrorUsesErrorType() {
-        val result = evaluateLegacy(ModeledException(retryable = true, throttling = true).with429("SomeModeledError"))
-        assertEquals(RetryDirective.RetryError(RetryErrorType.ClientSide), result)
-    }
-
-    @Test
-    fun testLegacyKnownErrorsMatchDefault() {
-        AwsRetryPolicy.knownErrorTypes.forEach { (errorCode, errorType) ->
-            val ex = ServiceException()
-            ex.sdkErrorMetadata.attributes[ServiceErrorMetadata.ErrorCode] = errorCode
-            assertEquals(RetryDirective.RetryError(errorType), evaluateLegacy(ex))
-        }
-        AwsRetryPolicy.knownStatusCodes.forEach { (statusCode, errorType) ->
-            val ex = ServiceException()
-            val response = HttpResponse(HttpStatusCode.fromValue(statusCode), Headers.Empty, HttpBody.Empty)
-            ex.sdkErrorMetadata.attributes[ServiceErrorMetadata.ProtocolResponse] = response
-            assertEquals(RetryDirective.RetryError(errorType), evaluateLegacy(ex))
-        }
-    }
 }

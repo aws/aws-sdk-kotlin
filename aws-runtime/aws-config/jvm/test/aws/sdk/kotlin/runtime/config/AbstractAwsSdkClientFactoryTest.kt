@@ -9,7 +9,6 @@ import aws.sdk.kotlin.runtime.config.profile.loadAwsSharedConfig
 import aws.sdk.kotlin.runtime.config.useragent.resolveUserAgentAppId
 import aws.sdk.kotlin.runtime.config.utils.mockPlatform
 import aws.sdk.kotlin.runtime.http.retries.AwsRetryPolicy
-import aws.sdk.kotlin.runtime.http.retries.LegacyAwsRetryPolicy
 import aws.sdk.kotlin.runtime.region.DefaultRegionProviderChain
 import aws.smithy.kotlin.runtime.client.*
 import aws.smithy.kotlin.runtime.client.region.RegionProvider
@@ -32,6 +31,7 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertIs
 import kotlin.test.assertSame
+import kotlin.test.assertTrue
 import kotlin.time.Duration.Companion.milliseconds
 import kotlin.time.Duration.Companion.seconds
 
@@ -141,27 +141,14 @@ class AbstractAwsSdkClientFactoryTest {
     }
 
     @Test
-    fun testFromEnvironmentUsesLegacyRetryPolicyInLegacyMode() = runTest {
-        withIsolatedEnvironment(legacyMode) {
-            assertSame(LegacyAwsRetryPolicy, TestClient.fromEnvironment().config.retryPolicy)
-        }
-    }
-
-    @Test
-    fun testFromEnvironmentFavorsExplicitRetryPolicyInLegacyMode() = runTest {
-        withIsolatedEnvironment(legacyMode) {
-            val client = TestClient.fromEnvironment { retryPolicy = AwsRetryPolicy.Default }
-            assertSame(AwsRetryPolicy.Default, client.config.retryPolicy)
-        }
-    }
-
-    @Test
-    fun testFromEnvironmentLegacyModeIgnoresServiceDefaults() = runTest {
+    fun testFromEnvironmentLegacyModeMatchesStandardMode() = runTest {
         withIsolatedEnvironment(legacyMode) {
             val client = ServiceDefaultsTestClientFactory.fromEnvironment()
-            assertEquals(StandardRetryStrategy.Config.DEFAULT_MAX_ATTEMPTS, client.standardStrategy.config.maxAttempts)
-            assertEquals(10.milliseconds, client.delayConfig.initialDelay)
-            assertEquals(5, client.bucketConfig.retryCost)
+            assertSame(AwsRetryPolicy.Default, client.config.retryPolicy)
+            assertTrue(client.config.retryStrategy !is AdaptiveRetryStrategy)
+            assertEquals(4, client.standardStrategy.config.maxAttempts)
+            assertEquals(25.milliseconds, client.delayConfig.initialDelay)
+            assertEquals(14, client.bucketConfig.retryCost)
         }
     }
 

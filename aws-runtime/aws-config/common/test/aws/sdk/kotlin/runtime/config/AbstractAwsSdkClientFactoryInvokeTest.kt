@@ -53,10 +53,11 @@ class AbstractAwsSdkClientFactoryInvokeTest {
     }
 
     @Test
-    fun testExplicitAdaptiveRetryStrategyReplacesServiceRetryDefaults() {
+    fun testAdaptiveRetryStrategyDslKeepsServiceInitialDelay() {
         val client = ServiceDefaultsTestClientFactory { retryStrategy(AdaptiveRetryStrategy) { maxAttempts = 2 } }
         assertIs<AdaptiveRetryStrategy>(client.config.retryStrategy)
         assertEquals(2, client.standardStrategy.config.maxAttempts)
+        assertEquals(25.milliseconds, client.delayConfig.initialDelay)
     }
 
     @Test
