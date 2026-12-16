@@ -379,6 +379,18 @@
             "brazilName": "AwsSdkKotlinBudgets"
         },
         {
+            "sdkId": "CODA",
+            "namespace": "aws.sdk.kotlin.services.coda",
+            "artifactName": "coda",
+            "brazilName": "AwsSdkKotlinCoda"
+        },
+        {
+            "sdkId": "CODA Access",
+            "namespace": "aws.sdk.kotlin.services.codaaccess",
+            "artifactName": "codaaccess",
+            "brazilName": "AwsSdkKotlinCodaAccess"
+        },
+        {
             "sdkId": "Chime",
             "namespace": "aws.sdk.kotlin.services.chime",
             "artifactName": "chime",
