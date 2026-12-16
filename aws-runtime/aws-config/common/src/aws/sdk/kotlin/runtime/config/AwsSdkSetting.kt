@@ -205,6 +205,12 @@ public object AwsSdkSetting {
         boolEnvSetting("aws.disableRequestCompression", "AWS_DISABLE_REQUEST_COMPRESSION")
 
     /**
+     * Whether to disable automatic clock skew correction.
+     */
+    public val AwsDisableClockSkewCorrection: EnvironmentSetting<Boolean> =
+        boolEnvSetting("aws.disableClockSkewCorrection", "AWS_DISABLE_CLOCK_SKEW_CORRECTION")
+
+    /**
      * The threshold used to determine if a request should be compressed. Is only checked if request compression is enabled
      */
     public val AwsRequestMinCompressionSizeBytes: EnvironmentSetting<Long> =

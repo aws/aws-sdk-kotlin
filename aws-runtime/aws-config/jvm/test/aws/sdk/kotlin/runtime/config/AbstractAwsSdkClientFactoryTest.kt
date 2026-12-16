@@ -24,7 +24,9 @@ import kotlinx.io.files.SystemFileSystem
 import kotlinx.io.writeString
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertFalse
 import kotlin.test.assertIs
+import kotlin.test.assertTrue
 import kotlin.time.Duration.Companion.seconds
 
 class AbstractAwsSdkClientFactoryTest {
@@ -101,6 +103,25 @@ class AbstractAwsSdkClientFactoryTest {
             }
         }
     }
+
+    @Test
+    fun testDirectConstructionDoesNotLoadClockSkewEnvironmentSetting() = runTest {
+        withEnvVars(mapOf(AwsSdkSetting.AwsDisableClockSkewCorrection.envVar to "true")) {
+            assertFalse(TestClient { }.config.disableClockSkewCorrection)
+        }
+    }
+
+    @Test
+    fun testFromEnvironmentResolvesClockSkewCorrection() = runTest {
+        withEnvVars(mapOf(AwsSdkSetting.AwsDisableClockSkewCorrection.envVar to "true")) {
+            assertTrue(TestClient.fromEnvironment().config.disableClockSkewCorrection)
+            assertFalse(
+                TestClient.fromEnvironment {
+                    disableClockSkewCorrection = false
+                }.config.disableClockSkewCorrection,
+            )
+        }
+    }
 }
 
 private interface TestClient : SdkClient {
@@ -119,6 +140,7 @@ private interface TestClient : SdkClient {
     class Config private constructor(builder: Builder) :
         SdkClientConfig,
         AwsSdkClientConfig,
+        ClockSkewConfig,
         LogRedactionConfig,
         RetryStrategyClientConfig by builder.buildRetryStrategyClientConfig() {
         override val clientName: String = builder.clientName
@@ -128,11 +150,13 @@ private interface TestClient : SdkClient {
         override var regionProvider: RegionProvider = builder.regionProvider ?: DefaultRegionProviderChain()
         override var useFips: Boolean = builder.useFips ?: false
         override var useDualStack: Boolean = builder.useDualStack ?: false
+        override val disableClockSkewCorrection: Boolean = builder.disableClockSkewCorrection ?: false
         override val applicationId: String? = builder.applicationId
 
         // new: inherits builder equivalents for Config base classes
         class Builder :
             AwsSdkClientConfig.Builder,
+            ClockSkewConfig.Builder,
             LogRedactionConfig.Builder,
             SdkClientConfig.Builder<Config>,
             RetryStrategyClientConfig.Builder by RetryStrategyClientConfigImpl.BuilderImpl() {
@@ -143,6 +167,7 @@ private interface TestClient : SdkClient {
             override var regionProvider: RegionProvider? = null
             override var useFips: Boolean? = null
             override var useDualStack: Boolean? = null
+            override var disableClockSkewCorrection: Boolean? = null
             override var applicationId: String? = null
             override fun build(): Config = Config(this)
         }
