@@ -20,12 +20,12 @@ import aws.smithy.kotlin.runtime.http.request.HttpRequest
 import aws.smithy.kotlin.runtime.io.use
 import aws.smithy.kotlin.runtime.time.Instant
 import aws.smithy.kotlin.runtime.time.TimestampFormat
-import aws.smithy.kotlin.runtime.util.Uuid
 import aws.smithy.kotlin.runtime.util.asyncLazy
 import kotlinx.coroutines.*
 import kotlinx.coroutines.flow.*
 import kotlinx.coroutines.withTimeout
 import kotlin.time.Duration.Companion.minutes
+import kotlin.uuid.Uuid
 
 object S3TestUtils {
     const val DEFAULT_REGION = "us-west-2"

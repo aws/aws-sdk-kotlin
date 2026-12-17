@@ -6,11 +6,15 @@
 package aws.sdk.kotlin.runtime.auth.credentials
 
 import aws.sdk.kotlin.runtime.ConfigurationException
+import aws.sdk.kotlin.runtime.auth.credentials.internal.nonRecoverable
 import aws.sdk.kotlin.runtime.auth.credentials.internal.ssooidc.SsoOidcClient
 import aws.sdk.kotlin.runtime.auth.credentials.internal.ssooidc.createToken
 import aws.sdk.kotlin.runtime.auth.credentials.internal.ssooidc.model.CreateTokenResponse
 import aws.sdk.kotlin.runtime.config.AwsSdkSetting
 import aws.sdk.kotlin.runtime.config.profile.normalizePath
+import aws.smithy.kotlin.runtime.ErrorMetadata
+import aws.smithy.kotlin.runtime.auth.awscredentials.CallerHasValidCachedCredentials
+import aws.smithy.kotlin.runtime.auth.awscredentials.CredentialsProviderException
 import aws.smithy.kotlin.runtime.collections.Attributes
 import aws.smithy.kotlin.runtime.collections.emptyAttributes
 import aws.smithy.kotlin.runtime.config.resolve
@@ -110,20 +114,20 @@ public class SsoTokenProvider(
         if (token.canRefresh) {
             val nextAttemptAllowedAt = lastRefreshAttempt.value?.plus(REFRESH_ATTEMPT_INTERVAL)
             if (nextAttemptAllowedAt == null || clock.now() >= nextAttemptAllowedAt) {
-                return attemptRefresh(token)
+                return attemptRefresh(token, attributes)
             }
             // A refresh was attempted less than 30 seconds ago: don't call the SSO OIDC service again yet.
             return token.takeIf { clock.now() < it.expiration }?.also {
                 coroutineContext.debug<SsoTokenProvider> { "token refresh was attempted less than $REFRESH_ATTEMPT_INTERVAL ago; using cached token, valid until ${it.expiration}, for sso-session: $ssoSessionName" }
-            } ?: throwTokenExpired(lastRefreshFailure.value)
+            } ?: throwTokenExpired(attributes, lastRefreshFailure.value)
         }
 
         return token.takeIf { clock.now() < it.expiration }?.also {
             coroutineContext.debug<SsoTokenProvider> { "cached token is not refreshable but still valid until ${it.expiration} for sso-session: $ssoSessionName" }
-        } ?: throwTokenExpired()
+        } ?: throwTokenExpired(attributes)
     }
 
-    private suspend fun attemptRefresh(oldToken: SsoToken): SsoToken {
+    private suspend fun attemptRefresh(oldToken: SsoToken, attributes: Attributes): SsoToken {
         coroutineContext.debug<SsoTokenProvider> { "attempting to refresh token for sso-session: $ssoSessionName" }
         val result = try {
             Result.success(refreshToken(oldToken))
@@ -142,8 +146,13 @@ public class SsoTokenProvider(
             }
             .getOrElse { cause ->
                 if (clock.now() >= oldToken.expiration) {
-                    coroutineContext.error<SsoTokenProvider>(cause) { "token refresh failed" }
-                    throwTokenExpired(cause)
+                    // While the cache holds valid credentials the failure is recoverable, and the cache logs it.
+                    if (attributes.getOrNull(CallerHasValidCachedCredentials) == true) {
+                        coroutineContext.debug<SsoTokenProvider>(cause) { "token refresh failed" }
+                    } else {
+                        coroutineContext.error<SsoTokenProvider>(cause) { "token refresh failed" }
+                    }
+                    throwTokenExpired(attributes, cause)
                 }
                 coroutineContext.debug<SsoTokenProvider> { "refresh token failed, original token is still valid until ${oldToken.expiration} for sso-session: $ssoSessionName, re-using" }
                 oldToken
@@ -169,7 +178,22 @@ public class SsoTokenProvider(
         }
     }
 
-    private fun throwTokenExpired(cause: Throwable? = null): Nothing = throw InvalidSsoTokenException("SSO token for sso-session: $ssoSessionName is expired", cause)
+    /**
+     * Raises the failure for an expired token that could not be refreshed. It needs the customer to sign in again, so
+     * it is non-recoverable, unless a credentials cache above still holds valid role credentials obtained with this
+     * token: those still authorize requests, so the failure is recoverable and the cache keeps using them, with the
+     * refresh backoff, until they expire.
+     */
+    private suspend fun throwTokenExpired(attributes: Attributes, cause: Throwable? = null): Nothing {
+        if (attributes.getOrNull(CallerHasValidCachedCredentials) == true) {
+            // The cache logs this failure, with its message, as a warning.
+            throw CredentialsProviderException(
+                "SSO token for sso-session: $ssoSessionName is expired and could not be refreshed; run `aws sso login` to start a new session",
+                cause,
+            )
+        }
+        throw InvalidSsoTokenException("SSO token for sso-session: $ssoSessionName is expired", cause)
+    }
 
     private suspend fun refreshToken(oldToken: SsoToken): SsoToken {
         val telemetry = coroutineContext.telemetryProvider
@@ -196,7 +220,7 @@ internal suspend fun readTokenFromCache(cacheKey: String, platformProvider: Plat
     val bytes = with(platformProvider) {
         val defaultCacheLocation = normalizePath(filepath("~", ".aws", "sso", "cache"), this)
         readFileOrNull(filepath(defaultCacheLocation, key))
-    } ?: throw ProviderConfigurationException("Invalid or missing SSO session cache. Run `aws sso login` to initiate a new SSO session")
+    } ?: throw ProviderConfigurationException("Invalid or missing SSO session cache. Run `aws sso login` to initiate a new SSO session").nonRecoverable()
     return deserializeSsoToken(bytes)
 }
 internal fun getCacheFilename(cacheKey: String): String {
@@ -302,5 +326,11 @@ internal fun JsonStreamWriter.writeNotNull(name: String, value: String?) {
 
 /**
  * An error associated with a cached SSO token from `~/.aws/sso/cache/`
+ *
+ * This is non-recoverable: the cached token is unusable and the customer must re-authenticate.
  */
-public class InvalidSsoTokenException(message: String, cause: Throwable? = null) : ConfigurationException(message, cause)
+public class InvalidSsoTokenException(message: String, cause: Throwable? = null) : ConfigurationException(message, cause) {
+    init {
+        sdkErrorMetadata.attributes[ErrorMetadata.NonRecoverable] = true
+    }
+}

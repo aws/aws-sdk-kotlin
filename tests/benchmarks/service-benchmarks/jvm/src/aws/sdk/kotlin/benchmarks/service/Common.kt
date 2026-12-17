@@ -7,8 +7,8 @@ package aws.sdk.kotlin.benchmarks.service
 import aws.sdk.kotlin.benchmarks.service.telemetry.BenchmarkTelemetryProvider
 import aws.sdk.kotlin.benchmarks.service.telemetry.MetricAggregator
 import aws.smithy.kotlin.runtime.retries.StandardRetryStrategy
-import aws.smithy.kotlin.runtime.util.Uuid
 import kotlin.random.Random
+import kotlin.uuid.Uuid
 
 object Common {
     val metricAggregator = MetricAggregator()
