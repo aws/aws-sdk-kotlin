@@ -4,6 +4,9 @@
  */
 package aws.sdk.kotlin.codegen.customization.flexiblechecksums
 
+import aws.sdk.kotlin.codegen.AwsRuntimeTypes
+import aws.sdk.kotlin.codegen.customization.s3.isS3
+import aws.sdk.kotlin.codegen.customization.s3.isS3Control
 import aws.smithy.kotlin.codegen.KotlinSettings
 import aws.smithy.kotlin.codegen.core.CodegenContext
 import aws.smithy.kotlin.codegen.core.KotlinWriter
@@ -19,7 +22,9 @@ import aws.smithy.kotlin.codegen.utils.getOrNull
 import software.amazon.smithy.aws.traits.HttpChecksumTrait
 import software.amazon.smithy.model.Model
 import software.amazon.smithy.model.shapes.OperationShape
+import software.amazon.smithy.model.shapes.ServiceShape
 import software.amazon.smithy.model.shapes.StructureShape
+import software.amazon.smithy.model.traits.HttpHeaderTrait
 
 /**
  * Handles flexible checksum requests
@@ -39,7 +44,11 @@ class FlexibleChecksumsRequest : KotlinIntegration {
         },
     )
 
-    override fun customizeMiddleware(ctx: ProtocolGenerator.GenerationContext, resolved: List<ProtocolMiddleware>) = resolved + requestChecksumCalculationBusinessMetric + httpChecksumDefaultAlgorithmMiddleware + flexibleChecksumsRequestMiddleware
+    override fun customizeMiddleware(ctx: ProtocolGenerator.GenerationContext, resolved: List<ProtocolMiddleware>) = resolved +
+        requestChecksumCalculationBusinessMetric +
+        httpChecksumDefaultAlgorithmMiddleware +
+        flexibleChecksumsRequestMiddleware +
+        streamingChecksumTrailerMiddleware
 }
 
 /**
@@ -103,6 +112,7 @@ private val flexibleChecksumsRequestMiddleware = object : ProtocolMiddleware {
             .members()
             .first { it.memberName == httpChecksumTrait.requestAlgorithmMember.get() }
         val requestAlgorithmMemberName = ctx.symbolProvider.toMemberName(requestAlgorithmMember)
+        val requestAlgorithmHeaderName = requestAlgorithmMember.getTrait<HttpHeaderTrait>()?.value
 
         writer.withBlock(
             "op.interceptors.add(#T(",
@@ -112,7 +122,34 @@ private val flexibleChecksumsRequestMiddleware = object : ProtocolMiddleware {
             writer.write("#L,", requestChecksumRequired)
             writer.write("config.requestChecksumCalculation,")
             writer.write("input.#L?.value,", requestAlgorithmMemberName)
+            if (requestAlgorithmHeaderName != null) writer.write("#S,", requestAlgorithmHeaderName) else writer.write("null,")
+            val service = ctx.model.expectShape<ServiceShape>(ctx.settings.service)
+            writer.write(if (service.isS3 || service.isS3Control) "config.enableAwsChunked," else "true,")
         }
+    }
+}
+
+/**
+ * Sends the checksums of streaming request bodies as `aws-chunked` trailers. SigV4 signing encodes the body when
+ * `EnableAwsChunked` is set. S3 and S3 Control set it from their `enableAwsChunked` client config. Every other service
+ * sets it only for requests which carry trailers. Requests which are not signed with SigV4 are encoded by
+ * [AwsRuntimeTypes.Http.Interceptors.UnsignedAwsChunkedInterceptor].
+ */
+private val streamingChecksumTrailerMiddleware = object : ProtocolMiddleware {
+    override val name: String = "streamingChecksumTrailerMiddleware"
+
+    override fun isEnabledFor(ctx: ProtocolGenerator.GenerationContext, op: OperationShape): Boolean {
+        if (!op.hasRequestAlgorithmMember(ctx)) return false
+        val input = op.input.getOrNull()?.let { ctx.model.expectShape<StructureShape>(it) } ?: return false
+        return input.members().any { it.isStreaming || ctx.model.expectShape(it.target).isStreaming }
+    }
+
+    override fun render(ctx: ProtocolGenerator.GenerationContext, op: OperationShape, writer: KotlinWriter) {
+        val service = ctx.model.expectShape<ServiceShape>(ctx.settings.service)
+        if (!service.isS3 && !service.isS3Control) {
+            writer.write("op.interceptors.add(#T)", AwsRuntimeTypes.Http.Interceptors.EnableAwsChunkedForTrailersInterceptor)
+        }
+        writer.write("op.interceptors.add(#T)", AwsRuntimeTypes.Http.Interceptors.UnsignedAwsChunkedInterceptor)
     }
 }
 

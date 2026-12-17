@@ -1,0 +1,5 @@
+{
+    "id": "fbcac5fa-c191-4614-890a-da121802209b",
+    "type": "bugfix",
+    "description": "Request response checksums from the service (for example, S3 `GetObject` `checksumMode`) when `responseChecksumValidation` is `WHEN_SUPPORTED`, so that responses are validated by default"
+}
