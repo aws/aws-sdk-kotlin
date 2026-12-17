@@ -1,5 +1,26 @@
 # Changelog
 
+## [1.9.61] - 12/17/2026
+
+### Features
+* (**cloudfront**) CloudFront now returns StatusReasonCode and StatusReason on the domains of a distribution tenant, which explain why a domain is active or inactive and which certificate, if any, CloudFront uses to serve it over HTTPS.
+* (**cloudwatchlogs**) Adds OTLP endpoint support for CloudWatch Logs subscription filters which enables users to deliver Logs and Traces stored in CloudWatch to OTLP compatible endpoints.
+* (**codedeploy**) Adds support for queuing CodeDeploy deployments when a deployment group already has a deployment in progress.
+* (**connectcases**) This release lets you use names in place of IDs for fields, templates, layouts, and case rules, and reference IDs in place of case IDs. CreateCase and UpdateCase now accept top-level title, status, and customerId, GetCase can return all fields, and SLAs can have up to 50 target values.
+* (**continuum**) Minor model reformatting, no functional change
+* (**devopsagent**) AWS DevOps Agent is now AWS Ops Agent. This release updates the service name in the SDK and API documentation. Service identifiers, endpoints, and SDK client names are unchanged.
+* (**dsql**) Added support for Amazon Aurora DSQL multi-Region clusters across three Regions, with no witness Region. Adds the multiRegionEnabled parameter to multiRegionProperties in CreateCluster and UpdateCluster.
+* (**iamtoolbox**) AWS IAM adds the TestRequestAuthorizationPolicies operation to test the effect of IAM policy updates in Access Troubleshooter.
+* (**invoicing**) Add Jaggaer as an AWS-supported 3rd party procurement portal.
+* (**ssoadmin**) AWS IAM Identity Center now returns DelegatedAdministrator information in the DescribeInstance response, providing the account ID of the delegated administrator registered for an organization instance.
+
+### Fixes
+* Bump **smithy-kotlin** version to [**v1.7.20**](https://github.com/smithy-lang/smithy-kotlin/releases/tag/v1.7.20) to pick up enforced socket read and write timeouts in `CrtHttpEngine`, rejection of non-`http` proxy URLs, a fix for response checksum validation when a body is read again after reaching the end, and a fix for XML map serialization of primitive values
+
+### Documentation
+* (**gamelift**) Amazon GameLift Servers now adds support for server SDK 5 and managed container fleets in the Amazon Web Services China Regions.
+* (**iam**) Documentation update - AcquireRole returns an existing role created from the same template, or creates one if none exists.
+
 ## [1.9.60] - 12/16/2026
 
 ### Features
