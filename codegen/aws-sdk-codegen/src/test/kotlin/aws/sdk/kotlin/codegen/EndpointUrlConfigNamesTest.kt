@@ -905,11 +905,6 @@ private const val TEST_SUITE_JSON = """
     "service_envvar_name": "AWS_ENDPOINT_URL_CLOUDWATCH_LOGS"
   },
   {
-    "service_id": "LookoutEquipment",
-    "services_section_name": "lookoutequipment",
-    "service_envvar_name": "AWS_ENDPOINT_URL_LOOKOUTEQUIPMENT"
-  },
-  {
     "service_id": "m2",
     "services_section_name": "m2",
     "service_envvar_name": "AWS_ENDPOINT_URL_M2"
@@ -1123,11 +1118,6 @@ private const val TEST_SUITE_JSON = """
     "service_id": "Pricing",
     "services_section_name": "pricing",
     "service_envvar_name": "AWS_ENDPOINT_URL_PRICING"
-  },
-  {
-    "service_id": "Proton",
-    "services_section_name": "proton",
-    "service_envvar_name": "AWS_ENDPOINT_URL_PROTON"
   },
   {
     "service_id": "QuickSight",
@@ -1773,7 +1763,6 @@ private const val JAVA_CLIENT_NAMES_JSON = """
   "Payment Cryptography": "PaymentCryptographyClient",
   "Cognito Identity": "CognitoIdentityClient",
   "OSIS": "OsisClient",
-  "Proton": "ProtonClient",
   "ECR PUBLIC": "EcrPublicClient",
   "CloudTrail Data": "CloudTrailDataClient",
   "CloudHSM": "CloudHsmClient",
@@ -1807,7 +1796,6 @@ private const val JAVA_CLIENT_NAMES_JSON = """
   "AppIntegrations": "AppIntegrationsClient",
   "S3": "S3Client",
   "Service Quotas": "ServiceQuotasClient",
-  "LookoutEquipment": "LookoutEquipmentClient",
   "CloudWatch": "CloudWatchClient",
   "Pca Connector Ad": "PcaConnectorAdClient",
   "Glue": "GlueClient",

@@ -181,6 +181,12 @@
                         "documentation": "Filters access by restricting the AWS service or account that can invoke a function",
                         "relativeDocumentation": "lambda-api-permissions-ref.html",
                         "required": false
+                    },
+                    "lambda:ExecutionStatuses": {
+                        "type": "ArrayOfString",
+                        "documentation": "Filters access by the statuses of the AWS Lambda durable executions specified in the request. Available during StopDurableExecutionsByFunction operation",
+                        "relativeDocumentation": "lambda-api-permissions-ref.html",
+                        "required": false
                     }
                 },
                 "aws.iam#disableConditionKeyInference": {},
@@ -1634,18 +1640,18 @@
                 "AcceleratorMemorySize": {
                     "target": "com.amazonaws.lambda#AcceleratorMemoryGB",
                     "traits": {
-                        "smithy.api#documentation": "<p>The minimum amount of memory (in GB) of each accelerator device exposed to the execution environment. Lambda might allocate more, depending on the accelerator instance types available.</p>",
+                        "smithy.api#documentation": "<p>The minimum amount of memory (in GB) of each accelerator device exposed to the execution environment. Lambda might allocate more, depending on the accelerator instance types available. Valid values: 3, 6, 12, 16, 24, 48.</p>",
                         "smithy.api#required": {},
                         "smithy.api#tags": [
-                            "feature:lmi-gpu"
+                            "feature:public"
                         ]
                     }
                 }
             },
             "traits": {
-                "smithy.api#documentation": "<p>The accelerator resource settings for a Lambda execution environment, including the amount of accelerator memory to allocate.</p>",
+                "smithy.api#documentation": "<p>The accelerator resource settings for a Lambda execution environment, including the amount of accelerator memory to allocate. To use an accelerator, the function must also have a capacity provider configuration (<code>CapacityProviderConfig</code>) for Lambda Managed Instances.</p>",
                 "smithy.api#tags": [
-                    "feature:lmi-gpu"
+                    "feature:public"
                 ]
             }
         },
@@ -1658,7 +1664,7 @@
                         "smithy.api#documentation": "<p>Allocates at least 3 GB of accelerator memory to each execution environment.</p>",
                         "smithy.api#enumValue": 3,
                         "smithy.api#tags": [
-                            "feature:lmi-gpu"
+                            "feature:public"
                         ]
                     }
                 },
@@ -1668,7 +1674,7 @@
                         "smithy.api#documentation": "<p>Allocates at least 6 GB of accelerator memory to each execution environment.</p>",
                         "smithy.api#enumValue": 6,
                         "smithy.api#tags": [
-                            "feature:lmi-gpu"
+                            "feature:public"
                         ]
                     }
                 },
@@ -1678,7 +1684,7 @@
                         "smithy.api#documentation": "<p>Allocates at least 12 GB of accelerator memory to each execution environment.</p>",
                         "smithy.api#enumValue": 12,
                         "smithy.api#tags": [
-                            "feature:lmi-gpu"
+                            "feature:public"
                         ]
                     }
                 },
@@ -1688,7 +1694,7 @@
                         "smithy.api#documentation": "<p>Allocates at least 16 GB of accelerator memory to each execution environment.</p>",
                         "smithy.api#enumValue": 16,
                         "smithy.api#tags": [
-                            "feature:lmi-gpu"
+                            "feature:public"
                         ]
                     }
                 },
@@ -1698,7 +1704,7 @@
                         "smithy.api#documentation": "<p>Allocates at least 24 GB of accelerator memory to each execution environment.</p>",
                         "smithy.api#enumValue": 24,
                         "smithy.api#tags": [
-                            "feature:lmi-gpu"
+                            "feature:public"
                         ]
                     }
                 },
@@ -1708,14 +1714,14 @@
                         "smithy.api#documentation": "<p>Allocates at least 48 GB of accelerator memory to each execution environment.</p>",
                         "smithy.api#enumValue": 48,
                         "smithy.api#tags": [
-                            "feature:lmi-gpu"
+                            "feature:public"
                         ]
                     }
                 }
             },
             "traits": {
                 "smithy.api#tags": [
-                    "feature:lmi-gpu"
+                    "feature:public"
                 ]
             }
         },
@@ -1898,7 +1904,7 @@
                 "LayerName": {
                     "target": "com.amazonaws.lambda#LayerNameOrArn",
                     "traits": {
-                        "smithy.api#documentation": "<p>The name or Amazon Resource Name (ARN) of the layer.</p>",
+                        "smithy.api#documentation": "<p>The name or Amazon Resource Name (ARN) of the layer. If you specify only the layer name, it is limited to 140 characters in length.</p>",
                         "smithy.api#httpLabel": {},
                         "smithy.api#required": {},
                         "smithy.api#tags": [
@@ -2939,6 +2945,126 @@
                 ]
             }
         },
+        "com.amazonaws.lambda#CancelDurableExecutionJob": {
+            "type": "operation",
+            "input": {
+                "target": "com.amazonaws.lambda#CancelDurableExecutionJobRequest"
+            },
+            "output": {
+                "target": "com.amazonaws.lambda#CancelDurableExecutionJobResponse"
+            },
+            "errors": [
+                {
+                    "target": "com.amazonaws.lambda#InvalidParameterValueException"
+                },
+                {
+                    "target": "com.amazonaws.lambda#ResourceConflictException"
+                },
+                {
+                    "target": "com.amazonaws.lambda#ResourceNotFoundException"
+                },
+                {
+                    "target": "com.amazonaws.lambda#ServiceException"
+                },
+                {
+                    "target": "com.amazonaws.lambda#TooManyRequestsException"
+                }
+            ],
+            "traits": {
+                "aws.iam#iamAction": {
+                    "documentation": "Grants permission to cancel an in-progress job for an AWS Lambda durable function",
+                    "relativeDocumentation": "API_CancelDurableExecutionJob.html",
+                    "resources": {
+                        "required": {
+                            "function": {}
+                        }
+                    }
+                },
+                "smithy.api#documentation": "<p>Cancels a job. The job status changes to <code>CANCELLING</code>, and then to <code>CANCELLED</code>. If the job finishes before Lambda processes the cancellation, its status changes to <code>COMPLETED</code>, <code>FAILED</code>, or <code>TIMED_OUT</code> instead. Executions that the job already stopped stay stopped.</p> <p>If the job status is already <code>CANCELLING</code> or <code>CANCELLED</code>, this operation returns a successful response with the current status. If the job already finished with the status <code>COMPLETED</code>, <code>FAILED</code>, or <code>TIMED_OUT</code>, this operation returns a <code>ResourceConflictException</code>.</p> <p>For more information, see <a href=\"https://docs.aws.amazon.com/lambda/latest/dg/durable-execution-jobs.html#durable-execution-jobs-cancel\">Cancelling a job</a>.</p>",
+                "smithy.api#http": {
+                    "method": "POST",
+                    "uri": "/2025-12-01/functions/{FunctionName}/durable-execution-jobs/cancel",
+                    "code": 200
+                },
+                "smithy.api#tags": [
+                    "feature:stop-by-function"
+                ]
+            }
+        },
+        "com.amazonaws.lambda#CancelDurableExecutionJobRequest": {
+            "type": "structure",
+            "members": {
+                "FunctionName": {
+                    "target": "com.amazonaws.lambda#NamespacedFunctionName",
+                    "traits": {
+                        "smithy.api#documentation": "<p>The name or ARN of the Lambda durable function. You can specify the function in one of the following formats:</p> <ul> <li> <p>Function name, such as <code>my-function</code> or <code>my-function:1</code> with a version.</p> </li> <li> <p>Function ARN, such as <code>arn:aws:lambda:us-west-2:123456789012:function:my-function</code>.</p> </li> <li> <p>Partial ARN, such as <code>123456789012:function:my-function</code>.</p> </li> </ul> <p>You can append a version number or <code>$LATEST</code> to any of the formats. For a function that uses Lambda Managed Instances, you can also append <code>$LATEST.PUBLISHED</code>. You can't specify an alias. The length constraint applies only to the full ARN. If you specify only the function name, it is limited to 64 characters in length.</p> <p>You don't need to specify a version. If you do, and the job wasn't started for that version or covers all versions, this operation returns a <code>ResourceNotFoundException</code>.</p>",
+                        "smithy.api#httpLabel": {},
+                        "smithy.api#required": {},
+                        "smithy.api#tags": [
+                            "feature:stop-by-function"
+                        ]
+                    }
+                },
+                "JobId": {
+                    "target": "com.amazonaws.lambda#DurableExecutionJobId",
+                    "traits": {
+                        "smithy.api#documentation": "<p>The ID of the job. <code>StopDurableExecutionsByFunction</code> returns this ID when it starts the job.</p>",
+                        "smithy.api#httpQuery": "JobId",
+                        "smithy.api#required": {},
+                        "smithy.api#tags": [
+                            "feature:stop-by-function"
+                        ]
+                    }
+                }
+            },
+            "traits": {
+                "smithy.api#input": {},
+                "smithy.api#tags": [
+                    "feature:stop-by-function"
+                ]
+            }
+        },
+        "com.amazonaws.lambda#CancelDurableExecutionJobResponse": {
+            "type": "structure",
+            "members": {
+                "JobId": {
+                    "target": "com.amazonaws.lambda#DurableExecutionJobId",
+                    "traits": {
+                        "smithy.api#documentation": "<p>The ID of the job.</p>",
+                        "smithy.api#required": {},
+                        "smithy.api#tags": [
+                            "feature:stop-by-function"
+                        ]
+                    }
+                },
+                "JobStatus": {
+                    "target": "com.amazonaws.lambda#DurableExecutionJobStatus",
+                    "traits": {
+                        "smithy.api#documentation": "<p>The status of the job: <code>CANCELLING</code> or <code>CANCELLED</code>.</p>",
+                        "smithy.api#required": {},
+                        "smithy.api#tags": [
+                            "feature:stop-by-function"
+                        ]
+                    }
+                },
+                "JobType": {
+                    "target": "com.amazonaws.lambda#DurableExecutionJobType",
+                    "traits": {
+                        "smithy.api#documentation": "<p>The type of job.</p>",
+                        "smithy.api#required": {},
+                        "smithy.api#tags": [
+                            "feature:stop-by-function"
+                        ]
+                    }
+                }
+            },
+            "traits": {
+                "smithy.api#output": {},
+                "smithy.api#tags": [
+                    "feature:stop-by-function"
+                ]
+            }
+        },
         "com.amazonaws.lambda#CapacityProvider": {
             "type": "structure",
             "members": {
@@ -3203,7 +3329,7 @@
                     "traits": {
                         "smithy.api#enumValue": "LambdaCapacityProviderAverageGPUUtilization",
                         "smithy.api#tags": [
-                            "feature:lmi-gpu"
+                            "feature:public"
                         ]
                     }
                 }
@@ -3577,6 +3703,15 @@
                         ]
                     }
                 },
+                "ClientContext": {
+                    "target": "com.amazonaws.lambda#ClientContext",
+                    "traits": {
+                        "smithy.api#documentation": "<p>Up to 3,583 bytes of base64-encoded data about the invoking durable function to pass to the invoked function in the context object.</p>",
+                        "smithy.api#tags": [
+                            "feature:dar-cc"
+                        ]
+                    }
+                },
                 "XAmznTraceId": {
                     "target": "com.amazonaws.lambda#XAmznTraceId",
                     "traits": {
@@ -3888,6 +4023,18 @@
                 "smithy.api#documentation": "<p>Contains operations that have been updated since the last checkpoint, such as completed asynchronous work like timers or callbacks.</p>",
                 "smithy.api#tags": [
                     "feature:public"
+                ]
+            }
+        },
+        "com.amazonaws.lambda#ClientContext": {
+            "type": "string",
+            "traits": {
+                "smithy.api#length": {
+                    "min": 0,
+                    "max": 3583
+                },
+                "smithy.api#tags": [
+                    "feature:dar-cc"
                 ]
             }
         },
@@ -5058,7 +5205,7 @@
                 "BatchSize": {
                     "target": "com.amazonaws.lambda#BatchSize",
                     "traits": {
-                        "smithy.api#documentation": "<p>The maximum number of records in each batch that Lambda pulls from your stream or queue and sends to your function. Lambda passes all of the records in the batch to the function in a single call, up to the payload limit for synchronous invocation (6 MB).</p> <ul> <li> <p> <b>Amazon Kinesis</b> – Default 100. Max 10,000.</p> </li> <li> <p> <b>Amazon DynamoDB Streams</b> – Default 100. Max 10,000.</p> </li> <li> <p> <b>Amazon Simple Queue Service</b> – Default 10. For standard queues the max is 10,000. For FIFO queues the max is 10.</p> </li> <li> <p> <b>Amazon Managed Streaming for Apache Kafka</b> – Default 100. Max 10,000.</p> </li> <li> <p> <b>Self-managed Apache Kafka</b> – Default 100. Max 10,000.</p> </li> <li> <p> <b>Amazon MQ (ActiveMQ and RabbitMQ)</b> – Default 100. Max 10,000.</p> </li> <li> <p> <b>DocumentDB</b> – Default 100. Max 10,000.</p> </li> </ul>",
+                        "smithy.api#documentation": "<p>The maximum number of records in each batch that Lambda pulls from your stream or queue and sends to your function. Lambda passes all of the records in the batch to the function in a single call, up to the payload limit for synchronous invocation (6 MB).</p> <ul> <li> <p> <b>Amazon Kinesis</b> – Default 100. Max 10,000.</p> </li> <li> <p> <b>Amazon DynamoDB Streams</b> – Default 100. Max 10,000.</p> </li> <li> <p> <b>Amazon Simple Queue Service</b> – Default 10. For standard queues the max is 10,000. For FIFO queues, the max is 10,000 if the event source mapping uses provisioned mode. Otherwise, the max is 10.</p> </li> <li> <p> <b>Amazon Managed Streaming for Apache Kafka</b> – Default 100. Max 10,000.</p> </li> <li> <p> <b>Self-managed Apache Kafka</b> – Default 100. Max 10,000.</p> </li> <li> <p> <b>Amazon MQ (ActiveMQ and RabbitMQ)</b> – Default 100. Max 10,000.</p> </li> <li> <p> <b>DocumentDB</b> – Default 100. Max 10,000.</p> </li> </ul>",
                         "smithy.api#tags": [
                             "feature:public"
                         ]
@@ -5112,7 +5259,7 @@
                 "MaximumBatchingWindowInSeconds": {
                     "target": "com.amazonaws.lambda#MaximumBatchingWindowInSeconds",
                     "traits": {
-                        "smithy.api#documentation": "<p>The maximum amount of time, in seconds, that Lambda spends gathering records before invoking the function. You can configure <code>MaximumBatchingWindowInSeconds</code> to any value from 0 seconds to 300 seconds in increments of seconds.</p> <p>For Kinesis, DynamoDB, and Amazon SQS event sources, the default batching window is 0 seconds. For Amazon MSK, Self-managed Apache Kafka, Amazon MQ, and DocumentDB event sources, the default batching window is 500 ms. Note that because you can only change <code>MaximumBatchingWindowInSeconds</code> in increments of seconds, you cannot revert back to the 500 ms default batching window after you have changed it. To restore the default batching window, you must create a new event source mapping.</p> <p>Related setting: For Kinesis, DynamoDB, and Amazon SQS event sources, when you set <code>BatchSize</code> to a value greater than 10, you must set <code>MaximumBatchingWindowInSeconds</code> to at least 1.</p> <p>Not supported for Kafka event source mappings when <code>ConsumptionMode</code> is <code>Queue</code>.</p>",
+                        "smithy.api#documentation": "<p>The maximum amount of time, in seconds, that Lambda spends gathering records before invoking the function. You can configure <code>MaximumBatchingWindowInSeconds</code> to any value from 0 seconds to 300 seconds in increments of seconds.</p> <p>For Kinesis, DynamoDB, and Amazon SQS event sources, the default batching window is 0 seconds. For Amazon MSK, Self-managed Apache Kafka, Amazon MQ, and DocumentDB event sources, the default batching window is 500 ms. Note that because you can only change <code>MaximumBatchingWindowInSeconds</code> in increments of seconds, you cannot revert back to the 500 ms default batching window after you have changed it. To restore the default batching window, you must create a new event source mapping.</p> <p>Related setting: For Kinesis, DynamoDB, and Amazon SQS event sources, when you set <code>BatchSize</code> to a value greater than 10, you must set <code>MaximumBatchingWindowInSeconds</code> to at least 1.</p> <p>For Amazon SQS FIFO queues, you can set a batching window greater than 0 seconds only if the event source mapping uses provisioned mode.</p> <p>Not supported for Kafka event source mappings when <code>ConsumptionMode</code> is <code>Queue</code>.</p>",
                         "smithy.api#tags": [
                             "feature:public"
                         ]
@@ -5702,16 +5849,16 @@
                     "traits": {
                         "smithy.api#documentation": "<p>The customer-managed runtime configuration for your function. Specifies the customer-managed runtime and the runtime alias that your function uses.</p>",
                         "smithy.api#tags": [
-                            "feature:cmr"
+                            "feature:public"
                         ]
                     }
                 },
                 "AcceleratorConfig": {
                     "target": "com.amazonaws.lambda#AcceleratorConfig",
                     "traits": {
-                        "smithy.api#documentation": "<p>The accelerator resource settings for a Lambda execution environment.</p>",
+                        "smithy.api#documentation": "<p>The accelerator resource settings for a Lambda execution environment, including the amount of accelerator memory to allocate. To use an accelerator, the function must also have a capacity provider configuration (<code>CapacityProviderConfig</code>) for Lambda Managed Instances.</p>",
                         "smithy.api#tags": [
-                            "feature:lmi-gpu"
+                            "feature:public"
                         ]
                     }
                 }
@@ -5889,6 +6036,197 @@
                     "target": "com.amazonaws.lambda#InvokeMode",
                     "traits": {
                         "smithy.api#documentation": "<p>Use one of the following options:</p> <ul> <li> <p> <code>BUFFERED</code> – This is the default option. Lambda invokes your function using the <code>Invoke</code> API operation. Invocation results are available when the payload is complete. The maximum payload size is 6 MB.</p> </li> <li> <p> <code>RESPONSE_STREAM</code> – Your function streams payload results as they become available. Lambda invokes your function using the <code>InvokeWithResponseStream</code> API operation. The maximum response payload size is 200 MB.</p> </li> </ul>",
+                        "smithy.api#tags": [
+                            "feature:public"
+                        ]
+                    }
+                }
+            },
+            "traits": {
+                "smithy.api#output": {},
+                "smithy.api#tags": [
+                    "feature:public"
+                ]
+            }
+        },
+        "com.amazonaws.lambda#CreateLayer": {
+            "type": "operation",
+            "input": {
+                "target": "com.amazonaws.lambda#CreateLayerRequest"
+            },
+            "output": {
+                "target": "com.amazonaws.lambda#CreateLayerResponse"
+            },
+            "errors": [
+                {
+                    "target": "com.amazonaws.lambda#InvalidParameterValueException"
+                },
+                {
+                    "target": "com.amazonaws.lambda#ResourceConflictException"
+                },
+                {
+                    "target": "com.amazonaws.lambda#ServiceException"
+                },
+                {
+                    "target": "com.amazonaws.lambda#TooManyRequestsException"
+                }
+            ],
+            "traits": {
+                "aws.iam#conditionKeys": [
+                    "aws:RequestTag/${TagKey}",
+                    "aws:TagKeys"
+                ],
+                "aws.iam#iamAction": {
+                    "createsResources": [
+                        "layer"
+                    ],
+                    "documentation": "Grants permission to create an AWS Lambda layer",
+                    "relativeDocumentation": "API_CreateLayer.html",
+                    "resources": {
+                        "required": {
+                            "layer": {}
+                        }
+                    }
+                },
+                "smithy.api#documentation": "<p>Creates an <a href=\"https://docs.aws.amazon.com/lambda/latest/dg/configuration-layers.html\">Lambda layer</a> resource. You can add a description and tags to the layer. You can use tags with attribute-based access control (ABAC) to control access to the layer and its versions. For more information, see <a href=\"https://docs.aws.amazon.com/IAM/latest/UserGuide/introduction_attribute-based-access-control.html\">Define permissions based on attributes with ABAC authorization</a>. To add a version to the layer, use <a>PublishLayerVersion</a>.</p> <p>If the layer name has versions but no layer resource, those versions become versions of the new layer. Lambda uses the layer's tags for ABAC on requests for those versions. The versions and their permissions don't change. If a layer with this name already exists, <code>CreateLayer</code> returns <code>ResourceConflictException</code>.</p> <p>The layer's <code>State</code> is <code>Pending</code> until the layer is ready. Use <a>GetLayer</a> to check when the <code>State</code> is <code>Active</code>.</p>",
+                "smithy.api#http": {
+                    "method": "POST",
+                    "uri": "/2018-10-31/layers",
+                    "code": 202
+                },
+                "smithy.api#idempotent": {},
+                "smithy.api#tags": [
+                    "feature:public"
+                ]
+            }
+        },
+        "com.amazonaws.lambda#CreateLayerRequest": {
+            "type": "structure",
+            "members": {
+                "LayerName": {
+                    "target": "com.amazonaws.lambda#LayerNameOrArn",
+                    "traits": {
+                        "smithy.api#documentation": "<p>The name or Amazon Resource Name (ARN) of the layer. If you specify only the layer name, it is limited to 140 characters in length.</p>",
+                        "smithy.api#required": {},
+                        "smithy.api#tags": [
+                            "feature:public"
+                        ]
+                    }
+                },
+                "Description": {
+                    "target": "com.amazonaws.lambda#Description",
+                    "traits": {
+                        "smithy.api#documentation": "<p>A description of the layer.</p>",
+                        "smithy.api#tags": [
+                            "feature:public"
+                        ]
+                    }
+                },
+                "Tags": {
+                    "target": "com.amazonaws.lambda#Tags",
+                    "traits": {
+                        "smithy.api#documentation": "<p>A list of tags to apply to the layer.</p>",
+                        "smithy.api#tags": [
+                            "feature:public"
+                        ]
+                    }
+                }
+            },
+            "traits": {
+                "smithy.api#input": {},
+                "smithy.api#tags": [
+                    "feature:public"
+                ]
+            }
+        },
+        "com.amazonaws.lambda#CreateLayerResponse": {
+            "type": "structure",
+            "members": {
+                "LayerName": {
+                    "target": "com.amazonaws.lambda#LayerName",
+                    "traits": {
+                        "smithy.api#documentation": "<p>The name of the layer.</p>",
+                        "smithy.api#tags": [
+                            "feature:public"
+                        ]
+                    }
+                },
+                "LayerArn": {
+                    "target": "com.amazonaws.lambda#LayerArn",
+                    "traits": {
+                        "smithy.api#documentation": "<p>The ARN of the layer.</p>",
+                        "smithy.api#tags": [
+                            "feature:public"
+                        ]
+                    }
+                },
+                "Description": {
+                    "target": "com.amazonaws.lambda#Description",
+                    "traits": {
+                        "smithy.api#documentation": "<p>The description of the layer.</p>",
+                        "smithy.api#tags": [
+                            "feature:public"
+                        ]
+                    }
+                },
+                "State": {
+                    "target": "com.amazonaws.lambda#LayerState",
+                    "traits": {
+                        "smithy.api#documentation": "<p>The current state of the layer. Possible values are <code>Pending</code>, <code>Active</code>, <code>Failed</code>, and <code>Deleting</code>.</p>",
+                        "smithy.api#tags": [
+                            "feature:public"
+                        ]
+                    }
+                },
+                "LastModified": {
+                    "target": "com.amazonaws.lambda#Timestamp",
+                    "traits": {
+                        "smithy.api#documentation": "<p>The date and time that the layer was last modified.</p>",
+                        "smithy.api#tags": [
+                            "feature:public"
+                        ]
+                    }
+                },
+                "StateReason": {
+                    "target": "com.amazonaws.lambda#StateReason",
+                    "traits": {
+                        "smithy.api#documentation": "<p>The reason for the layer's current state. You get this value only when <code>State</code> is <code>Failed</code>.</p>",
+                        "smithy.api#tags": [
+                            "feature:public"
+                        ]
+                    }
+                },
+                "StateReasonCode": {
+                    "target": "com.amazonaws.lambda#LayerStateReasonCode",
+                    "traits": {
+                        "smithy.api#documentation": "<p>The reason code for the layer's current state. You get this value only when <code>State</code> is <code>Failed</code>.</p>",
+                        "smithy.api#tags": [
+                            "feature:public"
+                        ]
+                    }
+                },
+                "LastUpdateStatus": {
+                    "target": "com.amazonaws.lambda#LastUpdateStatus",
+                    "traits": {
+                        "smithy.api#documentation": "<p>The status of the last update to the layer. CreateLayer doesn't return this value.</p>",
+                        "smithy.api#tags": [
+                            "feature:public"
+                        ]
+                    }
+                },
+                "LastUpdateStatusReason": {
+                    "target": "com.amazonaws.lambda#LastUpdateStatusReason",
+                    "traits": {
+                        "smithy.api#documentation": "<p>The reason for the last update to the layer. You get this value only when <code>LastUpdateStatus</code> is <code>Failed</code>.</p>",
+                        "smithy.api#tags": [
+                            "feature:public"
+                        ]
+                    }
+                },
+                "LastUpdateStatusReasonCode": {
+                    "target": "com.amazonaws.lambda#LayerLastUpdateStatusReasonCode",
+                    "traits": {
+                        "smithy.api#documentation": "<p>The reason code for the last update to the layer. You get this value only when <code>LastUpdateStatus</code> is <code>Failed</code>.</p>",
                         "smithy.api#tags": [
                             "feature:public"
                         ]
@@ -6243,7 +6581,7 @@
                 },
                 "smithy.api#idempotent": {},
                 "smithy.api#tags": [
-                    "feature:delete-durable-execution"
+                    "feature:public"
                 ]
             }
         },
@@ -6257,7 +6595,7 @@
                         "smithy.api#httpLabel": {},
                         "smithy.api#required": {},
                         "smithy.api#tags": [
-                            "feature:delete-durable-execution"
+                            "feature:public"
                         ]
                     }
                 }
@@ -6265,7 +6603,7 @@
             "traits": {
                 "smithy.api#input": {},
                 "smithy.api#tags": [
-                    "feature:delete-durable-execution"
+                    "feature:public"
                 ]
             }
         },
@@ -6278,7 +6616,7 @@
                         "smithy.api#documentation": "<p>The timestamp when Lambda accepted the deletion request (ISO 8601 format).</p>",
                         "smithy.api#required": {},
                         "smithy.api#tags": [
-                            "feature:delete-durable-execution"
+                            "feature:public"
                         ]
                     }
                 }
@@ -6286,7 +6624,7 @@
             "traits": {
                 "smithy.api#output": {},
                 "smithy.api#tags": [
-                    "feature:delete-durable-execution"
+                    "feature:public"
                 ]
             }
         },
@@ -6811,6 +7149,131 @@
                 ]
             }
         },
+        "com.amazonaws.lambda#DeleteLayer": {
+            "type": "operation",
+            "input": {
+                "target": "com.amazonaws.lambda#DeleteLayerRequest"
+            },
+            "output": {
+                "target": "com.amazonaws.lambda#DeleteLayerResponse"
+            },
+            "errors": [
+                {
+                    "target": "com.amazonaws.lambda#InvalidParameterValueException"
+                },
+                {
+                    "target": "com.amazonaws.lambda#ResourceConflictException"
+                },
+                {
+                    "target": "com.amazonaws.lambda#ResourceNotFoundException"
+                },
+                {
+                    "target": "com.amazonaws.lambda#ServiceException"
+                },
+                {
+                    "target": "com.amazonaws.lambda#TooManyRequestsException"
+                }
+            ],
+            "traits": {
+                "aws.iam#iamAction": {
+                    "documentation": "Grants permission to delete an AWS Lambda layer and all of its versions",
+                    "relativeDocumentation": "API_DeleteLayer.html",
+                    "resources": {
+                        "required": {
+                            "layer": {}
+                        }
+                    }
+                },
+                "smithy.api#documentation": "<p>Deletes an <a href=\"https://docs.aws.amazon.com/lambda/latest/dg/configuration-layers.html\">Lambda layer</a> resource and all of its versions. Lambda also deletes the permissions of each version and the tags of the layer.</p> <p>The layer enters the <code>Deleting</code> state and might not be deleted immediately. You can't recover a deleted layer. After you delete a layer, it can take several minutes before you can create a layer with the same name. If the layer name has versions but no layer resource, <code>DeleteLayer</code> returns <code>ResourceNotFoundException</code>.</p>",
+                "smithy.api#http": {
+                    "method": "DELETE",
+                    "uri": "/2018-10-31/layers/{LayerName}",
+                    "code": 202
+                },
+                "smithy.api#idempotent": {},
+                "smithy.api#tags": [
+                    "feature:public"
+                ]
+            }
+        },
+        "com.amazonaws.lambda#DeleteLayerRequest": {
+            "type": "structure",
+            "members": {
+                "LayerName": {
+                    "target": "com.amazonaws.lambda#LayerNameOrArn",
+                    "traits": {
+                        "smithy.api#documentation": "<p>The name or Amazon Resource Name (ARN) of the layer. If you specify only the layer name, it is limited to 140 characters in length.</p>",
+                        "smithy.api#httpLabel": {},
+                        "smithy.api#required": {},
+                        "smithy.api#tags": [
+                            "feature:public"
+                        ]
+                    }
+                }
+            },
+            "traits": {
+                "smithy.api#input": {},
+                "smithy.api#tags": [
+                    "feature:public"
+                ]
+            }
+        },
+        "com.amazonaws.lambda#DeleteLayerResponse": {
+            "type": "structure",
+            "members": {
+                "LayerName": {
+                    "target": "com.amazonaws.lambda#LayerName",
+                    "traits": {
+                        "smithy.api#documentation": "<p>The name of the layer.</p>",
+                        "smithy.api#tags": [
+                            "feature:public"
+                        ]
+                    }
+                },
+                "LayerArn": {
+                    "target": "com.amazonaws.lambda#LayerArn",
+                    "traits": {
+                        "smithy.api#documentation": "<p>The ARN of the layer.</p>",
+                        "smithy.api#tags": [
+                            "feature:public"
+                        ]
+                    }
+                },
+                "Description": {
+                    "target": "com.amazonaws.lambda#Description",
+                    "traits": {
+                        "smithy.api#documentation": "<p>The description of the layer.</p>",
+                        "smithy.api#tags": [
+                            "feature:public"
+                        ]
+                    }
+                },
+                "State": {
+                    "target": "com.amazonaws.lambda#LayerState",
+                    "traits": {
+                        "smithy.api#documentation": "<p>The current state of the layer. Possible values are <code>Pending</code>, <code>Active</code>, <code>Failed</code>, and <code>Deleting</code>.</p>",
+                        "smithy.api#tags": [
+                            "feature:public"
+                        ]
+                    }
+                },
+                "LastModified": {
+                    "target": "com.amazonaws.lambda#Timestamp",
+                    "traits": {
+                        "smithy.api#documentation": "<p>The date and time that the layer was last modified.</p>",
+                        "smithy.api#tags": [
+                            "feature:public"
+                        ]
+                    }
+                }
+            },
+            "traits": {
+                "smithy.api#output": {},
+                "smithy.api#tags": [
+                    "feature:public"
+                ]
+            }
+        },
         "com.amazonaws.lambda#DeleteLayerVersion": {
             "type": "operation",
             "input": {
@@ -6871,7 +7334,7 @@
                 "LayerName": {
                     "target": "com.amazonaws.lambda#LayerNameOrArn",
                     "traits": {
-                        "smithy.api#documentation": "<p>The name or Amazon Resource Name (ARN) of the layer.</p>",
+                        "smithy.api#documentation": "<p>The name or Amazon Resource Name (ARN) of the layer. If you specify only the layer name, it is limited to 140 characters in length.</p>",
                         "smithy.api#httpLabel": {},
                         "smithy.api#required": {},
                         "smithy.api#tags": [
@@ -7342,6 +7805,219 @@
                 "smithy.api#pattern": "^arn:([a-zA-Z0-9-]+):lambda:([a-zA-Z0-9-]+):(\\d{12}):function:([a-zA-Z0-9_-]+):(\\$LATEST(?:\\.PUBLISHED)?|[0-9]+)/durable-execution/([a-zA-Z0-9_-]+)/([a-zA-Z0-9_-]+)$",
                 "smithy.api#tags": [
                     "feature:public"
+                ]
+            }
+        },
+        "com.amazonaws.lambda#DurableExecutionJob": {
+            "type": "structure",
+            "members": {
+                "JobId": {
+                    "target": "com.amazonaws.lambda#DurableExecutionJobId",
+                    "traits": {
+                        "smithy.api#documentation": "<p>The ID of the job.</p>",
+                        "smithy.api#required": {},
+                        "smithy.api#tags": [
+                            "feature:stop-by-function"
+                        ]
+                    }
+                },
+                "JobStatus": {
+                    "target": "com.amazonaws.lambda#DurableExecutionJobStatus",
+                    "traits": {
+                        "smithy.api#documentation": "<p>The job has one of the following statuses:</p> <ul> <li> <p> <code>IN_PROGRESS</code> – The job is running. A job is active while its status is <code>IN_PROGRESS</code> or <code>CANCELLING</code>.</p> </li> <li> <p> <code>CANCELLING</code> – A <code>CancelDurableExecutionJob</code> request is cancelling the job. The job then changes to <code>CANCELLED</code>, or to <code>COMPLETED</code>, <code>FAILED</code>, or <code>TIMED_OUT</code> if it finishes before Lambda processes the cancellation.</p> </li> <li> <p> <code>CANCELLED</code> – A <code>CancelDurableExecutionJob</code> request cancelled the job.</p> </li> <li> <p> <code>COMPLETED</code> – The job processed every matching execution that it found.</p> </li> <li> <p> <code>FAILED</code> – The job failed. For details, see <code>FailureReason</code> in the <code>GetDurableExecutionJob</code> response.</p> </li> <li> <p> <code>TIMED_OUT</code> – The job didn't finish within 12 hours.</p> </li> </ul>",
+                        "smithy.api#required": {},
+                        "smithy.api#tags": [
+                            "feature:stop-by-function"
+                        ]
+                    }
+                },
+                "JobType": {
+                    "target": "com.amazonaws.lambda#DurableExecutionJobType",
+                    "traits": {
+                        "smithy.api#documentation": "<p>The type of job.</p>",
+                        "smithy.api#required": {},
+                        "smithy.api#tags": [
+                            "feature:stop-by-function"
+                        ]
+                    }
+                },
+                "StartTimestamp": {
+                    "target": "com.amazonaws.lambda#JobTimestamp",
+                    "traits": {
+                        "smithy.api#documentation": "<p>The date and time when the job started, in Unix timestamp format.</p>",
+                        "smithy.api#required": {},
+                        "smithy.api#tags": [
+                            "feature:stop-by-function"
+                        ]
+                    }
+                },
+                "EndTimestamp": {
+                    "target": "com.amazonaws.lambda#JobTimestamp",
+                    "traits": {
+                        "smithy.api#documentation": "<p>The date and time when the job finished, in Unix timestamp format. This field isn't present until the job reaches a final status.</p>",
+                        "smithy.api#tags": [
+                            "feature:stop-by-function"
+                        ]
+                    }
+                },
+                "Qualifier": {
+                    "target": "com.amazonaws.lambda#NumericLatestPublishedOrAliasQualifier",
+                    "traits": {
+                        "smithy.api#documentation": "<p>The function version that you started the job for. This field isn't present for a job that covers all versions.</p>",
+                        "smithy.api#tags": [
+                            "feature:stop-by-function-followup"
+                        ]
+                    }
+                },
+                "DryRun": {
+                    "target": "com.amazonaws.lambda#Boolean",
+                    "traits": {
+                        "smithy.api#default": false,
+                        "smithy.api#documentation": "<p>Specifies whether the job is a dry run, which counts the matching executions without stopping them.</p>",
+                        "smithy.api#tags": [
+                            "feature:stop-by-function-followup"
+                        ]
+                    }
+                }
+            },
+            "traits": {
+                "smithy.api#documentation": "<p>A summary of a job, including its ID, status, type, start and end times, function version, and whether it's a dry run. To get the job's details, call <code>GetDurableExecutionJob</code>.</p>",
+                "smithy.api#tags": [
+                    "feature:stop-by-function"
+                ]
+            }
+        },
+        "com.amazonaws.lambda#DurableExecutionJobId": {
+            "type": "string",
+            "traits": {
+                "smithy.api#length": {
+                    "min": 1,
+                    "max": 64
+                },
+                "smithy.api#pattern": "^[a-zA-Z0-9-_]+$",
+                "smithy.api#tags": [
+                    "feature:stop-by-function"
+                ]
+            }
+        },
+        "com.amazonaws.lambda#DurableExecutionJobList": {
+            "type": "list",
+            "member": {
+                "target": "com.amazonaws.lambda#DurableExecutionJob",
+                "traits": {
+                    "smithy.api#tags": [
+                        "feature:stop-by-function"
+                    ]
+                }
+            },
+            "traits": {
+                "smithy.api#tags": [
+                    "feature:stop-by-function"
+                ]
+            }
+        },
+        "com.amazonaws.lambda#DurableExecutionJobStatus": {
+            "type": "enum",
+            "members": {
+                "IN_PROGRESS": {
+                    "target": "smithy.api#Unit",
+                    "traits": {
+                        "smithy.api#enumValue": "IN_PROGRESS",
+                        "smithy.api#tags": [
+                            "feature:stop-by-function"
+                        ]
+                    }
+                },
+                "CANCELLING": {
+                    "target": "smithy.api#Unit",
+                    "traits": {
+                        "smithy.api#enumValue": "CANCELLING",
+                        "smithy.api#tags": [
+                            "feature:stop-by-function"
+                        ]
+                    }
+                },
+                "CANCELLED": {
+                    "target": "smithy.api#Unit",
+                    "traits": {
+                        "smithy.api#enumValue": "CANCELLED",
+                        "smithy.api#tags": [
+                            "feature:stop-by-function"
+                        ]
+                    }
+                },
+                "COMPLETED": {
+                    "target": "smithy.api#Unit",
+                    "traits": {
+                        "smithy.api#enumValue": "COMPLETED",
+                        "smithy.api#tags": [
+                            "feature:stop-by-function"
+                        ]
+                    }
+                },
+                "FAILED": {
+                    "target": "smithy.api#Unit",
+                    "traits": {
+                        "smithy.api#enumValue": "FAILED",
+                        "smithy.api#tags": [
+                            "feature:stop-by-function"
+                        ]
+                    }
+                },
+                "TIMED_OUT": {
+                    "target": "smithy.api#Unit",
+                    "traits": {
+                        "smithy.api#enumValue": "TIMED_OUT",
+                        "smithy.api#tags": [
+                            "feature:stop-by-function"
+                        ]
+                    }
+                }
+            },
+            "traits": {
+                "smithy.api#tags": [
+                    "feature:stop-by-function"
+                ]
+            }
+        },
+        "com.amazonaws.lambda#DurableExecutionJobStatusList": {
+            "type": "list",
+            "member": {
+                "target": "com.amazonaws.lambda#DurableExecutionJobStatus",
+                "traits": {
+                    "smithy.api#tags": [
+                        "feature:stop-by-function"
+                    ]
+                }
+            },
+            "traits": {
+                "smithy.api#length": {
+                    "min": 1,
+                    "max": 6
+                },
+                "smithy.api#tags": [
+                    "feature:stop-by-function"
+                ],
+                "smithy.api#uniqueItems": {}
+            }
+        },
+        "com.amazonaws.lambda#DurableExecutionJobType": {
+            "type": "enum",
+            "members": {
+                "STOP_DURABLE_EXECUTIONS_BY_FUNCTION": {
+                    "target": "smithy.api#Unit",
+                    "traits": {
+                        "smithy.api#enumValue": "StopDurableExecutionsByFunction",
+                        "smithy.api#tags": [
+                            "feature:stop-by-function"
+                        ]
+                    }
+                }
+            },
+            "traits": {
+                "smithy.api#documentation": "<p>The type of job.</p>",
+                "smithy.api#tags": [
+                    "feature:stop-by-function"
                 ]
             }
         },
@@ -8255,7 +8931,7 @@
                     "traits": {
                         "smithy.api#documentation": "<p>The details of an <code>ExecutionPaused</code> event.</p>",
                         "smithy.api#tags": [
-                            "feature:pause-resume-durable-execution"
+                            "feature:public"
                         ]
                     }
                 },
@@ -8264,7 +8940,7 @@
                     "traits": {
                         "smithy.api#documentation": "<p>The details of an <code>ExecutionResumed</code> event.</p>",
                         "smithy.api#tags": [
-                            "feature:pause-resume-durable-execution"
+                            "feature:public"
                         ]
                     }
                 }
@@ -8354,7 +9030,7 @@
                     "traits": {
                         "smithy.api#documentation": "<p>The reason that you provided when you paused the execution. This field is only present if you set <code>IncludeExecutionData</code> to <code>true</code> in the request.</p>",
                         "smithy.api#tags": [
-                            "feature:pause-resume-durable-execution"
+                            "feature:public"
                         ]
                     }
                 },
@@ -8363,7 +9039,7 @@
                     "traits": {
                         "smithy.api#documentation": "<p>Specifies whether Lambda omitted the reason from the response because <code>IncludeExecutionData</code> is <code>false</code>.</p>",
                         "smithy.api#tags": [
-                            "feature:pause-resume-durable-execution"
+                            "feature:public"
                         ]
                     }
                 }
@@ -8371,7 +9047,7 @@
             "traits": {
                 "smithy.api#documentation": "<p>The reason for pausing a durable execution, as recorded in the execution history.</p>",
                 "smithy.api#tags": [
-                    "feature:pause-resume-durable-execution"
+                    "feature:public"
                 ]
             }
         },
@@ -8412,7 +9088,7 @@
                     "traits": {
                         "smithy.api#documentation": "<p>The reason that you provided when you resumed the execution. This field is only present if you set <code>IncludeExecutionData</code> to <code>true</code> in the request.</p>",
                         "smithy.api#tags": [
-                            "feature:pause-resume-durable-execution"
+                            "feature:public"
                         ]
                     }
                 },
@@ -8421,7 +9097,7 @@
                     "traits": {
                         "smithy.api#documentation": "<p>Specifies whether Lambda omitted the reason from the response because <code>IncludeExecutionData</code> is <code>false</code>.</p>",
                         "smithy.api#tags": [
-                            "feature:pause-resume-durable-execution"
+                            "feature:public"
                         ]
                     }
                 }
@@ -8429,7 +9105,7 @@
             "traits": {
                 "smithy.api#documentation": "<p>The reason for resuming a durable execution, as recorded in the execution history.</p>",
                 "smithy.api#tags": [
-                    "feature:pause-resume-durable-execution"
+                    "feature:public"
                 ]
             }
         },
@@ -8535,7 +9211,7 @@
                 "MaximumBatchingWindowInSeconds": {
                     "target": "com.amazonaws.lambda#MaximumBatchingWindowInSeconds",
                     "traits": {
-                        "smithy.api#documentation": "<p>The maximum amount of time, in seconds, that Lambda spends gathering records before invoking the function. You can configure <code>MaximumBatchingWindowInSeconds</code> to any value from 0 seconds to 300 seconds in increments of seconds.</p> <p>For streams and Amazon SQS event sources, the default batching window is 0 seconds. For Amazon MSK, Self-managed Apache Kafka, Amazon MQ, and DocumentDB event sources, the default batching window is 500 ms. Note that because you can only change <code>MaximumBatchingWindowInSeconds</code> in increments of seconds, you cannot revert back to the 500 ms default batching window after you have changed it. To restore the default batching window, you must create a new event source mapping.</p> <p>Related setting: For streams and Amazon SQS event sources, when you set <code>BatchSize</code> to a value greater than 10, you must set <code>MaximumBatchingWindowInSeconds</code> to at least 1.</p>",
+                        "smithy.api#documentation": "<p>The maximum amount of time, in seconds, that Lambda spends gathering records before invoking the function. You can configure <code>MaximumBatchingWindowInSeconds</code> to any value from 0 seconds to 300 seconds in increments of seconds.</p> <p>For streams and Amazon SQS event sources, the default batching window is 0 seconds. For Amazon MSK, Self-managed Apache Kafka, Amazon MQ, and DocumentDB event sources, the default batching window is 500 ms. Note that because you can only change <code>MaximumBatchingWindowInSeconds</code> in increments of seconds, you cannot revert back to the 500 ms default batching window after you have changed it. To restore the default batching window, you must create a new event source mapping.</p> <p>Related setting: For streams and Amazon SQS event sources, when you set <code>BatchSize</code> to a value greater than 10, you must set <code>MaximumBatchingWindowInSeconds</code> to at least 1.</p> <p>For Amazon SQS FIFO queues, you can set a batching window greater than 0 seconds only if the event source mapping uses provisioned mode.</p>",
                         "smithy.api#tags": [
                             "feature:public"
                         ]
@@ -9225,7 +9901,7 @@
                     "traits": {
                         "smithy.api#enumValue": "ExecutionPaused",
                         "smithy.api#tags": [
-                            "feature:pause-resume-durable-execution"
+                            "feature:public"
                         ]
                     }
                 },
@@ -9234,7 +9910,7 @@
                     "traits": {
                         "smithy.api#enumValue": "ExecutionResumed",
                         "smithy.api#tags": [
-                            "feature:pause-resume-durable-execution"
+                            "feature:public"
                         ]
                     }
                 }
@@ -9410,7 +10086,7 @@
                         "smithy.api#documentation": "<p>The date and time when you requested the pause, in <a href=\"https://www.w3.org/TR/NOTE-datetime\">ISO-8601 format</a> (YYYY-MM-DDThh:mm:ss.sTZD).</p>",
                         "smithy.api#required": {},
                         "smithy.api#tags": [
-                            "feature:pause-resume-durable-execution"
+                            "feature:public"
                         ]
                     }
                 },
@@ -9419,7 +10095,7 @@
                     "traits": {
                         "smithy.api#documentation": "<p>The reason that you provided when you paused the execution.</p>",
                         "smithy.api#tags": [
-                            "feature:pause-resume-durable-execution"
+                            "feature:public"
                         ]
                     }
                 },
@@ -9429,7 +10105,7 @@
                         "smithy.api#documentation": "<p>Specifies whether the pause also paused the execution timeout.</p>",
                         "smithy.api#required": {},
                         "smithy.api#tags": [
-                            "feature:pause-resume-durable-execution"
+                            "feature:public"
                         ]
                     }
                 }
@@ -9437,7 +10113,7 @@
             "traits": {
                 "smithy.api#documentation": "<p>Details about a <a href=\"https://docs.aws.amazon.com/lambda/latest/dg/durable-functions.html\">durable execution</a> that paused. The event timestamp is when the execution paused.</p>",
                 "smithy.api#tags": [
-                    "feature:pause-resume-durable-execution"
+                    "feature:public"
                 ]
             }
         },
@@ -9450,7 +10126,7 @@
                         "smithy.api#documentation": "<p>The date and time when you requested the resume, in <a href=\"https://www.w3.org/TR/NOTE-datetime\">ISO-8601 format</a> (YYYY-MM-DDThh:mm:ss.sTZD).</p>",
                         "smithy.api#required": {},
                         "smithy.api#tags": [
-                            "feature:pause-resume-durable-execution"
+                            "feature:public"
                         ]
                     }
                 },
@@ -9459,7 +10135,7 @@
                     "traits": {
                         "smithy.api#documentation": "<p>The reason that you provided when you resumed the execution.</p>",
                         "smithy.api#tags": [
-                            "feature:pause-resume-durable-execution"
+                            "feature:public"
                         ]
                     }
                 }
@@ -9467,7 +10143,7 @@
             "traits": {
                 "smithy.api#documentation": "<p>Details about a <a href=\"https://docs.aws.amazon.com/lambda/latest/dg/durable-functions.html\">durable execution</a> that resumed. The event timestamp is when the execution resumed.</p>",
                 "smithy.api#tags": [
-                    "feature:pause-resume-durable-execution"
+                    "feature:public"
                 ]
             }
         },
@@ -9555,7 +10231,7 @@
                     "traits": {
                         "smithy.api#enumValue": "DELETING",
                         "smithy.api#tags": [
-                            "feature:delete-durable-execution"
+                            "feature:public"
                         ]
                     }
                 },
@@ -9564,7 +10240,7 @@
                     "traits": {
                         "smithy.api#enumValue": "PAUSING",
                         "smithy.api#tags": [
-                            "feature:pause-resume-durable-execution"
+                            "feature:public"
                         ]
                     }
                 },
@@ -9573,7 +10249,7 @@
                     "traits": {
                         "smithy.api#enumValue": "PAUSED",
                         "smithy.api#tags": [
-                            "feature:pause-resume-durable-execution"
+                            "feature:public"
                         ]
                     }
                 }
@@ -9682,7 +10358,7 @@
             "type": "boolean",
             "traits": {
                 "smithy.api#tags": [
-                    "feature:pause-resume-durable-execution"
+                    "feature:public"
                 ]
             }
         },
@@ -9691,6 +10367,18 @@
             "traits": {
                 "smithy.api#tags": [
                     "feature:public"
+                ]
+            }
+        },
+        "com.amazonaws.lambda#FailureReason": {
+            "type": "string",
+            "traits": {
+                "smithy.api#length": {
+                    "min": 0,
+                    "max": 1024
+                },
+                "smithy.api#tags": [
+                    "feature:stop-by-function"
                 ]
             }
         },
@@ -9941,6 +10629,9 @@
             ],
             "collectionOperations": [
                 {
+                    "target": "com.amazonaws.lambda#CancelDurableExecutionJob"
+                },
+                {
                     "target": "com.amazonaws.lambda#CreateFunctionUrlConfig"
                 },
                 {
@@ -9948,6 +10639,9 @@
                 },
                 {
                     "target": "com.amazonaws.lambda#DeleteFunctionUrlConfig"
+                },
+                {
+                    "target": "com.amazonaws.lambda#GetDurableExecutionJob"
                 },
                 {
                     "target": "com.amazonaws.lambda#GetFunction"
@@ -9983,6 +10677,9 @@
                     "target": "com.amazonaws.lambda#InvokeWithResponseStream"
                 },
                 {
+                    "target": "com.amazonaws.lambda#ListDurableExecutionJobs"
+                },
+                {
                     "target": "com.amazonaws.lambda#ListDurableExecutionsByFunction"
                 },
                 {
@@ -9999,6 +10696,9 @@
                 },
                 {
                     "target": "com.amazonaws.lambda#PutRuntimeManagementConfig"
+                },
+                {
+                    "target": "com.amazonaws.lambda#StopDurableExecutionsByFunction"
                 },
                 {
                     "target": "com.amazonaws.lambda#UpdateFunctionUrlConfig"
@@ -10650,14 +11350,14 @@
                     "traits": {
                         "smithy.api#documentation": "<p>The customer-managed runtime configuration for your function. Specifies the customer-managed runtime and the runtime alias that your function uses.</p>",
                         "smithy.api#tags": [
-                            "feature:cmr"
+                            "feature:public"
                         ]
                     }
                 },
                 "AcceleratorConfig": {
                     "target": "com.amazonaws.lambda#AcceleratorConfig",
                     "traits": {
-                        "smithy.api#documentation": "<p>The accelerator resource settings for a Lambda execution environment.</p>",
+                        "smithy.api#documentation": "<p>The accelerator resource settings for a Lambda execution environment, including the amount of accelerator memory to allocate. To use an accelerator, the function must also have a capacity provider configuration (<code>CapacityProviderConfig</code>) for Lambda Managed Instances.</p>",
                         "smithy.api#tags": [
                             "feature:public"
                         ]
@@ -10818,7 +11518,7 @@
                     "max": 128
                 },
                 "smithy.api#tags": [
-                    "feature:cmr"
+                    "feature:public"
                 ]
             }
         },
@@ -10831,7 +11531,7 @@
                 },
                 "smithy.api#pattern": "^arn:[a-z-]+:lambda:[a-z0-9-]+:\\d{12}:runtime/.+$",
                 "smithy.api#tags": [
-                    "feature:cmr"
+                    "feature:public"
                 ]
             }
         },
@@ -10844,7 +11544,7 @@
                         "smithy.api#documentation": "<p>The Amazon Resource Name (ARN) of the customer-managed runtime that your function uses.</p>",
                         "smithy.api#required": {},
                         "smithy.api#tags": [
-                            "feature:cmr"
+                            "feature:public"
                         ]
                     }
                 },
@@ -10854,7 +11554,7 @@
                         "smithy.api#documentation": "<p>The name of the customer-managed runtime alias that your function uses. A runtime alias is a name that points to a runtime version.</p>",
                         "smithy.api#required": {},
                         "smithy.api#tags": [
-                            "feature:cmr"
+                            "feature:public"
                         ]
                     }
                 }
@@ -10862,7 +11562,7 @@
             "traits": {
                 "smithy.api#documentation": "<p>The customer-managed runtime configuration for your function. Specifies the customer-managed runtime and the runtime alias that your function uses.</p>",
                 "smithy.api#tags": [
-                    "feature:cmr"
+                    "feature:public"
                 ]
             }
         },
@@ -11235,6 +11935,9 @@
                 "target": "com.amazonaws.lambda#GetAccountSettingsResponse"
             },
             "errors": [
+                {
+                    "target": "com.amazonaws.lambda#InvalidParameterValueException"
+                },
                 {
                     "target": "com.amazonaws.lambda#ServiceException"
                 },
@@ -11795,6 +12498,161 @@
                 ]
             }
         },
+        "com.amazonaws.lambda#GetDurableExecutionJob": {
+            "type": "operation",
+            "input": {
+                "target": "com.amazonaws.lambda#GetDurableExecutionJobRequest"
+            },
+            "output": {
+                "target": "com.amazonaws.lambda#GetDurableExecutionJobResponse"
+            },
+            "errors": [
+                {
+                    "target": "com.amazonaws.lambda#InvalidParameterValueException"
+                },
+                {
+                    "target": "com.amazonaws.lambda#ResourceNotFoundException"
+                },
+                {
+                    "target": "com.amazonaws.lambda#ServiceException"
+                },
+                {
+                    "target": "com.amazonaws.lambda#TooManyRequestsException"
+                }
+            ],
+            "traits": {
+                "aws.iam#iamAction": {
+                    "documentation": "Grants permission to get details of a job for an AWS Lambda durable function",
+                    "relativeDocumentation": "API_GetDurableExecutionJob.html",
+                    "resources": {
+                        "required": {
+                            "function": {}
+                        }
+                    }
+                },
+                "smithy.api#documentation": "<p>Returns details about a job, including its status. For a <code>StopDurableExecutionsByFunction</code> job, the response also includes the filters that you specified and how many executions the job has stopped. Lambda keeps a job for at least 90 days after it finishes.</p> <p>For more information, see <a href=\"https://docs.aws.amazon.com/lambda/latest/dg/durable-execution-jobs.html#durable-execution-jobs-track\">Tracking jobs</a>.</p>",
+                "smithy.api#http": {
+                    "method": "GET",
+                    "uri": "/2025-12-01/functions/{FunctionName}/durable-execution-jobs/job",
+                    "code": 200
+                },
+                "smithy.api#readonly": {},
+                "smithy.api#tags": [
+                    "feature:stop-by-function"
+                ]
+            }
+        },
+        "com.amazonaws.lambda#GetDurableExecutionJobRequest": {
+            "type": "structure",
+            "members": {
+                "FunctionName": {
+                    "target": "com.amazonaws.lambda#NamespacedFunctionName",
+                    "traits": {
+                        "smithy.api#documentation": "<p>The name or ARN of the Lambda durable function. You can specify the function in one of the following formats:</p> <ul> <li> <p>Function name, such as <code>my-function</code> or <code>my-function:1</code> with a version.</p> </li> <li> <p>Function ARN, such as <code>arn:aws:lambda:us-west-2:123456789012:function:my-function</code>.</p> </li> <li> <p>Partial ARN, such as <code>123456789012:function:my-function</code>.</p> </li> </ul> <p>You can append a version number or <code>$LATEST</code> to any of the formats. For a function that uses Lambda Managed Instances, you can also append <code>$LATEST.PUBLISHED</code>. You can't specify an alias. The length constraint applies only to the full ARN. If you specify only the function name, it is limited to 64 characters in length.</p> <p>You don't need to specify a version. If you do, and the job wasn't started for that version or covers all versions, this operation returns a <code>ResourceNotFoundException</code>.</p>",
+                        "smithy.api#httpLabel": {},
+                        "smithy.api#required": {},
+                        "smithy.api#tags": [
+                            "feature:stop-by-function"
+                        ]
+                    }
+                },
+                "JobId": {
+                    "target": "com.amazonaws.lambda#DurableExecutionJobId",
+                    "traits": {
+                        "smithy.api#documentation": "<p>The ID of the job. <code>StopDurableExecutionsByFunction</code> returns this ID when it starts the job.</p>",
+                        "smithy.api#httpQuery": "JobId",
+                        "smithy.api#required": {},
+                        "smithy.api#tags": [
+                            "feature:stop-by-function"
+                        ]
+                    }
+                }
+            },
+            "traits": {
+                "smithy.api#input": {},
+                "smithy.api#tags": [
+                    "feature:stop-by-function"
+                ]
+            }
+        },
+        "com.amazonaws.lambda#GetDurableExecutionJobResponse": {
+            "type": "structure",
+            "members": {
+                "JobId": {
+                    "target": "com.amazonaws.lambda#DurableExecutionJobId",
+                    "traits": {
+                        "smithy.api#documentation": "<p>The ID of the job.</p>",
+                        "smithy.api#required": {},
+                        "smithy.api#tags": [
+                            "feature:stop-by-function"
+                        ]
+                    }
+                },
+                "JobStatus": {
+                    "target": "com.amazonaws.lambda#DurableExecutionJobStatus",
+                    "traits": {
+                        "smithy.api#documentation": "<p>The job has one of the following statuses:</p> <ul> <li> <p> <code>IN_PROGRESS</code> – The job is running. A job is active while its status is <code>IN_PROGRESS</code> or <code>CANCELLING</code>.</p> </li> <li> <p> <code>CANCELLING</code> – A <code>CancelDurableExecutionJob</code> request is cancelling the job. The job then changes to <code>CANCELLED</code>, or to <code>COMPLETED</code>, <code>FAILED</code>, or <code>TIMED_OUT</code> if it finishes before Lambda processes the cancellation.</p> </li> <li> <p> <code>CANCELLED</code> – A <code>CancelDurableExecutionJob</code> request cancelled the job.</p> </li> <li> <p> <code>COMPLETED</code> – The job processed every matching execution that it found.</p> </li> <li> <p> <code>FAILED</code> – The job failed. For details, see <code>FailureReason</code> in the <code>GetDurableExecutionJob</code> response.</p> </li> <li> <p> <code>TIMED_OUT</code> – The job didn't finish within 12 hours.</p> </li> </ul>",
+                        "smithy.api#required": {},
+                        "smithy.api#tags": [
+                            "feature:stop-by-function"
+                        ]
+                    }
+                },
+                "JobType": {
+                    "target": "com.amazonaws.lambda#DurableExecutionJobType",
+                    "traits": {
+                        "smithy.api#documentation": "<p>The type of job.</p>",
+                        "smithy.api#required": {},
+                        "smithy.api#tags": [
+                            "feature:stop-by-function"
+                        ]
+                    }
+                },
+                "StartTimestamp": {
+                    "target": "com.amazonaws.lambda#JobTimestamp",
+                    "traits": {
+                        "smithy.api#documentation": "<p>The date and time when the job started, in Unix timestamp format.</p>",
+                        "smithy.api#required": {},
+                        "smithy.api#tags": [
+                            "feature:stop-by-function"
+                        ]
+                    }
+                },
+                "EndTimestamp": {
+                    "target": "com.amazonaws.lambda#JobTimestamp",
+                    "traits": {
+                        "smithy.api#documentation": "<p>The date and time when the job finished, in Unix timestamp format. This field isn't present until the job reaches a final status.</p>",
+                        "smithy.api#tags": [
+                            "feature:stop-by-function"
+                        ]
+                    }
+                },
+                "FailureReason": {
+                    "target": "com.amazonaws.lambda#FailureReason",
+                    "traits": {
+                        "smithy.api#documentation": "<p>The reason that the job failed or timed out. This field is only present when the job status is <code>FAILED</code> or <code>TIMED_OUT</code>. For more information, see <a href=\"https://docs.aws.amazon.com/lambda/latest/dg/durable-execution-jobs-stop.html#durable-execution-jobs-stop-why-failed\">Find out why a job failed</a>.</p>",
+                        "smithy.api#tags": [
+                            "feature:stop-by-function"
+                        ]
+                    }
+                },
+                "StopDurableExecutionsByFunctionDetails": {
+                    "target": "com.amazonaws.lambda#StopDurableExecutionsByFunctionDetails",
+                    "traits": {
+                        "smithy.api#documentation": "<p>The filters and progress of a <code>StopDurableExecutionsByFunction</code> job.</p>",
+                        "smithy.api#tags": [
+                            "feature:stop-by-function"
+                        ]
+                    }
+                }
+            },
+            "traits": {
+                "smithy.api#output": {},
+                "smithy.api#tags": [
+                    "feature:stop-by-function"
+                ]
+            }
+        },
         "com.amazonaws.lambda#GetDurableExecutionRequest": {
             "type": "structure",
             "members": {
@@ -11958,7 +12816,7 @@
                     "traits": {
                         "smithy.api#documentation": "<p>The details of the pause, including when you requested it and whether it pauses the execution timeout. This field is only present when the execution status is <code>PAUSING</code> or <code>PAUSED</code>.</p>",
                         "smithy.api#tags": [
-                            "feature:pause-resume-durable-execution"
+                            "feature:public"
                         ]
                     }
                 },
@@ -11967,7 +12825,7 @@
                     "traits": {
                         "smithy.api#documentation": "<p>The date and time when the durable execution will time out, in Unix timestamp format. This value includes any extension from time the execution spent paused. While the execution is paused with its execution timeout paused, this value is 366 days after the start time. This field isn't present for completed executions.</p>",
                         "smithy.api#tags": [
-                            "feature:pause-resume-durable-execution"
+                            "feature:public"
                         ]
                     }
                 }
@@ -13378,6 +14236,249 @@
                 ]
             }
         },
+        "com.amazonaws.lambda#GetLayer": {
+            "type": "operation",
+            "input": {
+                "target": "com.amazonaws.lambda#GetLayerRequest"
+            },
+            "output": {
+                "target": "com.amazonaws.lambda#GetLayerResponse"
+            },
+            "errors": [
+                {
+                    "target": "com.amazonaws.lambda#InvalidParameterValueException"
+                },
+                {
+                    "target": "com.amazonaws.lambda#ResourceNotFoundException"
+                },
+                {
+                    "target": "com.amazonaws.lambda#ServiceException"
+                },
+                {
+                    "target": "com.amazonaws.lambda#TooManyRequestsException"
+                }
+            ],
+            "traits": {
+                "aws.iam#iamAction": {
+                    "documentation": "Grants permission to view details about an AWS Lambda layer",
+                    "relativeDocumentation": "API_GetLayer.html",
+                    "resources": {
+                        "required": {
+                            "layer": {}
+                        }
+                    }
+                },
+                "smithy.api#documentation": "<p>Gets information about an <a href=\"https://docs.aws.amazon.com/lambda/latest/dg/configuration-layers.html\">Lambda layer</a> resource, including its state and description. To get information about a version of the layer, use <a>GetLayerVersion</a>.</p> <p>If the layer name has versions but no layer resource, GetLayer returns <code>ResourceNotFoundException</code>. To get information about those versions, use <a>ListLayerVersions</a> and <a>GetLayerVersion</a>.</p>",
+                "smithy.api#http": {
+                    "method": "GET",
+                    "uri": "/2018-10-31/layers/{LayerName}",
+                    "code": 200
+                },
+                "smithy.api#readonly": {},
+                "smithy.api#tags": [
+                    "feature:public"
+                ],
+                "smithy.waiters#waitable": {
+                    "LayerActive": {
+                        "documentation": "Waits for the layer's State to be Active. This waiter uses GetLayer API. This should be used after new layer creation.",
+                        "acceptors": [
+                            {
+                                "state": "success",
+                                "matcher": {
+                                    "output": {
+                                        "path": "State",
+                                        "expected": "Active",
+                                        "comparator": "stringEquals"
+                                    }
+                                }
+                            },
+                            {
+                                "state": "failure",
+                                "matcher": {
+                                    "output": {
+                                        "path": "State",
+                                        "expected": "Failed",
+                                        "comparator": "stringEquals"
+                                    }
+                                }
+                            },
+                            {
+                                "state": "retry",
+                                "matcher": {
+                                    "output": {
+                                        "path": "State",
+                                        "expected": "Pending",
+                                        "comparator": "stringEquals"
+                                    }
+                                }
+                            }
+                        ],
+                        "minDelay": 1,
+                        "maxDelay": 300
+                    },
+                    "LayerUpdated": {
+                        "documentation": "Waits for the layer's LastUpdateStatus to be Successful. This waiter uses GetLayer API. This should be used after layer updates.",
+                        "acceptors": [
+                            {
+                                "state": "success",
+                                "matcher": {
+                                    "output": {
+                                        "path": "LastUpdateStatus",
+                                        "expected": "Successful",
+                                        "comparator": "stringEquals"
+                                    }
+                                }
+                            },
+                            {
+                                "state": "failure",
+                                "matcher": {
+                                    "output": {
+                                        "path": "LastUpdateStatus",
+                                        "expected": "Failed",
+                                        "comparator": "stringEquals"
+                                    }
+                                }
+                            },
+                            {
+                                "state": "retry",
+                                "matcher": {
+                                    "output": {
+                                        "path": "LastUpdateStatus",
+                                        "expected": "InProgress",
+                                        "comparator": "stringEquals"
+                                    }
+                                }
+                            }
+                        ],
+                        "minDelay": 1,
+                        "maxDelay": 300
+                    }
+                }
+            }
+        },
+        "com.amazonaws.lambda#GetLayerRequest": {
+            "type": "structure",
+            "members": {
+                "LayerName": {
+                    "target": "com.amazonaws.lambda#LayerNameOrArn",
+                    "traits": {
+                        "smithy.api#documentation": "<p>The name or Amazon Resource Name (ARN) of the layer. If you specify only the layer name, it is limited to 140 characters in length.</p>",
+                        "smithy.api#httpLabel": {},
+                        "smithy.api#required": {},
+                        "smithy.api#tags": [
+                            "feature:public"
+                        ]
+                    }
+                }
+            },
+            "traits": {
+                "smithy.api#input": {},
+                "smithy.api#tags": [
+                    "feature:public"
+                ]
+            }
+        },
+        "com.amazonaws.lambda#GetLayerResponse": {
+            "type": "structure",
+            "members": {
+                "LayerName": {
+                    "target": "com.amazonaws.lambda#LayerName",
+                    "traits": {
+                        "smithy.api#documentation": "<p>The name of the layer.</p>",
+                        "smithy.api#tags": [
+                            "feature:public"
+                        ]
+                    }
+                },
+                "LayerArn": {
+                    "target": "com.amazonaws.lambda#LayerArn",
+                    "traits": {
+                        "smithy.api#documentation": "<p>The ARN of the layer.</p>",
+                        "smithy.api#tags": [
+                            "feature:public"
+                        ]
+                    }
+                },
+                "Description": {
+                    "target": "com.amazonaws.lambda#Description",
+                    "traits": {
+                        "smithy.api#documentation": "<p>The description of the layer.</p>",
+                        "smithy.api#tags": [
+                            "feature:public"
+                        ]
+                    }
+                },
+                "State": {
+                    "target": "com.amazonaws.lambda#LayerState",
+                    "traits": {
+                        "smithy.api#documentation": "<p>The current state of the layer. Possible values are <code>Pending</code>, <code>Active</code>, <code>Failed</code>, and <code>Deleting</code>.</p>",
+                        "smithy.api#tags": [
+                            "feature:public"
+                        ]
+                    }
+                },
+                "LastModified": {
+                    "target": "com.amazonaws.lambda#Timestamp",
+                    "traits": {
+                        "smithy.api#documentation": "<p>The date and time that the layer was last modified.</p>",
+                        "smithy.api#tags": [
+                            "feature:public"
+                        ]
+                    }
+                },
+                "StateReason": {
+                    "target": "com.amazonaws.lambda#StateReason",
+                    "traits": {
+                        "smithy.api#documentation": "<p>The reason for the layer's current state. You get this value only when <code>State</code> is <code>Failed</code>.</p>",
+                        "smithy.api#tags": [
+                            "feature:public"
+                        ]
+                    }
+                },
+                "StateReasonCode": {
+                    "target": "com.amazonaws.lambda#LayerStateReasonCode",
+                    "traits": {
+                        "smithy.api#documentation": "<p>The reason code for the layer's current state. You get this value only when <code>State</code> is <code>Failed</code>.</p>",
+                        "smithy.api#tags": [
+                            "feature:public"
+                        ]
+                    }
+                },
+                "LastUpdateStatus": {
+                    "target": "com.amazonaws.lambda#LastUpdateStatus",
+                    "traits": {
+                        "smithy.api#documentation": "<p>The status of the last update to the layer.</p>",
+                        "smithy.api#tags": [
+                            "feature:public"
+                        ]
+                    }
+                },
+                "LastUpdateStatusReason": {
+                    "target": "com.amazonaws.lambda#LastUpdateStatusReason",
+                    "traits": {
+                        "smithy.api#documentation": "<p>The reason for the last update to the layer. You get this value only when <code>LastUpdateStatus</code> is <code>Failed</code>.</p>",
+                        "smithy.api#tags": [
+                            "feature:public"
+                        ]
+                    }
+                },
+                "LastUpdateStatusReasonCode": {
+                    "target": "com.amazonaws.lambda#LayerLastUpdateStatusReasonCode",
+                    "traits": {
+                        "smithy.api#documentation": "<p>The reason code for the last update to the layer. You get this value only when <code>LastUpdateStatus</code> is <code>Failed</code>.</p>",
+                        "smithy.api#tags": [
+                            "feature:public"
+                        ]
+                    }
+                }
+            },
+            "traits": {
+                "smithy.api#output": {},
+                "smithy.api#tags": [
+                    "feature:public"
+                ]
+            }
+        },
         "com.amazonaws.lambda#GetLayerVersion": {
             "type": "operation",
             "input": {
@@ -13590,7 +14691,7 @@
                 "LayerName": {
                     "target": "com.amazonaws.lambda#LayerNameOrArn",
                     "traits": {
-                        "smithy.api#documentation": "<p>The name or Amazon Resource Name (ARN) of the layer.</p>",
+                        "smithy.api#documentation": "<p>The name or Amazon Resource Name (ARN) of the layer. If you specify only the layer name, it is limited to 140 characters in length.</p>",
                         "smithy.api#httpLabel": {},
                         "smithy.api#required": {},
                         "smithy.api#tags": [
@@ -13653,7 +14754,7 @@
                 "LayerName": {
                     "target": "com.amazonaws.lambda#LayerNameOrArn",
                     "traits": {
-                        "smithy.api#documentation": "<p>The name or Amazon Resource Name (ARN) of the layer.</p>",
+                        "smithy.api#documentation": "<p>The name or Amazon Resource Name (ARN) of the layer. If you specify only the layer name, it is limited to 140 characters in length.</p>",
                         "smithy.api#httpLabel": {},
                         "smithy.api#required": {},
                         "smithy.api#tags": [
@@ -13931,21 +15032,6 @@
                 "smithy.api#documentation": "<p>Retrieves the provisioned concurrency configuration for a function's alias or version.</p>",
                 "smithy.api#examples": [
                     {
-                        "documentation": "The following example returns details for the provisioned concurrency configuration for the BLUE alias of the specified function.",
-                        "input": {
-                            "FunctionName": "my-function",
-                            "Qualifier": "BLUE"
-                        },
-                        "output": {
-                            "AllocatedProvisionedConcurrentExecutions": 100,
-                            "AvailableProvisionedConcurrentExecutions": 100,
-                            "LastModified": "2019-12-31T20:28:49+0000",
-                            "RequestedProvisionedConcurrentExecutions": 100,
-                            "Status": "READY"
-                        },
-                        "title": "To get a provisioned concurrency configuration"
-                    },
-                    {
                         "documentation": "The following example displays details for the provisioned concurrency configuration for the BLUE alias of the specified function.",
                         "input": {
                             "FunctionName": "my-function",
@@ -13959,6 +15045,21 @@
                             "Status": "READY"
                         },
                         "title": "To view a provisioned concurrency configuration"
+                    },
+                    {
+                        "documentation": "The following example returns details for the provisioned concurrency configuration for the BLUE alias of the specified function.",
+                        "input": {
+                            "FunctionName": "my-function",
+                            "Qualifier": "BLUE"
+                        },
+                        "output": {
+                            "AllocatedProvisionedConcurrentExecutions": 100,
+                            "AvailableProvisionedConcurrentExecutions": 100,
+                            "LastModified": "2019-12-31T20:28:49+0000",
+                            "RequestedProvisionedConcurrentExecutions": 100,
+                            "Status": "READY"
+                        },
+                        "title": "To get a provisioned concurrency configuration"
                     }
                 ],
                 "smithy.api#http": {
@@ -14470,7 +15571,7 @@
                 "AllowedInstanceTypes": {
                     "target": "com.amazonaws.lambda#InstanceTypeSet",
                     "traits": {
-                        "smithy.api#documentation": "<p>A list of EC2 instance types that the capacity provider is allowed to use. If not specified, all compatible instance types are allowed.</p>",
+                        "smithy.api#documentation": "<p>A list of EC2 instance types that the capacity provider is allowed to use. You can use wildcards to specify an instance family, for example <code>g6.*</code>. If not specified, all compatible instance types are allowed.</p>",
                         "smithy.api#tags": [
                             "feature:public"
                         ]
@@ -14479,7 +15580,7 @@
                 "ExcludedInstanceTypes": {
                     "target": "com.amazonaws.lambda#InstanceTypeSet",
                     "traits": {
-                        "smithy.api#documentation": "<p>A list of EC2 instance types that the capacity provider should not use, even if they meet other requirements.</p>",
+                        "smithy.api#documentation": "<p>A list of EC2 instance types that the capacity provider should not use, even if they meet other requirements. You can use wildcards to specify an instance family, for example <code>g6.*</code>.</p>",
                         "smithy.api#tags": [
                             "feature:public"
                         ]
@@ -15832,6 +16933,27 @@
                 ]
             }
         },
+        "com.amazonaws.lambda#JobListMaxItems": {
+            "type": "integer",
+            "traits": {
+                "smithy.api#default": 100,
+                "smithy.api#range": {
+                    "min": 1,
+                    "max": 1000
+                },
+                "smithy.api#tags": [
+                    "feature:stop-by-function"
+                ]
+            }
+        },
+        "com.amazonaws.lambda#JobTimestamp": {
+            "type": "timestamp",
+            "traits": {
+                "smithy.api#tags": [
+                    "feature:stop-by-function"
+                ]
+            }
+        },
         "com.amazonaws.lambda#KMSAccessDeniedException": {
             "type": "structure",
             "members": {
@@ -16623,7 +17745,7 @@
                     "traits": {
                         "smithy.api#enumValue": "IncompatibleAcceleratorInstanceTypes",
                         "smithy.api#tags": [
-                            "feature:lmi-gpu"
+                            "feature:public"
                         ]
                     }
                 },
@@ -16708,6 +17830,25 @@
                 ]
             }
         },
+        "com.amazonaws.lambda#LayerLastUpdateStatusReasonCode": {
+            "type": "enum",
+            "members": {
+                "InternalError": {
+                    "target": "smithy.api#Unit",
+                    "traits": {
+                        "smithy.api#enumValue": "InternalError",
+                        "smithy.api#tags": [
+                            "feature:public"
+                        ]
+                    }
+                }
+            },
+            "traits": {
+                "smithy.api#tags": [
+                    "feature:public"
+                ]
+            }
+        },
         "com.amazonaws.lambda#LayerList": {
             "type": "list",
             "member": {
@@ -16783,6 +17924,18 @@
                     "target": "com.amazonaws.lambda#LayerNameOrArn"
                 }
             },
+            "put": {
+                "target": "com.amazonaws.lambda#CreateLayer"
+            },
+            "read": {
+                "target": "com.amazonaws.lambda#GetLayer"
+            },
+            "update": {
+                "target": "com.amazonaws.lambda#UpdateLayer"
+            },
+            "delete": {
+                "target": "com.amazonaws.lambda#DeleteLayer"
+            },
             "list": {
                 "target": "com.amazonaws.lambda#ListLayers"
             },
@@ -16799,6 +17952,146 @@
                     "relativeDocumentation": "lambda-api-permissions-ref.html"
                 },
                 "smithy.api#documentation": "Represents an AWS Lambda function layer",
+                "smithy.api#tags": [
+                    "feature:public"
+                ]
+            }
+        },
+        "com.amazonaws.lambda#LayerState": {
+            "type": "enum",
+            "members": {
+                "Active": {
+                    "target": "smithy.api#Unit",
+                    "traits": {
+                        "smithy.api#enumValue": "Active",
+                        "smithy.api#tags": [
+                            "feature:public"
+                        ]
+                    }
+                },
+                "Deleting": {
+                    "target": "smithy.api#Unit",
+                    "traits": {
+                        "smithy.api#enumValue": "Deleting",
+                        "smithy.api#tags": [
+                            "feature:public"
+                        ]
+                    }
+                },
+                "Failed": {
+                    "target": "smithy.api#Unit",
+                    "traits": {
+                        "smithy.api#enumValue": "Failed",
+                        "smithy.api#tags": [
+                            "feature:public"
+                        ]
+                    }
+                },
+                "Pending": {
+                    "target": "smithy.api#Unit",
+                    "traits": {
+                        "smithy.api#enumValue": "Pending",
+                        "smithy.api#tags": [
+                            "feature:public"
+                        ]
+                    }
+                }
+            },
+            "traits": {
+                "smithy.api#tags": [
+                    "feature:public"
+                ]
+            }
+        },
+        "com.amazonaws.lambda#LayerStateFilter": {
+            "type": "enum",
+            "members": {
+                "None": {
+                    "target": "smithy.api#Unit",
+                    "traits": {
+                        "smithy.api#enumValue": "None",
+                        "smithy.api#tags": [
+                            "feature:public"
+                        ]
+                    }
+                },
+                "Active": {
+                    "target": "smithy.api#Unit",
+                    "traits": {
+                        "smithy.api#enumValue": "Active",
+                        "smithy.api#tags": [
+                            "feature:public"
+                        ]
+                    }
+                },
+                "Deleting": {
+                    "target": "smithy.api#Unit",
+                    "traits": {
+                        "smithy.api#enumValue": "Deleting",
+                        "smithy.api#tags": [
+                            "feature:public"
+                        ]
+                    }
+                },
+                "Failed": {
+                    "target": "smithy.api#Unit",
+                    "traits": {
+                        "smithy.api#enumValue": "Failed",
+                        "smithy.api#tags": [
+                            "feature:public"
+                        ]
+                    }
+                },
+                "Pending": {
+                    "target": "smithy.api#Unit",
+                    "traits": {
+                        "smithy.api#enumValue": "Pending",
+                        "smithy.api#tags": [
+                            "feature:public"
+                        ]
+                    }
+                }
+            },
+            "traits": {
+                "smithy.api#tags": [
+                    "feature:public"
+                ]
+            }
+        },
+        "com.amazonaws.lambda#LayerStateFilters": {
+            "type": "list",
+            "member": {
+                "target": "com.amazonaws.lambda#LayerStateFilter",
+                "traits": {
+                    "smithy.api#tags": [
+                        "feature:public"
+                    ]
+                }
+            },
+            "traits": {
+                "smithy.api#length": {
+                    "min": 1,
+                    "max": 5
+                },
+                "smithy.api#tags": [
+                    "feature:public"
+                ]
+            }
+        },
+        "com.amazonaws.lambda#LayerStateReasonCode": {
+            "type": "enum",
+            "members": {
+                "InternalError": {
+                    "target": "smithy.api#Unit",
+                    "traits": {
+                        "smithy.api#enumValue": "InternalError",
+                        "smithy.api#tags": [
+                            "feature:public"
+                        ]
+                    }
+                }
+            },
+            "traits": {
                 "smithy.api#tags": [
                     "feature:public"
                 ]
@@ -17137,10 +18430,28 @@
                         ]
                     }
                 },
+                "Description": {
+                    "target": "com.amazonaws.lambda#Description",
+                    "traits": {
+                        "smithy.api#documentation": "<p>The description of the layer. Not returned for layer versions that have no parent layer.</p>",
+                        "smithy.api#tags": [
+                            "feature:public"
+                        ]
+                    }
+                },
+                "State": {
+                    "target": "com.amazonaws.lambda#LayerState",
+                    "traits": {
+                        "smithy.api#documentation": "<p>The current state of the layer. Possible values are <code>Pending</code>, <code>Active</code>, <code>Failed</code>, and <code>Deleting</code>. Not returned for layer versions that have no parent layer.</p>",
+                        "smithy.api#tags": [
+                            "feature:public"
+                        ]
+                    }
+                },
                 "LatestMatchingVersion": {
                     "target": "com.amazonaws.lambda#LayerVersionsListItem",
                     "traits": {
-                        "smithy.api#documentation": "<p>The newest version of the layer.</p>",
+                        "smithy.api#documentation": "<p>The newest version of the layer. Not returned when the layer has no versions or is in the <code>Deleting</code> state.</p>",
                         "smithy.api#tags": [
                             "feature:public"
                         ]
@@ -17552,6 +18863,170 @@
                 ]
             }
         },
+        "com.amazonaws.lambda#ListDurableExecutionJobs": {
+            "type": "operation",
+            "input": {
+                "target": "com.amazonaws.lambda#ListDurableExecutionJobsRequest"
+            },
+            "output": {
+                "target": "com.amazonaws.lambda#ListDurableExecutionJobsResponse"
+            },
+            "errors": [
+                {
+                    "target": "com.amazonaws.lambda#InvalidParameterValueException"
+                },
+                {
+                    "target": "com.amazonaws.lambda#ResourceNotFoundException"
+                },
+                {
+                    "target": "com.amazonaws.lambda#ServiceException"
+                },
+                {
+                    "target": "com.amazonaws.lambda#TooManyRequestsException"
+                }
+            ],
+            "traits": {
+                "aws.iam#iamAction": {
+                    "documentation": "Grants permission to list jobs for an AWS Lambda durable function",
+                    "relativeDocumentation": "API_ListDurableExecutionJobs.html",
+                    "resources": {
+                        "required": {
+                            "function": {}
+                        }
+                    }
+                },
+                "smithy.api#documentation": "<p>Returns the jobs for a Lambda durable function, newest first. You can filter the results by job status, job type, and whether the job is a dry run.</p> <p>If you specify a version in <code>FunctionName</code> or <code>Qualifier</code>, this operation returns only the jobs that you started for that version, not jobs that cover all versions. If you don't specify a version, this operation returns every job for the function. A job that you just started might not appear right away. To get a job by ID, call <code>GetDurableExecutionJob</code>.</p> <p>For more information, see <a href=\"https://docs.aws.amazon.com/lambda/latest/dg/durable-execution-jobs.html#durable-execution-jobs-track\">Tracking jobs</a>.</p>",
+                "smithy.api#http": {
+                    "method": "GET",
+                    "uri": "/2025-12-01/functions/{FunctionName}/durable-execution-jobs",
+                    "code": 200
+                },
+                "smithy.api#paginated": {
+                    "inputToken": "Marker",
+                    "outputToken": "NextMarker",
+                    "items": "Jobs",
+                    "pageSize": "MaxItems"
+                },
+                "smithy.api#readonly": {},
+                "smithy.api#tags": [
+                    "feature:stop-by-function"
+                ]
+            }
+        },
+        "com.amazonaws.lambda#ListDurableExecutionJobsRequest": {
+            "type": "structure",
+            "members": {
+                "FunctionName": {
+                    "target": "com.amazonaws.lambda#NamespacedFunctionName",
+                    "traits": {
+                        "smithy.api#documentation": "<p>The name or ARN of the Lambda durable function. You can specify the function in one of the following formats:</p> <ul> <li> <p>Function name, such as <code>my-function</code> or <code>my-function:1</code> with a version.</p> </li> <li> <p>Function ARN, such as <code>arn:aws:lambda:us-west-2:123456789012:function:my-function</code>.</p> </li> <li> <p>Partial ARN, such as <code>123456789012:function:my-function</code>.</p> </li> </ul> <p>You can append a version number or <code>$LATEST</code> to any of the formats. For a function that uses Lambda Managed Instances, you can also append <code>$LATEST.PUBLISHED</code>. You can't specify an alias. The length constraint applies only to the full ARN. If you specify only the function name, it is limited to 64 characters in length.</p>",
+                        "smithy.api#httpLabel": {},
+                        "smithy.api#required": {},
+                        "smithy.api#tags": [
+                            "feature:stop-by-function"
+                        ]
+                    }
+                },
+                "Qualifier": {
+                    "target": "com.amazonaws.lambda#NumericLatestPublishedOrAliasQualifier",
+                    "traits": {
+                        "smithy.api#documentation": "<p>Return only the jobs that you started for this function version. Specify a version number or <code>$LATEST</code>. For a function that uses Lambda Managed Instances, you can also specify <code>$LATEST.PUBLISHED</code>. You can't specify an alias. If you also specify a version in <code>FunctionName</code>, the two values must match.</p>",
+                        "smithy.api#httpQuery": "Qualifier",
+                        "smithy.api#tags": [
+                            "feature:stop-by-function"
+                        ]
+                    }
+                },
+                "JobStatuses": {
+                    "target": "com.amazonaws.lambda#DurableExecutionJobStatusList",
+                    "traits": {
+                        "smithy.api#documentation": "<p>Return only the jobs that have one of these statuses. Each status can appear only once. Specify any of the following values:</p> <ul> <li> <p> <code>IN_PROGRESS</code> – The job is running. A job is active while its status is <code>IN_PROGRESS</code> or <code>CANCELLING</code>.</p> </li> <li> <p> <code>CANCELLING</code> – A <code>CancelDurableExecutionJob</code> request is cancelling the job. The job then changes to <code>CANCELLED</code>, or to <code>COMPLETED</code>, <code>FAILED</code>, or <code>TIMED_OUT</code> if it finishes before Lambda processes the cancellation.</p> </li> <li> <p> <code>CANCELLED</code> – A <code>CancelDurableExecutionJob</code> request cancelled the job.</p> </li> <li> <p> <code>COMPLETED</code> – The job processed every matching execution that it found.</p> </li> <li> <p> <code>FAILED</code> – The job failed. For details, see <code>FailureReason</code> in the <code>GetDurableExecutionJob</code> response.</p> </li> <li> <p> <code>TIMED_OUT</code> – The job didn't finish within 12 hours.</p> </li> </ul>",
+                        "smithy.api#httpQuery": "JobStatuses",
+                        "smithy.api#tags": [
+                            "feature:stop-by-function"
+                        ]
+                    }
+                },
+                "JobType": {
+                    "target": "com.amazonaws.lambda#DurableExecutionJobType",
+                    "traits": {
+                        "smithy.api#documentation": "<p>Return only the jobs of this type.</p>",
+                        "smithy.api#httpQuery": "JobType",
+                        "smithy.api#tags": [
+                            "feature:stop-by-function"
+                        ]
+                    }
+                },
+                "DryRun": {
+                    "target": "com.amazonaws.lambda#Boolean",
+                    "traits": {
+                        "smithy.api#default": null,
+                        "smithy.api#documentation": "<p>Specifies whether to return only dry-run jobs (<code>true</code>) or only jobs that stop executions (<code>false</code>). If you don't specify this parameter, the response includes both.</p>",
+                        "smithy.api#httpQuery": "DryRun",
+                        "smithy.api#tags": [
+                            "feature:stop-by-function-followup"
+                        ]
+                    }
+                },
+                "Marker": {
+                    "target": "com.amazonaws.lambda#String",
+                    "traits": {
+                        "smithy.api#documentation": "<p>Specify the pagination token that's returned by a previous request to retrieve the next page of results. Use the same <code>FunctionName</code>, <code>Qualifier</code>, and filters as the previous request. A pagination token expires after 24 hours.</p>",
+                        "smithy.api#httpQuery": "Marker",
+                        "smithy.api#tags": [
+                            "feature:stop-by-function"
+                        ]
+                    }
+                },
+                "MaxItems": {
+                    "target": "com.amazonaws.lambda#JobListMaxItems",
+                    "traits": {
+                        "smithy.api#default": 100,
+                        "smithy.api#documentation": "<p>The maximum number of jobs to return (1-1000). The default is 100.</p>",
+                        "smithy.api#httpQuery": "MaxItems",
+                        "smithy.api#tags": [
+                            "feature:stop-by-function"
+                        ]
+                    }
+                }
+            },
+            "traits": {
+                "smithy.api#input": {},
+                "smithy.api#tags": [
+                    "feature:stop-by-function"
+                ]
+            }
+        },
+        "com.amazonaws.lambda#ListDurableExecutionJobsResponse": {
+            "type": "structure",
+            "members": {
+                "Jobs": {
+                    "target": "com.amazonaws.lambda#DurableExecutionJobList",
+                    "traits": {
+                        "smithy.api#documentation": "<p>A list of jobs.</p>",
+                        "smithy.api#required": {},
+                        "smithy.api#tags": [
+                            "feature:stop-by-function"
+                        ]
+                    }
+                },
+                "NextMarker": {
+                    "target": "com.amazonaws.lambda#String",
+                    "traits": {
+                        "smithy.api#documentation": "<p>The pagination token that's included if more results are available.</p>",
+                        "smithy.api#tags": [
+                            "feature:stop-by-function"
+                        ]
+                    }
+                }
+            },
+            "traits": {
+                "smithy.api#output": {},
+                "smithy.api#tags": [
+                    "feature:stop-by-function"
+                ]
+            }
+        },
         "com.amazonaws.lambda#ListDurableExecutionsByFunction": {
             "type": "operation",
             "input": {
@@ -17576,7 +19051,7 @@
             ],
             "traits": {
                 "aws.iam#iamAction": {
-                    "documentation": "Grants permission to retrieve a list of AWS Lambda durable executions of an AWS Lambda function",
+                    "documentation": "Grants permission to retrieve a list of AWS Lambda durable executions of an AWS Lambda durable function",
                     "relativeDocumentation": "API_ListDurableExecutionsByFunction.html",
                     "resources": {
                         "required": {
@@ -18682,7 +20157,7 @@
                 "LayerName": {
                     "target": "com.amazonaws.lambda#LayerNameOrArn",
                     "traits": {
-                        "smithy.api#documentation": "<p>The name or Amazon Resource Name (ARN) of the layer.</p>",
+                        "smithy.api#documentation": "<p>The name or Amazon Resource Name (ARN) of the layer. If you specify only the layer name, it is limited to 140 characters in length.</p>",
                         "smithy.api#httpLabel": {},
                         "smithy.api#required": {},
                         "smithy.api#tags": [
@@ -18851,6 +20326,16 @@
                     "traits": {
                         "smithy.api#documentation": "<p>The maximum number of layers to return.</p>",
                         "smithy.api#httpQuery": "MaxItems",
+                        "smithy.api#tags": [
+                            "feature:public"
+                        ]
+                    }
+                },
+                "States": {
+                    "target": "com.amazonaws.lambda#LayerStateFilters",
+                    "traits": {
+                        "smithy.api#documentation": "<p>Filters the list by layer state. Use <code>None</code> to list only layers that have versions but no layer resource. If you don't specify a state, the list includes every layer, including layers that have versions but no layer resource.</p>",
+                        "smithy.api#httpQuery": "States",
                         "smithy.api#tags": [
                             "feature:public"
                         ]
@@ -19077,7 +20562,7 @@
                         }
                     }
                 },
-                "smithy.api#documentation": "<p>Returns a function, event source mapping, or code signing configuration's <a href=\"https://docs.aws.amazon.com/lambda/latest/dg/tagging.html\">tags</a>. You can also view function tags with <a>GetFunction</a>.</p>",
+                "smithy.api#documentation": "<p>Returns the <a href=\"https://docs.aws.amazon.com/lambda/latest/dg/tagging.html\">tags</a> of a function, event source mapping, code signing configuration, capacity provider, network connector, customer-managed runtime, or layer. You can also view function tags with <a>GetFunction</a>.</p>",
                 "smithy.api#examples": [
                     {
                         "documentation": "The following example displays the tags attached to the my-function Lambda function.",
@@ -19110,7 +20595,7 @@
                 "Resource": {
                     "target": "com.amazonaws.lambda#TaggableResource",
                     "traits": {
-                        "smithy.api#documentation": "<p>The resource's Amazon Resource Name (ARN). Note: Lambda does not support adding tags to function aliases or versions.</p>",
+                        "smithy.api#documentation": "<p>The resource's Amazon Resource Name (ARN). Note: Lambda does not support tags on versions or aliases, for example function versions or function aliases.</p>",
                         "smithy.api#httpLabel": {},
                         "smithy.api#required": {},
                         "smithy.api#tags": [
@@ -19132,7 +20617,7 @@
                 "Tags": {
                     "target": "com.amazonaws.lambda#Tags",
                     "traits": {
-                        "smithy.api#documentation": "<p>The function's tags.</p>",
+                        "smithy.api#documentation": "<p>The resource's tags.</p>",
                         "smithy.api#tags": [
                             "feature:public"
                         ]
@@ -20536,7 +22021,7 @@
                         "smithy.api#documentation": "<p>The date and time when you requested the pause, in <a href=\"https://www.w3.org/TR/NOTE-datetime\">ISO-8601 format</a> (YYYY-MM-DDThh:mm:ss.sTZD).</p>",
                         "smithy.api#required": {},
                         "smithy.api#tags": [
-                            "feature:pause-resume-durable-execution"
+                            "feature:public"
                         ]
                     }
                 },
@@ -20545,7 +22030,7 @@
                     "traits": {
                         "smithy.api#documentation": "<p>The reason that you provided when you paused the execution. This field is only present if you set <code>IncludeExecutionData</code> to <code>true</code> in the request.</p>",
                         "smithy.api#tags": [
-                            "feature:pause-resume-durable-execution"
+                            "feature:public"
                         ]
                     }
                 },
@@ -20555,7 +22040,7 @@
                         "smithy.api#documentation": "<p>Specifies whether the pause also pauses the execution timeout.</p>",
                         "smithy.api#required": {},
                         "smithy.api#tags": [
-                            "feature:pause-resume-durable-execution"
+                            "feature:public"
                         ]
                     }
                 }
@@ -20563,7 +22048,7 @@
             "traits": {
                 "smithy.api#documentation": "<p>Details about a <a href=\"https://docs.aws.amazon.com/lambda/latest/dg/durable-functions.html\">durable execution</a> that is pausing or paused.</p>",
                 "smithy.api#tags": [
-                    "feature:pause-resume-durable-execution"
+                    "feature:public"
                 ]
             }
         },
@@ -20601,6 +22086,9 @@
                     "target": "com.amazonaws.lambda#ServiceException"
                 },
                 {
+                    "target": "com.amazonaws.lambda#ServiceQuotaExceededException"
+                },
+                {
                     "target": "com.amazonaws.lambda#TooManyRequestsException"
                 }
             ],
@@ -20622,7 +22110,7 @@
                 },
                 "smithy.api#idempotent": {},
                 "smithy.api#tags": [
-                    "feature:pause-resume-durable-execution"
+                    "feature:public"
                 ]
             }
         },
@@ -20636,7 +22124,7 @@
                         "smithy.api#httpLabel": {},
                         "smithy.api#required": {},
                         "smithy.api#tags": [
-                            "feature:pause-resume-durable-execution"
+                            "feature:public"
                         ]
                     }
                 },
@@ -20646,7 +22134,7 @@
                         "smithy.api#documentation": "<p>A unique, case-sensitive identifier that you provide so that the request completes no more than one time. If you repeat a request with the same client token and parameters within 15 minutes, Lambda doesn't pause the execution again and returns a successful response instead of an error.</p>",
                         "smithy.api#idempotencyToken": {},
                         "smithy.api#tags": [
-                            "feature:pause-resume-durable-execution"
+                            "feature:public"
                         ]
                     }
                 },
@@ -20655,7 +22143,7 @@
                     "traits": {
                         "smithy.api#documentation": "<p>A description of why you're pausing the execution. Lambda records the reason in the execution history.</p>",
                         "smithy.api#tags": [
-                            "feature:pause-resume-durable-execution"
+                            "feature:public"
                         ]
                     }
                 },
@@ -20665,7 +22153,7 @@
                         "smithy.api#default": true,
                         "smithy.api#documentation": "<p>Specifies whether to pause the execution timeout while the execution is paused. If <code>true</code>, Lambda extends the execution timeout by the time the execution spends paused. An execution with a paused timeout still times out 366 days after it started. The default value is <code>true</code>.</p>",
                         "smithy.api#tags": [
-                            "feature:pause-resume-durable-execution"
+                            "feature:public"
                         ]
                     }
                 }
@@ -20673,7 +22161,7 @@
             "traits": {
                 "smithy.api#input": {},
                 "smithy.api#tags": [
-                    "feature:pause-resume-durable-execution"
+                    "feature:public"
                 ]
             }
         },
@@ -20683,7 +22171,7 @@
             "traits": {
                 "smithy.api#output": {},
                 "smithy.api#tags": [
-                    "feature:pause-resume-durable-execution"
+                    "feature:public"
                 ]
             }
         },
@@ -20696,7 +22184,7 @@
                 },
                 "smithy.api#sensitive": {},
                 "smithy.api#tags": [
-                    "feature:pause-resume-durable-execution"
+                    "feature:public"
                 ]
             }
         },
@@ -21263,7 +22751,7 @@
                 "LayerName": {
                     "target": "com.amazonaws.lambda#LayerNameOrArn",
                     "traits": {
-                        "smithy.api#documentation": "<p>The name or Amazon Resource Name (ARN) of the layer.</p>",
+                        "smithy.api#documentation": "<p>The name or Amazon Resource Name (ARN) of the layer. If you specify only the layer name, it is limited to 140 characters in length.</p>",
                         "smithy.api#httpLabel": {},
                         "smithy.api#required": {},
                         "smithy.api#tags": [
@@ -22739,7 +24227,7 @@
                 "LayerName": {
                     "target": "com.amazonaws.lambda#LayerNameOrArn",
                     "traits": {
-                        "smithy.api#documentation": "<p>The name or Amazon Resource Name (ARN) of the layer.</p>",
+                        "smithy.api#documentation": "<p>The name or Amazon Resource Name (ARN) of the layer. If you specify only the layer name, it is limited to 140 characters in length.</p>",
                         "smithy.api#httpLabel": {},
                         "smithy.api#required": {},
                         "smithy.api#tags": [
@@ -22806,6 +24294,9 @@
                 },
                 {
                     "target": "com.amazonaws.lambda#PublicPolicyException"
+                },
+                {
+                    "target": "com.amazonaws.lambda#ResourceConflictException"
                 },
                 {
                     "target": "com.amazonaws.lambda#ResourceNotFoundException"
@@ -23222,7 +24713,7 @@
                 },
                 "smithy.api#idempotent": {},
                 "smithy.api#tags": [
-                    "feature:pause-resume-durable-execution"
+                    "feature:public"
                 ]
             }
         },
@@ -23236,7 +24727,7 @@
                         "smithy.api#httpLabel": {},
                         "smithy.api#required": {},
                         "smithy.api#tags": [
-                            "feature:pause-resume-durable-execution"
+                            "feature:public"
                         ]
                     }
                 },
@@ -23246,7 +24737,7 @@
                         "smithy.api#documentation": "<p>A unique, case-sensitive identifier that you provide so that the request completes no more than one time. If you repeat a request with the same client token and parameters within 15 minutes, Lambda doesn't resume the execution again and returns a successful response instead of an error.</p>",
                         "smithy.api#idempotencyToken": {},
                         "smithy.api#tags": [
-                            "feature:pause-resume-durable-execution"
+                            "feature:public"
                         ]
                     }
                 },
@@ -23255,7 +24746,7 @@
                     "traits": {
                         "smithy.api#documentation": "<p>A description of why you're resuming the execution. Lambda records the reason in the execution history.</p>",
                         "smithy.api#tags": [
-                            "feature:pause-resume-durable-execution"
+                            "feature:public"
                         ]
                     }
                 }
@@ -23263,7 +24754,7 @@
             "traits": {
                 "smithy.api#input": {},
                 "smithy.api#tags": [
-                    "feature:pause-resume-durable-execution"
+                    "feature:public"
                 ]
             }
         },
@@ -23273,7 +24764,7 @@
             "traits": {
                 "smithy.api#output": {},
                 "smithy.api#tags": [
-                    "feature:pause-resume-durable-execution"
+                    "feature:public"
                 ]
             }
         },
@@ -23286,7 +24777,7 @@
                 },
                 "smithy.api#sensitive": {},
                 "smithy.api#tags": [
-                    "feature:pause-resume-durable-execution"
+                    "feature:public"
                 ]
             }
         },
@@ -23833,7 +25324,7 @@
                     "traits": {
                         "smithy.api#enumValue": "custom",
                         "smithy.api#tags": [
-                            "feature:cmr"
+                            "feature:public"
                         ]
                     }
                 }
@@ -23852,7 +25343,7 @@
                     "traits": {
                         "smithy.api#documentation": "<p>Indicates the exception type for a deleted runtime alias.</p>",
                         "smithy.api#tags": [
-                            "feature:cmr"
+                            "feature:public"
                         ]
                     }
                 },
@@ -23860,7 +25351,7 @@
                     "target": "com.amazonaws.lambda#String",
                     "traits": {
                         "smithy.api#tags": [
-                            "feature:cmr"
+                            "feature:public"
                         ]
                     }
                 }
@@ -23870,7 +25361,7 @@
                 "smithy.api#error": "client",
                 "smithy.api#httpError": 409,
                 "smithy.api#tags": [
-                    "feature:cmr"
+                    "feature:public"
                 ]
             }
         },
@@ -23924,7 +25415,7 @@
                     "traits": {
                         "smithy.api#documentation": "<p>Indicates the exception type for a deleted runtime version.</p>",
                         "smithy.api#tags": [
-                            "feature:cmr"
+                            "feature:public"
                         ]
                     }
                 },
@@ -23932,7 +25423,7 @@
                     "target": "com.amazonaws.lambda#String",
                     "traits": {
                         "smithy.api#tags": [
-                            "feature:cmr"
+                            "feature:public"
                         ]
                     }
                 }
@@ -23942,7 +25433,7 @@
                 "smithy.api#error": "client",
                 "smithy.api#httpError": 409,
                 "smithy.api#tags": [
-                    "feature:cmr"
+                    "feature:public"
                 ]
             }
         },
@@ -25623,7 +27114,7 @@
                     "traits": {
                         "smithy.api#enumValue": "IncompatibleAcceleratorInstanceTypes",
                         "smithy.api#tags": [
-                            "feature:lmi-gpu"
+                            "feature:public"
                         ]
                     }
                 },
@@ -25908,6 +27399,318 @@
                 ]
             }
         },
+        "com.amazonaws.lambda#StopDurableExecutionsByFunction": {
+            "type": "operation",
+            "input": {
+                "target": "com.amazonaws.lambda#StopDurableExecutionsByFunctionRequest"
+            },
+            "output": {
+                "target": "com.amazonaws.lambda#StopDurableExecutionsByFunctionResponse"
+            },
+            "errors": [
+                {
+                    "target": "com.amazonaws.lambda#InvalidParameterValueException"
+                },
+                {
+                    "target": "com.amazonaws.lambda#ResourceConflictException"
+                },
+                {
+                    "target": "com.amazonaws.lambda#ResourceNotFoundException"
+                },
+                {
+                    "target": "com.amazonaws.lambda#ServiceException"
+                },
+                {
+                    "target": "com.amazonaws.lambda#TooManyRequestsException"
+                }
+            ],
+            "traits": {
+                "aws.iam#conditionKeys": [
+                    "lambda:ExecutionStatuses"
+                ],
+                "aws.iam#iamAction": {
+                    "documentation": "Grants permission to stop all durable executions of an AWS Lambda durable function matching the specified filters",
+                    "relativeDocumentation": "API_StopDurableExecutionsByFunction.html",
+                    "requiredActions": [
+                        "lambda:StopDurableExecution"
+                    ],
+                    "resources": {
+                        "required": {
+                            "function": {}
+                        }
+                    }
+                },
+                "smithy.api#documentation": "<p>Starts a <a href=\"https://docs.aws.amazon.com/lambda/latest/dg/durable-execution-jobs.html\">durable execution job</a> that stops the durable executions of a Lambda durable function that match the filters. Stopped executions change to <code>STOPPED</code> and can't be resumed. You get a job ID back right away. To track the job, call <code>GetDurableExecutionJob</code>, and to stop it, call <code>CancelDurableExecutionJob</code>.</p> <p>To use this operation, you must also have permission for <code>lambda:StopDurableExecution</code> on the function's durable executions, because the job stops each execution by calling <code>StopDurableExecution</code> as you. If a stop request is denied or fails with an error that can't be retried, the job fails, and <code>FailureReason</code> says why. Executions that the job already stopped stay stopped. For more information, see <a href=\"https://docs.aws.amazon.com/lambda/latest/dg/durable-security.html#durable-bulk-job-permissions\">Permissions for durable execution jobs</a>.</p> <p>The job can miss an execution that changes status while the job runs, or one that started shortly before the job and isn't listed yet. If matching executions remain after the job finishes, start another job.</p> <p>A function version can have one active job (status <code>IN_PROGRESS</code> or <code>CANCELLING</code>), and a job that covers all versions blocks every other job for the function. A conflicting request returns a <code>ResourceConflictException</code>. An account can have up to 5 active jobs in each Amazon Web Services Region. Beyond that, this operation returns a <code>TooManyRequestsException</code> with the reason <code>ConcurrentJobLimitExceeded</code>. Wait for a job to finish, or cancel one, before you start another. For more information, see <a href=\"https://docs.aws.amazon.com/lambda/latest/dg/durable-execution-jobs-stop.html#durable-execution-jobs-stop-limits\">Stop job limits</a>.</p> <p>For more information, see <a href=\"https://docs.aws.amazon.com/lambda/latest/dg/durable-execution-jobs-stop.html\">Stopping executions in bulk</a>.</p>",
+                "smithy.api#http": {
+                    "method": "POST",
+                    "uri": "/2025-12-01/functions/{FunctionName}/durable-executions/stop",
+                    "code": 200
+                },
+                "smithy.api#tags": [
+                    "feature:stop-by-function"
+                ]
+            }
+        },
+        "com.amazonaws.lambda#StopDurableExecutionsByFunctionDetails": {
+            "type": "structure",
+            "members": {
+                "Qualifier": {
+                    "target": "com.amazonaws.lambda#NumericLatestPublishedOrAliasQualifier",
+                    "traits": {
+                        "smithy.api#documentation": "<p>The function version whose executions the job stops. This field isn't present for a job that covers all versions.</p>",
+                        "smithy.api#tags": [
+                            "feature:stop-by-function"
+                        ]
+                    }
+                },
+                "ExecutionStatuses": {
+                    "target": "com.amazonaws.lambda#StopDurableExecutionsByFunctionStatusFilterList",
+                    "traits": {
+                        "smithy.api#documentation": "<p>The statuses of the executions that the job stops.</p>",
+                        "smithy.api#tags": [
+                            "feature:stop-by-function"
+                        ]
+                    }
+                },
+                "StartedBefore": {
+                    "target": "com.amazonaws.lambda#ExecutionTimestamp",
+                    "traits": {
+                        "smithy.api#documentation": "<p>The job stops only executions that started before this time. If you didn't specify <code>StartedBefore</code> in the request, this is the time when Lambda received the request.</p>",
+                        "smithy.api#tags": [
+                            "feature:stop-by-function"
+                        ]
+                    }
+                },
+                "DryRun": {
+                    "target": "com.amazonaws.lambda#Boolean",
+                    "traits": {
+                        "smithy.api#default": false,
+                        "smithy.api#documentation": "<p>Specifies whether the job is a dry run, which counts the matching executions without stopping them.</p>",
+                        "smithy.api#tags": [
+                            "feature:stop-by-function"
+                        ]
+                    }
+                },
+                "ApproximateExecutionsToStopCount": {
+                    "target": "com.amazonaws.lambda#Long",
+                    "traits": {
+                        "smithy.api#default": 0,
+                        "smithy.api#documentation": "<p>The approximate number of executions that matched the filters when the job counted them, before it started stopping executions. While the job is counting, this value increases. Because executions can start, finish, or change status while the job runs, the number of executions that the job stops can differ from this count.</p>",
+                        "smithy.api#tags": [
+                            "feature:stop-by-function"
+                        ]
+                    }
+                },
+                "StoppedExecutionCount": {
+                    "target": "com.amazonaws.lambda#Long",
+                    "traits": {
+                        "smithy.api#default": 0,
+                        "smithy.api#documentation": "<p>The number of executions that the job has stopped. This count also includes executions that had already finished when the job reached them, so it can be higher than the number of executions that the job changed to <code>STOPPED</code>. For a dry run, this value is 0.</p>",
+                        "smithy.api#tags": [
+                            "feature:stop-by-function"
+                        ]
+                    }
+                },
+                "StopReason": {
+                    "target": "com.amazonaws.lambda#StopReason",
+                    "traits": {
+                        "smithy.api#documentation": "<p>The reason that you specified when you started the job.</p>",
+                        "smithy.api#tags": [
+                            "feature:stop-by-function"
+                        ]
+                    }
+                }
+            },
+            "traits": {
+                "smithy.api#documentation": "<p>The filters and progress of a job that <code>StopDurableExecutionsByFunction</code> started. For more information, see <a href=\"https://docs.aws.amazon.com/lambda/latest/dg/durable-execution-jobs-stop.html#durable-execution-jobs-stop-progress\">Stop job progress</a>.</p>",
+                "smithy.api#tags": [
+                    "feature:stop-by-function"
+                ]
+            }
+        },
+        "com.amazonaws.lambda#StopDurableExecutionsByFunctionRequest": {
+            "type": "structure",
+            "members": {
+                "FunctionName": {
+                    "target": "com.amazonaws.lambda#NamespacedFunctionName",
+                    "traits": {
+                        "smithy.api#documentation": "<p>The name or ARN of the Lambda durable function. You can specify the function in one of the following formats:</p> <ul> <li> <p>Function name, such as <code>my-function</code> or <code>my-function:1</code> with a version.</p> </li> <li> <p>Function ARN, such as <code>arn:aws:lambda:us-west-2:123456789012:function:my-function</code>.</p> </li> <li> <p>Partial ARN, such as <code>123456789012:function:my-function</code>.</p> </li> </ul> <p>You can append a version number or <code>$LATEST</code> to any of the formats. For a function that uses Lambda Managed Instances, you can also append <code>$LATEST.PUBLISHED</code>. You can't specify an alias. The length constraint applies only to the full ARN. If you specify only the function name, it is limited to 64 characters in length.</p>",
+                        "smithy.api#httpLabel": {},
+                        "smithy.api#required": {},
+                        "smithy.api#tags": [
+                            "feature:stop-by-function"
+                        ]
+                    }
+                },
+                "ExecutionStatuses": {
+                    "target": "com.amazonaws.lambda#StopDurableExecutionsByFunctionStatusFilterList",
+                    "traits": {
+                        "smithy.api#documentation": "<p>The statuses of the executions to stop. Specify <code>RUNNING</code>, <code>PAUSED</code>, or both. Each status can appear only once. The job doesn't stop executions in other statuses, including <code>PAUSING</code>.</p>",
+                        "smithy.api#required": {},
+                        "smithy.api#tags": [
+                            "feature:stop-by-function"
+                        ]
+                    }
+                },
+                "Qualifier": {
+                    "target": "com.amazonaws.lambda#NumericLatestPublishedOrAliasQualifier",
+                    "traits": {
+                        "smithy.api#documentation": "<p>The function version whose executions to stop. Specify a version number or <code>$LATEST</code>. For a function that uses Lambda Managed Instances, you can also specify <code>$LATEST.PUBLISHED</code>. You can't specify an alias. If you also specify a version in <code>FunctionName</code>, the two values must match. If you don't specify a version, the job stops the executions of all versions.</p>",
+                        "smithy.api#httpQuery": "Qualifier",
+                        "smithy.api#tags": [
+                            "feature:stop-by-function"
+                        ]
+                    }
+                },
+                "StartedBefore": {
+                    "target": "com.amazonaws.lambda#ExecutionTimestamp",
+                    "traits": {
+                        "smithy.api#documentation": "<p>Stop only executions that started before this time. The default is the time when Lambda receives the request, so the job doesn't stop executions that start after you call this operation. Specify the time in Unix timestamp format. To allow for clock differences, the value can be up to 15 minutes later than the current time.</p>",
+                        "smithy.api#tags": [
+                            "feature:stop-by-function"
+                        ]
+                    }
+                },
+                "StopReason": {
+                    "target": "com.amazonaws.lambda#StopReason",
+                    "traits": {
+                        "smithy.api#documentation": "<p>A description of why you're stopping the executions. <code>GetDurableExecutionJob</code> returns this value. Lambda doesn't add it to the stopped executions. Don't include sensitive information.</p>",
+                        "smithy.api#tags": [
+                            "feature:stop-by-function"
+                        ]
+                    }
+                },
+                "DryRun": {
+                    "target": "com.amazonaws.lambda#Boolean",
+                    "traits": {
+                        "smithy.api#default": false,
+                        "smithy.api#documentation": "<p>Specifies whether to count the executions that match the filters without stopping them. <code>GetDurableExecutionJob</code> returns the count in <code>ApproximateExecutionsToStopCount</code>. A dry-run job counts toward the same job limits as a job that stops executions. The default value is <code>false</code>. For more information, see <a href=\"https://docs.aws.amazon.com/lambda/latest/dg/durable-execution-jobs-stop.html#durable-execution-jobs-stop-dry-run\">Preview a stop job with a dry run</a>.</p>",
+                        "smithy.api#tags": [
+                            "feature:stop-by-function"
+                        ]
+                    }
+                }
+            },
+            "traits": {
+                "smithy.api#input": {},
+                "smithy.api#tags": [
+                    "feature:stop-by-function"
+                ]
+            }
+        },
+        "com.amazonaws.lambda#StopDurableExecutionsByFunctionResponse": {
+            "type": "structure",
+            "members": {
+                "JobId": {
+                    "target": "com.amazonaws.lambda#DurableExecutionJobId",
+                    "traits": {
+                        "smithy.api#documentation": "<p>The ID of the job. Use this ID to get or cancel the job.</p>",
+                        "smithy.api#required": {},
+                        "smithy.api#tags": [
+                            "feature:stop-by-function"
+                        ]
+                    }
+                },
+                "JobStatus": {
+                    "target": "com.amazonaws.lambda#DurableExecutionJobStatus",
+                    "traits": {
+                        "smithy.api#documentation": "<p>The status of the job. A new job has the status <code>IN_PROGRESS</code>.</p>",
+                        "smithy.api#required": {},
+                        "smithy.api#tags": [
+                            "feature:stop-by-function"
+                        ]
+                    }
+                },
+                "JobType": {
+                    "target": "com.amazonaws.lambda#DurableExecutionJobType",
+                    "traits": {
+                        "smithy.api#documentation": "<p>The type of job.</p>",
+                        "smithy.api#required": {},
+                        "smithy.api#tags": [
+                            "feature:stop-by-function"
+                        ]
+                    }
+                },
+                "StartTimestamp": {
+                    "target": "com.amazonaws.lambda#JobTimestamp",
+                    "traits": {
+                        "smithy.api#documentation": "<p>The date and time when the job started, in Unix timestamp format.</p>",
+                        "smithy.api#required": {},
+                        "smithy.api#tags": [
+                            "feature:stop-by-function"
+                        ]
+                    }
+                }
+            },
+            "traits": {
+                "smithy.api#output": {},
+                "smithy.api#tags": [
+                    "feature:stop-by-function"
+                ]
+            }
+        },
+        "com.amazonaws.lambda#StopDurableExecutionsByFunctionStatusFilter": {
+            "type": "enum",
+            "members": {
+                "RUNNING": {
+                    "target": "smithy.api#Unit",
+                    "traits": {
+                        "smithy.api#enumValue": "RUNNING",
+                        "smithy.api#tags": [
+                            "feature:stop-by-function"
+                        ]
+                    }
+                },
+                "PAUSED": {
+                    "target": "smithy.api#Unit",
+                    "traits": {
+                        "smithy.api#enumValue": "PAUSED",
+                        "smithy.api#tags": [
+                            "feature:stop-by-function"
+                        ]
+                    }
+                }
+            },
+            "traits": {
+                "smithy.api#documentation": "<p>An execution status that <code>StopDurableExecutionsByFunction</code> can stop.</p>",
+                "smithy.api#tags": [
+                    "feature:stop-by-function"
+                ]
+            }
+        },
+        "com.amazonaws.lambda#StopDurableExecutionsByFunctionStatusFilterList": {
+            "type": "list",
+            "member": {
+                "target": "com.amazonaws.lambda#StopDurableExecutionsByFunctionStatusFilter",
+                "traits": {
+                    "smithy.api#tags": [
+                        "feature:stop-by-function"
+                    ]
+                }
+            },
+            "traits": {
+                "smithy.api#length": {
+                    "min": 1,
+                    "max": 2
+                },
+                "smithy.api#tags": [
+                    "feature:stop-by-function"
+                ],
+                "smithy.api#uniqueItems": {}
+            }
+        },
+        "com.amazonaws.lambda#StopReason": {
+            "type": "string",
+            "traits": {
+                "smithy.api#length": {
+                    "min": 0,
+                    "max": 1024
+                },
+                "smithy.api#tags": [
+                    "feature:stop-by-function"
+                ]
+            }
+        },
         "com.amazonaws.lambda#String": {
             "type": "string",
             "traits": {
@@ -26109,7 +27912,7 @@
                         }
                     }
                 },
-                "smithy.api#documentation": "<p>Adds <a href=\"https://docs.aws.amazon.com/lambda/latest/dg/tagging.html\">tags</a> to a function, event source mapping, or code signing configuration.</p>",
+                "smithy.api#documentation": "<p>Adds <a href=\"https://docs.aws.amazon.com/lambda/latest/dg/tagging.html\">tags</a> to a function, event source mapping, code signing configuration, capacity provider, network connector, customer-managed runtime, or layer.</p>",
                 "smithy.api#examples": [
                     {
                         "documentation": "The following example adds a tag with the key name DEPARTMENT and a value of 'Department A' to the specified Lambda function.",
@@ -26138,7 +27941,7 @@
                 "Resource": {
                     "target": "com.amazonaws.lambda#TaggableResource",
                     "traits": {
-                        "smithy.api#documentation": "<p>The resource's Amazon Resource Name (ARN).</p>",
+                        "smithy.api#documentation": "<p>The resource's Amazon Resource Name (ARN). Note: Lambda does not support adding tags to versions or aliases, for example function versions or function aliases.</p>",
                         "smithy.api#httpLabel": {},
                         "smithy.api#required": {},
                         "smithy.api#tags": [
@@ -26184,7 +27987,7 @@
                     "min": 1,
                     "max": 10000
                 },
-                "smithy.api#pattern": "^arn:(aws[a-zA-Z-]*):lambda:(eusc-)?[a-z]{2}((-gov)|(-iso([a-z]?)))?-[a-z]+-\\d{1}:\\d{12}:(function:[a-zA-Z0-9-_]+(:(\\$LATEST|[a-zA-Z0-9-_]+))?|code-signing-config:csc-[a-z0-9]{17}|event-source-mapping:[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}|(capacity-provider|network-connector):[a-zA-Z0-9-_]{1,64})$",
+                "smithy.api#pattern": "^arn:(aws[a-zA-Z-]*):lambda:(eusc-)?[a-z]{2}((-gov)|(-iso([a-z]?)))?-[a-z]+-\\d{1}:\\d{12}:(function:[a-zA-Z0-9-_]+(:(\\$LATEST|[a-zA-Z0-9-_]+))?|layer:([a-zA-Z0-9-_]+)|code-signing-config:csc-[a-z0-9]{17}|event-source-mapping:[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}|(capacity-provider|network-connector):[a-zA-Z0-9-_]{1,64})$",
                 "smithy.api#tags": [
                     "feature:public"
                 ]
@@ -26277,7 +28080,7 @@
                 "PredefinedMetricType": {
                     "target": "com.amazonaws.lambda#CapacityProviderPredefinedMetricType",
                     "traits": {
-                        "smithy.api#documentation": "<p>The predefined metric type to track for scaling decisions.</p>",
+                        "smithy.api#documentation": "<p>The predefined metric type to track for scaling decisions. Use <code>LambdaCapacityProviderAverageCPUUtilization</code> to scale on the average CPU utilization of compute instances, or <code>LambdaCapacityProviderAverageGPUUtilization</code> to scale on the average GPU utilization of GPU instances.</p>",
                         "smithy.api#required": {},
                         "smithy.api#tags": [
                             "feature:public"
@@ -26410,6 +28213,15 @@
                         "smithy.api#enumValue": "ConcurrentSnapshotCreateLimitExceeded",
                         "smithy.api#tags": [
                             "feature:public"
+                        ]
+                    }
+                },
+                "ConcurrentJobLimitExceeded": {
+                    "target": "smithy.api#Unit",
+                    "traits": {
+                        "smithy.api#enumValue": "ConcurrentJobLimitExceeded",
+                        "smithy.api#tags": [
+                            "feature:stop-by-function"
                         ]
                     }
                 }
@@ -26754,7 +28566,7 @@
                         }
                     }
                 },
-                "smithy.api#documentation": "<p>Removes <a href=\"https://docs.aws.amazon.com/lambda/latest/dg/tagging.html\">tags</a> from a function, event source mapping, or code signing configuration.</p>",
+                "smithy.api#documentation": "<p>Removes <a href=\"https://docs.aws.amazon.com/lambda/latest/dg/tagging.html\">tags</a> from a function, event source mapping, code signing configuration, capacity provider, network connector, customer-managed runtime, or layer.</p>",
                 "smithy.api#examples": [
                     {
                         "documentation": "The following example removes the tag with the key name DEPARTMENT tag from the my-function Lambda function.",
@@ -26783,7 +28595,7 @@
                 "Resource": {
                     "target": "com.amazonaws.lambda#TaggableResource",
                     "traits": {
-                        "smithy.api#documentation": "<p>The resource's Amazon Resource Name (ARN).</p>",
+                        "smithy.api#documentation": "<p>The resource's Amazon Resource Name (ARN). Note: Lambda does not support removing tags from versions or aliases, for example function versions or function aliases.</p>",
                         "smithy.api#httpLabel": {},
                         "smithy.api#required": {},
                         "smithy.api#tags": [
@@ -27291,7 +29103,7 @@
                 "BatchSize": {
                     "target": "com.amazonaws.lambda#BatchSize",
                     "traits": {
-                        "smithy.api#documentation": "<p>The maximum number of records in each batch that Lambda pulls from your stream or queue and sends to your function. Lambda passes all of the records in the batch to the function in a single call, up to the payload limit for synchronous invocation (6 MB).</p> <ul> <li> <p> <b>Amazon Kinesis</b> – Default 100. Max 10,000.</p> </li> <li> <p> <b>Amazon DynamoDB Streams</b> – Default 100. Max 10,000.</p> </li> <li> <p> <b>Amazon Simple Queue Service</b> – Default 10. For standard queues the max is 10,000. For FIFO queues the max is 10.</p> </li> <li> <p> <b>Amazon Managed Streaming for Apache Kafka</b> – Default 100. Max 10,000.</p> </li> <li> <p> <b>Self-managed Apache Kafka</b> – Default 100. Max 10,000.</p> </li> <li> <p> <b>Amazon MQ (ActiveMQ and RabbitMQ)</b> – Default 100. Max 10,000.</p> </li> <li> <p> <b>DocumentDB</b> – Default 100. Max 10,000.</p> </li> </ul>",
+                        "smithy.api#documentation": "<p>The maximum number of records in each batch that Lambda pulls from your stream or queue and sends to your function. Lambda passes all of the records in the batch to the function in a single call, up to the payload limit for synchronous invocation (6 MB).</p> <ul> <li> <p> <b>Amazon Kinesis</b> – Default 100. Max 10,000.</p> </li> <li> <p> <b>Amazon DynamoDB Streams</b> – Default 100. Max 10,000.</p> </li> <li> <p> <b>Amazon Simple Queue Service</b> – Default 10. For standard queues the max is 10,000. For FIFO queues, the max is 10,000 if the event source mapping uses provisioned mode. Otherwise, the max is 10.</p> </li> <li> <p> <b>Amazon Managed Streaming for Apache Kafka</b> – Default 100. Max 10,000.</p> </li> <li> <p> <b>Self-managed Apache Kafka</b> – Default 100. Max 10,000.</p> </li> <li> <p> <b>Amazon MQ (ActiveMQ and RabbitMQ)</b> – Default 100. Max 10,000.</p> </li> <li> <p> <b>DocumentDB</b> – Default 100. Max 10,000.</p> </li> </ul>",
                         "smithy.api#tags": [
                             "feature:public"
                         ]
@@ -27344,7 +29156,7 @@
                 "MaximumBatchingWindowInSeconds": {
                     "target": "com.amazonaws.lambda#MaximumBatchingWindowInSeconds",
                     "traits": {
-                        "smithy.api#documentation": "<p>The maximum amount of time, in seconds, that Lambda spends gathering records before invoking the function. You can configure <code>MaximumBatchingWindowInSeconds</code> to any value from 0 seconds to 300 seconds in increments of seconds.</p> <p>For Kinesis, DynamoDB, and Amazon SQS event sources, the default batching window is 0 seconds. For Amazon MSK, Self-managed Apache Kafka, Amazon MQ, and DocumentDB event sources, the default batching window is 500 ms. Note that because you can only change <code>MaximumBatchingWindowInSeconds</code> in increments of seconds, you cannot revert back to the 500 ms default batching window after you have changed it. To restore the default batching window, you must create a new event source mapping.</p> <p>Related setting: For Kinesis, DynamoDB, and Amazon SQS event sources, when you set <code>BatchSize</code> to a value greater than 10, you must set <code>MaximumBatchingWindowInSeconds</code> to at least 1.</p> <p>Not supported for Kafka event source mappings when <code>ConsumptionMode</code> is <code>Queue</code>.</p>",
+                        "smithy.api#documentation": "<p>The maximum amount of time, in seconds, that Lambda spends gathering records before invoking the function. You can configure <code>MaximumBatchingWindowInSeconds</code> to any value from 0 seconds to 300 seconds in increments of seconds.</p> <p>For Kinesis, DynamoDB, and Amazon SQS event sources, the default batching window is 0 seconds. For Amazon MSK, Self-managed Apache Kafka, Amazon MQ, and DocumentDB event sources, the default batching window is 500 ms. Note that because you can only change <code>MaximumBatchingWindowInSeconds</code> in increments of seconds, you cannot revert back to the 500 ms default batching window after you have changed it. To restore the default batching window, you must create a new event source mapping.</p> <p>Related setting: For Kinesis, DynamoDB, and Amazon SQS event sources, when you set <code>BatchSize</code> to a value greater than 10, you must set <code>MaximumBatchingWindowInSeconds</code> to at least 1.</p> <p>For Amazon SQS FIFO queues, you can set a batching window greater than 0 seconds only if the event source mapping uses provisioned mode.</p> <p>Not supported for Kafka event source mappings when <code>ConsumptionMode</code> is <code>Queue</code>.</p>",
                         "smithy.api#tags": [
                             "feature:public"
                         ]
@@ -27991,14 +29803,14 @@
                     "traits": {
                         "smithy.api#documentation": "<p>The customer-managed runtime configuration for your function. Specifies the customer-managed runtime and the runtime alias that your function uses.</p>",
                         "smithy.api#tags": [
-                            "feature:cmr"
+                            "feature:public"
                         ]
                     }
                 },
                 "AcceleratorConfig": {
                     "target": "com.amazonaws.lambda#AcceleratorConfig",
                     "traits": {
-                        "smithy.api#documentation": "<p>The accelerator resource settings for a Lambda execution environment.</p>",
+                        "smithy.api#documentation": "<p>The accelerator resource settings for a Lambda execution environment, including the amount of accelerator memory to allocate. To use an accelerator, the function must also have a capacity provider configuration (<code>CapacityProviderConfig</code>) for Lambda Managed Instances.</p>",
                         "smithy.api#tags": [
                             "feature:public"
                         ]
@@ -28318,6 +30130,185 @@
                     "target": "com.amazonaws.lambda#InvokeMode",
                     "traits": {
                         "smithy.api#documentation": "<p>Use one of the following options:</p> <ul> <li> <p> <code>BUFFERED</code> – This is the default option. Lambda invokes your function using the <code>Invoke</code> API operation. Invocation results are available when the payload is complete. The maximum payload size is 6 MB.</p> </li> <li> <p> <code>RESPONSE_STREAM</code> – Your function streams payload results as they become available. Lambda invokes your function using the <code>InvokeWithResponseStream</code> API operation. The maximum response payload size is 200 MB.</p> </li> </ul>",
+                        "smithy.api#tags": [
+                            "feature:public"
+                        ]
+                    }
+                }
+            },
+            "traits": {
+                "smithy.api#output": {},
+                "smithy.api#tags": [
+                    "feature:public"
+                ]
+            }
+        },
+        "com.amazonaws.lambda#UpdateLayer": {
+            "type": "operation",
+            "input": {
+                "target": "com.amazonaws.lambda#UpdateLayerRequest"
+            },
+            "output": {
+                "target": "com.amazonaws.lambda#UpdateLayerResponse"
+            },
+            "errors": [
+                {
+                    "target": "com.amazonaws.lambda#InvalidParameterValueException"
+                },
+                {
+                    "target": "com.amazonaws.lambda#ResourceConflictException"
+                },
+                {
+                    "target": "com.amazonaws.lambda#ResourceNotFoundException"
+                },
+                {
+                    "target": "com.amazonaws.lambda#ServiceException"
+                },
+                {
+                    "target": "com.amazonaws.lambda#TooManyRequestsException"
+                }
+            ],
+            "traits": {
+                "aws.iam#iamAction": {
+                    "documentation": "Grants permission to update the configuration of an AWS Lambda layer",
+                    "relativeDocumentation": "API_UpdateLayer.html",
+                    "resources": {
+                        "required": {
+                            "layer": {}
+                        }
+                    }
+                },
+                "smithy.api#documentation": "<p>Updates the description of an <a href=\"https://docs.aws.amazon.com/lambda/latest/dg/configuration-layers.html\">Lambda layer</a> resource. The layer must be in the <code>Active</code> state. To change the layer's tags, use <a>TagResource</a>.</p> <p>The layer's <code>LastUpdateStatus</code> is <code>InProgress</code> until the update finishes. Use <a>GetLayer</a> to check when the <code>LastUpdateStatus</code> is <code>Successful</code>.</p>",
+                "smithy.api#http": {
+                    "method": "PUT",
+                    "uri": "/2018-10-31/layers/{LayerName}",
+                    "code": 202
+                },
+                "smithy.api#idempotent": {},
+                "smithy.api#tags": [
+                    "feature:public"
+                ]
+            }
+        },
+        "com.amazonaws.lambda#UpdateLayerRequest": {
+            "type": "structure",
+            "members": {
+                "LayerName": {
+                    "target": "com.amazonaws.lambda#LayerNameOrArn",
+                    "traits": {
+                        "smithy.api#documentation": "<p>The name or Amazon Resource Name (ARN) of the layer. If you specify only the layer name, it is limited to 140 characters in length.</p>",
+                        "smithy.api#httpLabel": {},
+                        "smithy.api#required": {},
+                        "smithy.api#tags": [
+                            "feature:public"
+                        ]
+                    }
+                },
+                "Description": {
+                    "target": "com.amazonaws.lambda#Description",
+                    "traits": {
+                        "smithy.api#documentation": "<p>A description of the layer. If you don't specify a description, Lambda keeps the current one. To remove the description, specify an empty string.</p>",
+                        "smithy.api#tags": [
+                            "feature:public"
+                        ]
+                    }
+                }
+            },
+            "traits": {
+                "smithy.api#input": {},
+                "smithy.api#tags": [
+                    "feature:public"
+                ]
+            }
+        },
+        "com.amazonaws.lambda#UpdateLayerResponse": {
+            "type": "structure",
+            "members": {
+                "LayerName": {
+                    "target": "com.amazonaws.lambda#LayerName",
+                    "traits": {
+                        "smithy.api#documentation": "<p>The name of the layer.</p>",
+                        "smithy.api#tags": [
+                            "feature:public"
+                        ]
+                    }
+                },
+                "LayerArn": {
+                    "target": "com.amazonaws.lambda#LayerArn",
+                    "traits": {
+                        "smithy.api#documentation": "<p>The ARN of the layer.</p>",
+                        "smithy.api#tags": [
+                            "feature:public"
+                        ]
+                    }
+                },
+                "Description": {
+                    "target": "com.amazonaws.lambda#Description",
+                    "traits": {
+                        "smithy.api#documentation": "<p>The description of the layer.</p>",
+                        "smithy.api#tags": [
+                            "feature:public"
+                        ]
+                    }
+                },
+                "State": {
+                    "target": "com.amazonaws.lambda#LayerState",
+                    "traits": {
+                        "smithy.api#documentation": "<p>The current state of the layer. Possible values are <code>Pending</code>, <code>Active</code>, <code>Failed</code>, and <code>Deleting</code>.</p>",
+                        "smithy.api#tags": [
+                            "feature:public"
+                        ]
+                    }
+                },
+                "LastModified": {
+                    "target": "com.amazonaws.lambda#Timestamp",
+                    "traits": {
+                        "smithy.api#documentation": "<p>The date and time that the layer was last modified.</p>",
+                        "smithy.api#tags": [
+                            "feature:public"
+                        ]
+                    }
+                },
+                "StateReason": {
+                    "target": "com.amazonaws.lambda#StateReason",
+                    "traits": {
+                        "smithy.api#documentation": "<p>The reason for the layer's current state. You get this value only when <code>State</code> is <code>Failed</code>.</p>",
+                        "smithy.api#tags": [
+                            "feature:public"
+                        ]
+                    }
+                },
+                "StateReasonCode": {
+                    "target": "com.amazonaws.lambda#LayerStateReasonCode",
+                    "traits": {
+                        "smithy.api#documentation": "<p>The reason code for the layer's current state. You get this value only when <code>State</code> is <code>Failed</code>.</p>",
+                        "smithy.api#tags": [
+                            "feature:public"
+                        ]
+                    }
+                },
+                "LastUpdateStatus": {
+                    "target": "com.amazonaws.lambda#LastUpdateStatus",
+                    "traits": {
+                        "smithy.api#documentation": "<p>The status of the last update to the layer.</p>",
+                        "smithy.api#tags": [
+                            "feature:public"
+                        ]
+                    }
+                },
+                "LastUpdateStatusReason": {
+                    "target": "com.amazonaws.lambda#LastUpdateStatusReason",
+                    "traits": {
+                        "smithy.api#documentation": "<p>The reason for the last update to the layer. You get this value only when <code>LastUpdateStatus</code> is <code>Failed</code>.</p>",
+                        "smithy.api#tags": [
+                            "feature:public"
+                        ]
+                    }
+                },
+                "LastUpdateStatusReasonCode": {
+                    "target": "com.amazonaws.lambda#LayerLastUpdateStatusReasonCode",
+                    "traits": {
+                        "smithy.api#documentation": "<p>The reason code for the last update to the layer. You get this value only when <code>LastUpdateStatus</code> is <code>Failed</code>.</p>",
                         "smithy.api#tags": [
                             "feature:public"
                         ]
