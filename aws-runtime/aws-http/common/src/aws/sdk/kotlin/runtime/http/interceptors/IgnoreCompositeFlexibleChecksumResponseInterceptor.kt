@@ -18,10 +18,17 @@ import aws.smithy.kotlin.runtime.telemetry.logging.info
 public class IgnoreCompositeFlexibleChecksumResponseInterceptor(
     responseValidationRequired: Boolean,
     responseChecksumValidation: ResponseHttpChecksumConfig?,
+    responseAlgorithms: Set<String>?,
 ) : FlexibleChecksumsResponseInterceptor(
     responseValidationRequired,
     responseChecksumValidation,
+    responseAlgorithms,
 ) {
+    public constructor(
+        responseValidationRequired: Boolean,
+        responseChecksumValidation: ResponseHttpChecksumConfig?,
+    ) : this(responseValidationRequired, responseChecksumValidation, null)
+
     override fun ignoreChecksum(
         checksum: String,
         context: ProtocolResponseInterceptorContext<Any, HttpRequest, HttpResponse>,

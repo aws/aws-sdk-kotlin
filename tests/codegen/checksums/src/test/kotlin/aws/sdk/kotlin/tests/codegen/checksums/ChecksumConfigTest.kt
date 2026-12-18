@@ -109,13 +109,13 @@ class UserProvidedChecksumHeader {
     )
 
     @Test
-    fun md5IsNotUsed() = runChecksumTest(
+    fun md5IsPassedThrough() = runChecksumTest(
         headerSetter = HeaderSetter(
             mapOf("x-amz-checksum-md5" to "foo"),
         ),
         headerReader = HeaderReader(
-            expectedHeaders = mapOf("x-amz-checksum-crc32" to null),
-            forbiddenHeaders = mapOf("x-amz-checksum-md5" to "foo"), // MD5 is not supported for flexible checksums
+            expectedHeaders = mapOf("x-amz-checksum-md5" to "foo"),
+            forbiddenHeaders = mapOf("x-amz-checksum-crc32" to null),
         ),
     )
 }

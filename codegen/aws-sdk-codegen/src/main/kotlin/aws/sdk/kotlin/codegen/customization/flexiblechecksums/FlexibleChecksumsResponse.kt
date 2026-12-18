@@ -85,10 +85,36 @@ private val flexibleChecksumsResponseMiddleware = object : ProtocolMiddleware {
 
     override fun render(ctx: ProtocolGenerator.GenerationContext, op: OperationShape, writer: KotlinWriter) {
         val httpChecksumTrait = op.getTrait<HttpChecksumTrait>()!!
-        val requestValidationModeMember = ctx.model.expectShape<StructureShape>(op.input.get())
+        val inputShape = ctx.model.expectShape<StructureShape>(op.input.get())
+        val requestValidationModeMember = inputShape
             .members()
             .first { it.memberName == httpChecksumTrait.requestValidationModeMember.get() }
         val requestValidationModeMemberName = ctx.symbolProvider.toMemberName(requestValidationModeMember)
+        val requestValidationModeSymbol = ctx.symbolProvider.toSymbol(ctx.model.expectShape(requestValidationModeMember.target))
+
+        // When validation is enabled by configuration, ask the service to send response checksums
+        writer.withBlock(
+            "if (config.responseChecksumValidation == #T.WHEN_SUPPORTED) {",
+            "}",
+            RuntimeTypes.SmithyClient.Config.ResponseHttpChecksumConfig,
+        ) {
+            withBlock("op.interceptors.add(object : #T {", "})", RuntimeTypes.HttpClient.Interceptors.HttpInterceptor) {
+                withBlock(
+                    "override suspend fun modifyBeforeSerialization(context: #T<Any>): Any {",
+                    "}",
+                    RuntimeTypes.SmithyClient.RequestInterceptorContext,
+                ) {
+                    write("val request = context.request as #T", ctx.symbolProvider.toSymbol(inputShape))
+                    write("if (request.#L?.value == #S) return request", requestValidationModeMemberName, "ENABLED")
+                    write(
+                        "return request.copy { #L = #T.fromValue(#S) }",
+                        requestValidationModeMemberName,
+                        requestValidationModeSymbol,
+                        "ENABLED",
+                    )
+                }
+            }
+        }
 
         val interceptor = if (ctx.model.expectShape<ServiceShape>(ctx.settings.service).isS3) {
             // S3 needs a custom interceptor because it can send composite checksums, which should be ignored
@@ -104,6 +130,10 @@ private val flexibleChecksumsResponseMiddleware = object : ProtocolMiddleware {
         ) {
             writer.write("input.#L?.value == \"ENABLED\",", requestValidationModeMemberName)
             writer.write("config.responseChecksumValidation,")
+            writer.write(
+                "setOf(#L),",
+                httpChecksumTrait.responseAlgorithms.joinToString { "\"${it.uppercase()}\"" },
+            )
         }
     }
 }
