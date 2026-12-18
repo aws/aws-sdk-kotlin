@@ -317,9 +317,8 @@ internal fun ttlFields(properties: List<SourceProperty>, diagnostics: Diagnostic
  */
 internal fun counterFields(properties: List<SourceProperty>, diagnostics: DiagnosticCollector): Set<String> = properties.mapNotNull { sp ->
     val (decl, prop) = sp
-    sp.annotations
-        .singleOrNull { it.qualifiedName == DynamoDbCounter::class.qualifiedName }
-        ?: return@mapNotNull null
+    // Only a property with exactly one @DynamoDbCounter annotation is a counter
+    if (sp.annotations.count { it.qualifiedName == DynamoDbCounter::class.qualifiedName } != 1) return@mapNotNull null
 
     if (prop.type != Types.Kotlin.Int && prop.type != Types.Kotlin.Long) {
         diagnostics.error(
