@@ -155,7 +155,7 @@ jobs:
           path: '**/build/reports'
 
   # build and test for targets: jvm, macosArm64, iosSimulatorArm64
-  # cross compile for: macosX64, iosArm64, iosX64
+  # cross compile for: iosArm64, iosX64 (macosX64 is not supported as of Kotlin 2.5.0)
   macos:
     runs-on: macos-latest
     steps:

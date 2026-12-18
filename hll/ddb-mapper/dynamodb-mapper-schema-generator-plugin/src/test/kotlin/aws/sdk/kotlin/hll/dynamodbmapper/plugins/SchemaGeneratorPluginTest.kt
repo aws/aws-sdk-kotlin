@@ -32,7 +32,7 @@ class SchemaGeneratorPluginTest {
     private val hostNativeTarget = System.getProperty("os.name").lowercase().let { os ->
         when {
             os.startsWith("windows") -> "mingwX64"
-            os.startsWith("mac") -> if (System.getProperty("os.arch") == "aarch64") "macosArm64" else "macosX64"
+            os.startsWith("mac") -> "macosArm64"
             else -> "linuxX64"
         }
     }
