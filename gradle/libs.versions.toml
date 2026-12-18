@@ -1,11 +1,11 @@
 [versions]
-kotlin-version = "2.4.21"
+kotlin-version = "2.5.0"
 ksp-version = "2.3.14"
 
 dokka-version = "2.3.0"
 jackson-bom-version = "2.22.3"
 
-aws-kotlin-repo-tools-version = "0.6.12"
+aws-kotlin-repo-tools-version = "0.7.0"
 
 # libs
 coroutines-version = "1.11.0"
