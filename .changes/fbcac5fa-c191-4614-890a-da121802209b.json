@@ -1,5 +1,5 @@
 {
     "id": "fbcac5fa-c191-4614-890a-da121802209b",
     "type": "bugfix",
-    "description": "Request response checksums from the service (for example, S3 `GetObject` `checksumMode`) when `responseChecksumValidation` is `WHEN_SUPPORTED`, so that responses are validated by default"
+    "description": "Fix flexible checksum handling: request response checksums from the service (for example, S3 `GetObject` `checksumMode`) when `responseChecksumValidation` is `WHEN_SUPPORTED` so that responses are validated by default, send streaming request checksums as aws-chunked trailers for requests that are not signed with SigV4 and for services other than S3, and send them in a header when `enableAwsChunked` is `false`"
 }

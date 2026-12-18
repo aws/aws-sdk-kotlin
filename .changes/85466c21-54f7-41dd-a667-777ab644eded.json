@@ -1,5 +1,0 @@
-{
-    "id": "85466c21-54f7-41dd-a667-777ab644eded",
-    "type": "bugfix",
-    "description": "Send streaming request checksums as aws-chunked trailers for requests that are not signed with SigV4 and for services other than S3, and send them in a header when `enableAwsChunked` is `false`"
-}
