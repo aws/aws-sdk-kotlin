@@ -104,6 +104,25 @@ class AwsServiceConfigIntegration : KotlinIntegration {
             order = 100
         }
 
+        val DisableClockSkewCorrectionProp: ConfigProperty = ConfigProperty {
+            name = "disableClockSkewCorrection"
+            useSymbolWithNullableBuilder(KotlinTypes.Boolean, "false")
+            baseClass = AwsRuntimeTypes.Config.ClockSkewConfig
+            useNestedBuilderBaseClass()
+            documentation = """
+                Whether clock-skew correction is disabled for this client. Clock-skew correction is enabled by default.
+
+                When the client is constructed with `fromEnvironment()`, the SDK resolves this setting from the following
+                sources in order:
+                1. JVM system property `aws.disableClockSkewCorrection`
+                2. Environment variable `AWS_DISABLE_CLOCK_SKEW_CORRECTION`
+                3. Shared AWS configuration property `disable_clock_skew_correction`
+                4. Default value `false`
+
+                An explicitly configured value takes precedence over external settings.
+            """.trimIndent()
+        }
+
         // override the credentials provider prop registered by the Sigv4AuthSchemeIntegration, updates the
         // documentation and sets a default value for AWS SDK to the default chain.
         val CredentialsProviderProp: ConfigProperty = ConfigProperty {
@@ -202,6 +221,7 @@ class AwsServiceConfigIntegration : KotlinIntegration {
         }
 
         add(AwsRetryPolicy)
+        add(DisableClockSkewCorrectionProp)
         add(UserAgentAppId)
     }
 }
