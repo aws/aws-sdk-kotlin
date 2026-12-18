@@ -28,7 +28,8 @@ class SchemaGeneratorPluginTest {
     // Native consumers need the SDK's Native artifacts in Maven Local, which aren't published when Native is disabled
     private val nativeEnabled = System.getProperty("aws.kotlin.native")?.toBoolean() ?: true
 
-    // Maven Local only holds the SDK's Native artifacts for the targets this host builds, so consumers target the host
+    // Maven Local only holds the SDK's Native artifacts for the targets this host builds, so consumers target one of
+    // those. macOS hosts use macosArm64, the only macOS target since Kotlin 2.5.0, which Intel macOS hosts also build.
     private val hostNativeTarget = System.getProperty("os.name").lowercase().let { os ->
         when {
             os.startsWith("windows") -> "mingwX64"
