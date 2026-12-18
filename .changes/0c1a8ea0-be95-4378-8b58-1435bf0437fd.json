@@ -1,0 +1,6 @@
+{
+    "id": "0c1a8ea0-be95-4378-8b58-1435bf0437fd",
+    "type": "misc",
+    "description": "**Breaking**: Remove the `macosX64` Kotlin/Native target, which Kotlin 2.5.0 no longer supports. The SDK no longer publishes `macosX64` artifacts; consumers targeting `macosX64` must remove that target",
+    "requiresMinorVersionBump": true
+}
