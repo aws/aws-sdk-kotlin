@@ -18,8 +18,8 @@ import aws.smithy.kotlin.runtime.client.config.ResponseHttpChecksumConfig
 import aws.smithy.kotlin.runtime.content.ByteStream
 import aws.smithy.kotlin.runtime.content.toByteArray
 import aws.smithy.kotlin.runtime.hashing.*
-import aws.smithy.kotlin.runtime.http.interceptors.FlexibleChecksumsResponseInterceptor
 import aws.smithy.kotlin.runtime.http.interceptors.HttpInterceptor
+import aws.smithy.kotlin.runtime.http.interceptors.ResponseChecksumAttributes
 import aws.smithy.kotlin.runtime.http.request.HttpRequest
 import aws.smithy.kotlin.runtime.http.response.HttpResponse
 import aws.smithy.kotlin.runtime.io.SdkSource
@@ -51,6 +51,69 @@ class S3FlexibleChecksumsTest {
             }
         } finally {
             client.close()
+        }
+    }
+
+    @Test
+    fun testUploadWithEachNewAlgorithm(): Unit = runBlocking {
+        s3WithAllEngines { engineName, s3 ->
+            NEW_ALGORITHMS.forEach { algorithm ->
+                for (streaming in listOf(false, true)) {
+                    val payload = Random.nextBytes(1024)
+                    val expected = payload.hash(algorithm.hashFunction()).encodeBase64String()
+                    val recorder = ChecksumRecorder()
+                    val response = s3.withConfig { interceptors += recorder }.use {
+                        it.putObject {
+                            bucket = testBucket
+                            key = "upload-$engineName-${algorithm.header}-$streaming"
+                            body = if (streaming) oneShotStream(payload) else ByteStream.fromBytes(payload)
+                            checksumAlgorithm = algorithm.algorithm
+                        }
+                    }
+
+                    val doc = "$engineName ${algorithm.header} streaming=$streaming"
+                    val request = recorder.requests.single()
+                    if (streaming) {
+                        assertEquals(algorithm.header, request.headers["x-amz-trailer"], doc)
+                        assertEquals(expected, request.trailingHeaders[algorithm.header]?.await(), doc)
+                    } else {
+                        assertEquals(expected, request.headers[algorithm.header], doc)
+                    }
+                    assertEquals(expected, algorithm.fromPut(response), doc)
+                }
+            }
+        }
+    }
+
+    @Test
+    fun testDownloadWithEachNewAlgorithm(): Unit = runBlocking {
+        s3WithAllEngines { engineName, s3 ->
+            NEW_ALGORITHMS.forEach { algorithm ->
+                val payload = Random.nextBytes(1024)
+                val expected = payload.hash(algorithm.hashFunction()).encodeBase64String()
+                val objKey = "download-$engineName-${algorithm.header}"
+                s3.putObject {
+                    bucket = testBucket
+                    key = objKey
+                    body = ByteStream.fromBytes(payload)
+                    checksumAlgorithm = algorithm.algorithm
+                }
+
+                val recorder = ChecksumRecorder()
+                s3.withConfig { interceptors += recorder }.use {
+                    it.getObject(
+                        GetObjectRequest {
+                            bucket = testBucket
+                            key = objKey
+                        },
+                    ) { resp ->
+                        assertContentEquals(payload, resp.body!!.toByteArray())
+                        assertEquals(expected, algorithm.fromGet(resp), algorithm.header)
+                    }
+                }
+                assertEquals("ENABLED", recorder.requests.single().headers["x-amz-checksum-mode"], algorithm.header)
+                assertEquals(algorithm.header, recorder.validatedChecksumHeader, "$engineName ${algorithm.header}")
+            }
         }
     }
 
@@ -264,7 +327,7 @@ class S3FlexibleChecksumsTest {
         val objKey = "multipart-full-object"
         val parts = listOf(Random.nextBytes(5 * 1024 * 1024), Random.nextBytes(3 * 1024 * 1024))
         val whole = parts.reduce { a, b -> a + b }
-        uploadMultipart(objKey, parts, ChecksumAlgorithm.Crc32, ChecksumType.FullObject)
+        uploadMultipart(objKey, parts, ChecksumAlgorithm.Crc64Nvme, ChecksumType.FullObject)
 
         val recorder = ChecksumRecorder()
         client.withConfig { interceptors += recorder }.use {
@@ -275,10 +338,10 @@ class S3FlexibleChecksumsTest {
                 },
             ) { resp ->
                 assertContentEquals(whole, resp.body!!.toByteArray())
-                assertEquals(whole.hash(Crc32()).encodeBase64String(), resp.checksumCrc32)
+                assertEquals(whole.hash(Crc64Nvme()).encodeBase64String(), resp.checksumCrc64Nvme)
             }
         }
-        assertEquals("x-amz-checksum-crc32", recorder.validatedChecksumHeader)
+        assertEquals("x-amz-checksum-crc64nvme", recorder.validatedChecksumHeader)
     }
 
     @Test
@@ -361,6 +424,31 @@ class S3FlexibleChecksumsTest {
         assertNull(resp.checksumCrc32)
     }
 
+    @Test
+    fun testFeatureIds(): Unit = runBlocking {
+        NEW_ALGORITHMS.forEach { algorithm ->
+            val recorder = ChecksumRecorder()
+            client.withConfig { interceptors += recorder }.use {
+                it.putObject {
+                    bucket = testBucket
+                    key = "feature-ids"
+                    body = ByteStream.fromString("Hello world")
+                    checksumAlgorithm = algorithm.algorithm
+                }
+                it.getObject(
+                    GetObjectRequest {
+                        bucket = testBucket
+                        key = "feature-ids"
+                    },
+                ) { }
+            }
+
+            val (put, get) = recorder.requests.map { it.featureIds() }
+            assertTrue(put.containsAll(listOf("Z", algorithm.featureId)), "PutObject ${algorithm.header}: $put")
+            assertTrue("b" in get, "GetObject: $get")
+        }
+    }
+
     private suspend fun uploadMultipart(
         objKey: String,
         parts: List<ByteArray>,
@@ -402,6 +490,26 @@ class S3FlexibleChecksumsTest {
 }
 
 /**
+ * The checksum algorithms added by the current flexible checksums specification
+ */
+private class NewAlgorithm(
+    val algorithm: ChecksumAlgorithm,
+    val header: String,
+    val featureId: String,
+    val hashFunction: () -> HashFunction,
+    val fromPut: (PutObjectResponse) -> String?,
+    val fromGet: (GetObjectResponse) -> String?,
+)
+
+private val NEW_ALGORITHMS = listOf(
+    NewAlgorithm(ChecksumAlgorithm.Crc64Nvme, "x-amz-checksum-crc64nvme", "W", ::Crc64Nvme, { it.checksumCrc64Nvme }, { it.checksumCrc64Nvme }),
+    NewAlgorithm(ChecksumAlgorithm.Sha512, "x-amz-checksum-sha512", "AF", ::Sha512, { it.checksumSha512 }, { it.checksumSha512 }),
+    NewAlgorithm(ChecksumAlgorithm.Xxhash3, "x-amz-checksum-xxhash3", "AG", ::XxHash3, { it.checksumXxhash3 }, { it.checksumXxhash3 }),
+    NewAlgorithm(ChecksumAlgorithm.Xxhash64, "x-amz-checksum-xxhash64", "AH", ::XxHash64, { it.checksumXxhash64 }, { it.checksumXxhash64 }),
+    NewAlgorithm(ChecksumAlgorithm.Xxhash128, "x-amz-checksum-xxhash128", "AI", ::XxHash128, { it.checksumXxhash128 }, { it.checksumXxhash128 }),
+)
+
+/**
  * Records every request as sent and the response checksum header the SDK validated, if any
  */
 private class ChecksumRecorder : HttpInterceptor {
@@ -415,9 +523,19 @@ private class ChecksumRecorder : HttpInterceptor {
     }
 
     override fun readAfterExecution(context: ResponseInterceptorContext<Any, Any, HttpRequest?, HttpResponse?>) {
-        validatedChecksumHeader = context.executionContext.getOrNull(FlexibleChecksumsResponseInterceptor.ChecksumHeaderValidated)
+        validatedChecksumHeader = context.executionContext.getOrNull(ResponseChecksumAttributes.ValidatedChecksumHeader)
     }
 }
+
+/**
+ * The business metric feature IDs in the request's user agent
+ */
+private fun HttpRequest.featureIds(): List<String> = headers["User-Agent"].orEmpty()
+    .split(' ')
+    .firstOrNull { it.startsWith("m/") }
+    ?.removePrefix("m/")
+    ?.split(',')
+    .orEmpty()
 
 private fun oneShotStream(payload: ByteArray) = object : ByteStream.SourceStream() {
     override val contentLength: Long = payload.size.toLong()
