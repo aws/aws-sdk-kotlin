@@ -3579,6 +3579,12 @@
                     "traits": {
                         "smithy.api#enumValue": "ROLLBACK_READINESS"
                     }
+                },
+                "CA_ROTATION": {
+                    "target": "smithy.api#Unit",
+                    "traits": {
+                        "smithy.api#enumValue": "CA_ROTATION"
+                    }
                 }
             }
         },
@@ -9518,7 +9524,7 @@
                 "categories": {
                     "target": "com.amazonaws.eks#CategoryList",
                     "traits": {
-                        "smithy.api#documentation": "<p>The categories to use to filter insights. The following lists the available categories:</p>\n         <ul>\n            <li>\n               <p>\n                  <code>UPGRADE_READINESS</code>: Amazon EKS identifies issues that could impact your\n                    ability to upgrade to new versions of Kubernetes. These are called upgrade insights.</p>\n            </li>\n            <li>\n               <p>\n                  <code>MISCONFIGURATION</code>: Amazon EKS identifies misconfiguration in your EKS\n                    Hybrid Nodes setup that could impair functionality of your cluster or\n                    workloads. These are called configuration insights.</p>\n            </li>\n         </ul>"
+                        "smithy.api#documentation": "<p>The categories to use to filter insights. The following lists the available categories:</p>\n         <ul>\n            <li>\n               <p>\n                  <code>UPGRADE_READINESS</code>: Amazon EKS identifies issues that could impact your\n                    ability to upgrade to new versions of Kubernetes. These are called upgrade insights.</p>\n            </li>\n            <li>\n               <p>\n                  <code>MISCONFIGURATION</code>: Amazon EKS identifies misconfiguration in your EKS\n                    Hybrid Nodes setup that could impair functionality of your cluster or\n                    workloads. These are called configuration insights.</p>\n            </li>\n            <li>\n               <p>\n                  <code>CA_ROTATION</code>: Amazon EKS identifies issues that could impact your\n                    ability to complete a cluster certificate authority (CA) rotation. These are\n                    called CA rotation insights.</p>\n            </li>\n         </ul>"
                     }
                 },
                 "kubernetesVersions": {
@@ -11035,7 +11041,7 @@
                 }
             ],
             "traits": {
-                "smithy.api#documentation": "<p>Returns a list of all insights checked for against the specified cluster. You can\n            filter which insights are returned by category, associated Kubernetes version, and\n            status. The default filter lists all categories and every status.</p>\n         <p>The following lists the available categories:</p>\n         <ul>\n            <li>\n               <p>\n                  <code>UPGRADE_READINESS</code>: Amazon EKS identifies issues that could impact your\n                    ability to upgrade to new versions of Kubernetes. These are called upgrade insights.</p>\n            </li>\n            <li>\n               <p>\n                  <code>MISCONFIGURATION</code>: Amazon EKS identifies misconfiguration in your EKS\n                    Hybrid Nodes setup that could impair functionality of your cluster or\n                    workloads. These are called configuration insights.</p>\n            </li>\n         </ul>",
+                "smithy.api#documentation": "<p>Returns a list of all insights checked for against the specified cluster. You can\n            filter which insights are returned by category, associated Kubernetes version, and\n            status. The default filter lists all categories and every status.</p>\n         <p>The following lists the available categories:</p>\n         <ul>\n            <li>\n               <p>\n                  <code>UPGRADE_READINESS</code>: Amazon EKS identifies issues that could impact your\n                    ability to upgrade to new versions of Kubernetes. These are called upgrade insights.</p>\n            </li>\n            <li>\n               <p>\n                  <code>MISCONFIGURATION</code>: Amazon EKS identifies misconfiguration in your EKS\n                    Hybrid Nodes setup that could impair functionality of your cluster or\n                    workloads. These are called configuration insights.</p>\n            </li>\n            <li>\n               <p>\n                  <code>CA_ROTATION</code>: Amazon EKS identifies issues that could impact your\n                    ability to complete a cluster certificate authority (CA) rotation. These are\n                    called CA rotation insights.</p>\n            </li>\n         </ul>",
                 "smithy.api#http": {
                     "method": "POST",
                     "uri": "/clusters/{clusterName}/insights",
@@ -13898,7 +13904,7 @@
                 "type": {
                     "target": "com.amazonaws.eks#UpdateType",
                     "traits": {
-                        "smithy.api#documentation": "<p>The type of the update.</p>"
+                        "smithy.api#documentation": "<p>The type of the update.</p>\n         <p>A <code>PlatformVersionUpdate</code> is an update that Amazon EKS applies to the platform\n            version of your cluster. Amazon EKS starts these updates; you don't request them. The\n            update parameters contain the Kubernetes version of the cluster (<code>Version</code>), the\n            new platform version (<code>PlatformVersion</code>), and the platform version before the\n            update (<code>PreviousPlatformVersion</code>).</p>"
                     }
                 },
                 "params": {
@@ -14871,7 +14877,7 @@
                 "type": {
                     "target": "com.amazonaws.eks#UpdateParamType",
                     "traits": {
-                        "smithy.api#documentation": "<p>The keys associated with an update request.</p>"
+                        "smithy.api#documentation": "<p>The keys associated with an update request.</p>\n         <p>For a <code>PlatformVersionUpdate</code>, <code>PreviousPlatformVersion</code> is the\n            platform version of the cluster before the update.</p>"
                     }
                 },
                 "value": {
@@ -15247,6 +15253,12 @@
                     "traits": {
                         "smithy.api#enumValue": "SigningStatus"
                     }
+                },
+                "PREVIOUS_PLATFORM_VERSION": {
+                    "target": "smithy.api#Unit",
+                    "traits": {
+                        "smithy.api#enumValue": "PreviousPlatformVersion"
+                    }
                 }
             }
         },
@@ -15564,6 +15576,12 @@
                     "target": "smithy.api#Unit",
                     "traits": {
                         "smithy.api#enumValue": "CertificateAuthorityUpdate"
+                    }
+                },
+                "PLATFORM_VERSION_UPDATE": {
+                    "target": "smithy.api#Unit",
+                    "traits": {
+                        "smithy.api#enumValue": "PlatformVersionUpdate"
                     }
                 }
             }

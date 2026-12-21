@@ -4240,7 +4240,7 @@
                 }
             ],
             "traits": {
-                "smithy.api#documentation": "<p>Creates an IAM role from the specified role template. The new role takes its\n            configuration—including its name, path, trust policy, inline and managed policies,\n            permissions boundary, tags, and maximum session duration—from the role\n            template version that you specify. For more information about roles, see <a href=\"https://docs.aws.amazon.com/IAM/latest/UserGuide/id_roles.html\">IAM roles</a> in the\n                <i>IAM User Guide</i>.</p>\n         <p>If the template version defines parameters, use the <code>ReplacementValues</code>\n            parameter to supply the values that the service substitutes into the role during\n            creation.</p>"
+                "smithy.api#documentation": "<p>Acquires an IAM role from the specified role template, creating the role if it\n            does not already exist in the account. The role takes its\n            configuration—including its name, path, trust policy, inline and managed policies,\n            permissions boundary, tags, and maximum session duration—from the role\n            template version that you specify. For more information about roles, see <a href=\"https://docs.aws.amazon.com/IAM/latest/UserGuide/id_roles.html\">IAM roles</a> in the\n                <i>IAM User Guide</i>.</p>\n         <p>If the template version defines parameters, use the <code>ReplacementValues</code>\n            parameter to supply the values that the service substitutes into the role during\n            creation.</p>"
             }
         },
         "com.amazonaws.iam#AcquireRoleRequest": {
@@ -4276,7 +4276,7 @@
                 "Role": {
                     "target": "com.amazonaws.iam#Role",
                     "traits": {
-                        "smithy.api#documentation": "<p>A structure that contains details about the IAM role that was created.</p>",
+                        "smithy.api#documentation": "<p>A structure that contains details about the IAM role that <code>AcquireRole</code> created or returned.</p>",
                         "smithy.api#required": {}
                     }
                 }
@@ -10955,7 +10955,7 @@
                     }
                 },
                 "IdentityStoreArn": {
-                    "target": "com.amazonaws.iam#arnType",
+                    "target": "com.amazonaws.iam#identityStoreArnType",
                     "traits": {
                         "smithy.api#documentation": "<p>The Amazon Resource Name (ARN) of the identity store that is resolved from the\n            associated IAM Identity Center instance.</p>\n         <p>For the format, see <a href=\"https://docs.aws.amazon.com/singlesignon/latest/APIReference/API_InstanceMetadata.html\">InstanceMetadata</a> in the <i>IAM Identity Center API Reference</i>.</p>\n         <p>This element is returned only when an IAM Identity Center instance is associated with the OIDC provider.</p>"
                     }
@@ -11657,7 +11657,7 @@
                     }
                 },
                 "IdentityStoreArn": {
-                    "target": "com.amazonaws.iam#arnType",
+                    "target": "com.amazonaws.iam#identityStoreArnType",
                     "traits": {
                         "smithy.api#documentation": "<p>The Amazon Resource Name (ARN) of the identity store that is resolved from the\n            associated IAM Identity Center instance.</p>\n         <p>For the format, see <a href=\"https://docs.aws.amazon.com/singlesignon/latest/APIReference/API_InstanceMetadata.html\">InstanceMetadata</a> in the <i>IAM Identity Center API Reference</i>.</p>\n         <p>This element is returned only when an IAM Identity Center instance is associated with the SAML provider.</p>"
                     }
@@ -23798,10 +23798,19 @@
         "com.amazonaws.iam#identityCenterInstanceArnType": {
             "type": "string",
             "traits": {
-                "smithy.api#documentation": "<p>Contains the Amazon Resource Name (ARN) of an IAM Identity Center instance. The value\n         can be from 1 to 1224 characters in length.</p>\n         <p>For the format, see <a href=\"https://docs.aws.amazon.com/singlesignon/latest/APIReference/API_InstanceMetadata.html\">InstanceMetadata</a> in the <i>IAM Identity Center API Reference</i>.</p>",
+                "smithy.api#documentation": "<p>Contains the Amazon Resource Name (ARN) of an IAM Identity Center instance. The value\n         can be from 10 to 1224 characters in length.</p>\n         <p>For the format, see <a href=\"https://docs.aws.amazon.com/singlesignon/latest/APIReference/API_InstanceMetadata.html\">InstanceMetadata</a> in the <i>IAM Identity Center API Reference</i>.</p>",
                 "smithy.api#length": {
-                    "min": 1,
+                    "min": 10,
                     "max": 1224
+                }
+            }
+        },
+        "com.amazonaws.iam#identityStoreArnType": {
+            "type": "string",
+            "traits": {
+                "smithy.api#length": {
+                    "min": 62,
+                    "max": 93
                 }
             }
         },
