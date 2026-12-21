@@ -379,6 +379,18 @@
             "brazilName": "AwsSdkKotlinBudgets"
         },
         {
+            "sdkId": "CODA",
+            "namespace": "aws.sdk.kotlin.services.coda",
+            "artifactName": "coda",
+            "brazilName": "AwsSdkKotlinCoda"
+        },
+        {
+            "sdkId": "CODA Access",
+            "namespace": "aws.sdk.kotlin.services.codaaccess",
+            "artifactName": "codaaccess",
+            "brazilName": "AwsSdkKotlinCodaAccess"
+        },
+        {
             "sdkId": "Chime",
             "namespace": "aws.sdk.kotlin.services.chime",
             "artifactName": "chime",
@@ -1411,12 +1423,6 @@
             "brazilName": "AwsSdkKotlinLocation"
         },
         {
-            "sdkId": "LookoutEquipment",
-            "namespace": "aws.sdk.kotlin.services.lookoutequipment",
-            "artifactName": "lookoutequipment",
-            "brazilName": "AwsSdkKotlinLookoutequipment"
-        },
-        {
             "sdkId": "MPA",
             "namespace": "aws.sdk.kotlin.services.mpa",
             "artifactName": "mpa",
@@ -1879,12 +1885,6 @@
             "brazilName": "AwsSdkKotlinPricingPlanManager"
         },
         {
-            "sdkId": "Proton",
-            "namespace": "aws.sdk.kotlin.services.proton",
-            "artifactName": "proton",
-            "brazilName": "AwsSdkKotlinProton"
-        },
-        {
             "sdkId": "QApps",
             "namespace": "aws.sdk.kotlin.services.qapps",
             "artifactName": "qapps",
@@ -2345,6 +2345,12 @@
             "namespace": "aws.sdk.kotlin.services.ssmsap",
             "artifactName": "ssmsap",
             "brazilName": "AwsSdkKotlinSsmSap"
+        },
+        {
+            "sdkId": "Startups",
+            "namespace": "aws.sdk.kotlin.services.startups",
+            "artifactName": "startups",
+            "brazilName": "AwsSdkKotlinStartups"
         },
         {
             "sdkId": "Storage Gateway",
