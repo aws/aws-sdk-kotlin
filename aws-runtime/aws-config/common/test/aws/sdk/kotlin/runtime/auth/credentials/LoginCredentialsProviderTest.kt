@@ -8,6 +8,7 @@ package aws.sdk.kotlin.runtime.auth.credentials
 import aws.sdk.kotlin.runtime.auth.credentials.internal.credentials
 import aws.sdk.kotlin.runtime.http.interceptors.businessmetrics.AwsBusinessMetric
 import aws.sdk.kotlin.runtime.http.interceptors.businessmetrics.withBusinessMetric
+import aws.smithy.kotlin.runtime.auth.awscredentials.CredentialsRefreshBehavior
 import aws.smithy.kotlin.runtime.http.Headers
 import aws.smithy.kotlin.runtime.http.HttpBody
 import aws.smithy.kotlin.runtime.http.HttpStatusCode
@@ -190,6 +191,7 @@ class LoginCredentialsProviderTest {
             expiration = expectedExpiration,
             providerName = "LOGIN",
             accountId = "123456789",
+            refreshBehavior = CredentialsRefreshBehavior.RefreshableWithStaticStability,
         ).withBusinessMetric(AwsBusinessMetric.Credentials.CREDENTIALS_LOGIN)
 
         assertEquals(expected, actual)
@@ -283,5 +285,43 @@ class LoginCredentialsProviderTest {
         val request = refreshAndCaptureRequest(expiredTokenContents("\"signInRegion\": \"\""))
         val host = request.url.host.toString()
         assertTrue(host.contains("us-west-2"), "expected us-west-2 in host, got $host")
+    }
+
+    @Test
+    fun testCachesBetweenResolutions() = runTest {
+        // `expiresIn` puts the refreshed credentials an hour ahead of the clock, so the second resolution is served
+        // from the cache: a single expectation, so a second token exchange would fail the connection assertion.
+        val serviceResp = """
+        {
+            "accessToken": {
+                "accessKeyId": "AKID",
+                "secretAccessKey": "secret",
+                "sessionToken": "session-token"
+            },
+            "expiresIn": 3600,
+            "refreshToken": "new-refresh-token",
+            "tokenType": "aws_sigv4"
+        }
+        """
+        val engine = buildTestConnection {
+            expect(
+                HttpResponse(HttpStatusCode.OK, Headers.Empty, HttpBody.fromBytes(serviceResp.encodeToByteArray())),
+            )
+        }
+        val key = getLoginCacheFilename("arn:aws:iam::123456789:user/TestUser")
+        val testPlatform = TestPlatformProvider.of(
+            env = mapOf("HOME" to "/home"),
+            fs = mapOf("/home/.aws/login/cache/$key" to TestFile(expiredTokenContents())),
+        )
+        val provider = LoginCredentialsProvider(
+            loginSession = "arn:aws:iam::123456789:user/TestUser",
+            region = "us-west-2",
+            httpClient = engine,
+            platformProvider = testPlatform,
+            clock = ManualClock(epoch = Instant.fromIso8601("2020-10-16T03:56:00Z")),
+        )
+
+        assertEquals(provider.resolve(), provider.resolve())
+        engine.assertRequests()
     }
 }
