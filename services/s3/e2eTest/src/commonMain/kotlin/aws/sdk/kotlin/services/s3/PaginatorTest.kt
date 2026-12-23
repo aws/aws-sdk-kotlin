@@ -6,7 +6,6 @@ package aws.sdk.kotlin.e2etest
 
 import aws.sdk.kotlin.services.s3.abortMultipartUpload
 import aws.sdk.kotlin.services.s3.createMultipartUpload
-import aws.sdk.kotlin.services.s3.model.CompletedPart
 import aws.sdk.kotlin.services.s3.paginators.listPartsPaginated
 import aws.sdk.kotlin.services.s3.uploadPart
 import aws.smithy.kotlin.runtime.content.ByteStream
@@ -53,17 +52,13 @@ class PaginatorTest {
         }.uploadId!!
 
         try {
-            expectedParts.map { idx ->
-                val part = client.uploadPart {
+            expectedParts.forEach { idx ->
+                client.uploadPart {
                     bucket = testBucket
                     key = "list-parts-test"
                     uploadId = id
                     partNumber = idx
                     body = ByteStream.fromBytes(chunk)
-                }
-                CompletedPart {
-                    partNumber = idx
-                    eTag = part.eTag
                 }
             }
 
