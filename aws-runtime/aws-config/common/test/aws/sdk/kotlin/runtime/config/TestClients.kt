@@ -35,6 +35,7 @@ internal interface TestClient : SdkClient {
     class Config private constructor(builder: Builder) :
         SdkClientConfig,
         AwsSdkClientConfig,
+        ClockSkewConfig,
         LogRedactionConfig,
         RetryClientConfig,
         RetryStrategyClientConfig by builder.buildRetryStrategyClientConfig() {
@@ -46,11 +47,13 @@ internal interface TestClient : SdkClient {
         override var regionProvider: RegionProvider = builder.regionProvider ?: DefaultRegionProviderChain()
         override var useFips: Boolean = builder.useFips ?: false
         override var useDualStack: Boolean = builder.useDualStack ?: false
+        override val disableClockSkewCorrection: Boolean = builder.disableClockSkewCorrection ?: false
         override val applicationId: String? = builder.applicationId
 
         // new: inherits builder equivalents for Config base classes
         class Builder :
             AwsSdkClientConfig.Builder,
+            ClockSkewConfig.Builder,
             LogRedactionConfig.Builder,
             SdkClientConfig.Builder<Config>,
             RetryClientConfig.Builder,
@@ -63,6 +66,7 @@ internal interface TestClient : SdkClient {
             override var regionProvider: RegionProvider? = null
             override var useFips: Boolean? = null
             override var useDualStack: Boolean? = null
+            override var disableClockSkewCorrection: Boolean? = null
             override var applicationId: String? = null
             override fun build(): Config = Config(this)
         }

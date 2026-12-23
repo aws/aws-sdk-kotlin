@@ -143,6 +143,13 @@ public val AwsProfile.disableRequestCompression: Boolean?
     get() = getBooleanOrNull("disable_request_compression")
 
 /**
+ * Whether automatic clock skew correction is disabled.
+ */
+@InternalSdkApi
+public val AwsProfile.disableClockSkewCorrection: Boolean?
+    get() = getBooleanOrNull("disable_clock_skew_correction")
+
+/**
  * The threshold used to determine when a request should be compressed
  */
 @InternalSdkApi
