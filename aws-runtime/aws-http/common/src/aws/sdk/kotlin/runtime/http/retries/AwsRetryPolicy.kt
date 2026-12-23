@@ -5,13 +5,25 @@
 
 package aws.sdk.kotlin.runtime.http.retries
 
+import aws.sdk.kotlin.runtime.InternalSdkApi
 import aws.smithy.kotlin.runtime.ServiceErrorMetadata
 import aws.smithy.kotlin.runtime.ServiceException
+import aws.smithy.kotlin.runtime.ServiceException.ErrorType
+import aws.smithy.kotlin.runtime.collections.AttributeKey
+import aws.smithy.kotlin.runtime.http.HttpStatusCode
 import aws.smithy.kotlin.runtime.http.response.HttpResponse
 import aws.smithy.kotlin.runtime.retries.policy.RetryDirective
 import aws.smithy.kotlin.runtime.retries.policy.RetryErrorType.Throttling
 import aws.smithy.kotlin.runtime.retries.policy.RetryErrorType.Transient
 import aws.smithy.kotlin.runtime.retries.policy.StandardRetryPolicy
+
+/**
+ * Set on a [ServiceException] whose rejected credentials were marked for refresh by a credentials provider that caches
+ * them, so that a retry resolves refreshed credentials. [AwsRetryPolicy] retries `ExpiredToken` and `ExpiredTokenException`
+ * only when this is set; otherwise the retry would be signed with the same rejected credentials.
+ */
+@InternalSdkApi
+public val CredentialsMarkedForRefresh: AttributeKey<Boolean> = AttributeKey("aws.sdk.kotlin#CredentialsMarkedForRefresh")
 
 /**
  * The standard policy for AWS service clients that defines which error conditions are retryable and how. This policy
@@ -20,6 +32,8 @@ import aws.smithy.kotlin.runtime.retries.policy.StandardRetryPolicy
  * * Any [ServiceException] with an `sdkErrorMetadata.errorCode` of:
  *   * `BandwidthLimitExceeded`
  *   * `EC2ThrottledException`
+ *   * `ExpiredToken` and `ExpiredTokenException`, only when the rejected credentials were marked for refresh (see
+ *     [CredentialsMarkedForRefresh])
  *   * `IDPCommunicationError` (only STS throws it)
  *   * `LimitExceededException`
  *   * `PriorRequestNotComplete`
@@ -40,6 +54,11 @@ import aws.smithy.kotlin.runtime.retries.policy.StandardRetryPolicy
  *   * 502 (Bad Gateway)
  *   * 503 (Service Unavailable)
  *   * 504 (Gateway Timeout)
+ * * Any [ServiceException] with an `sdkErrorMetadata.statusCode` of 429 (Too Many Requests) that was not matched to a
+ *   modeled error (its `sdkErrorMetadata.errorType` is [ErrorType.Unknown]), which is retried as throttling. The
+ *   retryable and throttling traits of a modeled error take precedence over this rule. For `awsQueryCompatible`
+ *   services, an `x-amzn-query-error` header can set the error type of an unmodeled error, in which case this rule
+ *   does not apply.
  *
  * If none of those conditions match, this policy delegates to [StandardRetryPolicy]. See that class's documentation for
  * more information about how it evaluates exceptions.
@@ -71,6 +90,8 @@ public open class AwsRetryPolicy : StandardRetryPolicy() {
             "TransactionInProgressException" to Throttling,
         )
 
+        internal val invalidCredentialErrorCodes = setOf("ExpiredToken", "ExpiredTokenException")
+
         internal val knownStatusCodes = mapOf(
             500 to Transient,
             502 to Transient,
@@ -84,10 +105,21 @@ public open class AwsRetryPolicy : StandardRetryPolicy() {
         else -> null
     }
 
-    private fun evaluateServiceException(ex: ServiceException): RetryDirective? = with(ex.sdkErrorMetadata) {
-        (knownErrorTypes[errorCode] ?: knownStatusCodes[statusCode])
+    private fun evaluateServiceException(ex: ServiceException): RetryDirective? {
+        val metadata = ex.sdkErrorMetadata
+        if (metadata.errorCode in invalidCredentialErrorCodes) {
+            val markedForRefresh = metadata.attributes.getOrNull(CredentialsMarkedForRefresh) == true
+            return if (markedForRefresh) RetryDirective.RetryError(Transient) else null
+        }
+        return (knownErrorTypes[metadata.errorCode] ?: knownStatusCodes[metadata.statusCode] ?: metadata.unmodeledThrottle())
             ?.let { RetryDirective.RetryError(it) }
     }
+
+    /**
+     * An HTTP 429 response whose error was not matched to a modeled error is treated as throttling. Modeled errors set
+     * their own error type, so they are left to [StandardRetryPolicy].
+     */
+    private fun ServiceErrorMetadata.unmodeledThrottle() = if (statusCode == HttpStatusCode.TooManyRequests.value && errorType == ErrorType.Unknown) Throttling else null
 
     private val ServiceErrorMetadata.statusCode: Int?
         get() = (protocolResponse as? HttpResponse)?.status?.value

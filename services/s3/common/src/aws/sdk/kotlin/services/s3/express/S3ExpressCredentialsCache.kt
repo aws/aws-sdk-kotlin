@@ -25,7 +25,16 @@ internal data class S3ExpressCredentialsCacheKey(
      * The base credentials used to resolve session credentials
      */
     val baseCredentials: Credentials,
-)
+) {
+    // Keys match on the bucket and the base credentials' identity. Their expiration and attributes are left out: they
+    // can change while the identity stays the same, for example when a credentials cache marks rejected credentials as
+    // expired, and the session credentials already created for that identity are still the right ones to use.
+    private val baseIdentity = Triple(baseCredentials.accessKeyId, baseCredentials.secretAccessKey, baseCredentials.sessionToken)
+
+    override fun equals(other: Any?): Boolean = other is S3ExpressCredentialsCacheKey && bucket == other.bucket && baseIdentity == other.baseIdentity
+
+    override fun hashCode(): Int = 31 * bucket.hashCode() + baseIdentity.hashCode()
+}
 
 internal data class S3ExpressCredentialsCacheValue(
     /**

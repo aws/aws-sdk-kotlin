@@ -1,5 +1,52 @@
 # Changelog
 
+## [1.10.1] - 12/23/2026
+
+### Features
+* (**cognitoidentityprovider**) This release adds APIs that associate managed login branding and terms with multiple user pool clients and a MessageAction parameter on AdminResetUserPassword that lets administrators suppress the password-reset message so users receive a reset code only when they start password recovery themselves.
+* (**connectcampaignsv2**) Amazon Connect Campaigns SDK update for task campaigns
+* (**ec2**) Adds new instance types to the InstanceType enum. T9g are burstable general-purpose instances. I9g and I9ge are storage-optimized and X9g and X9gd are memory-optimized. G7, Trn3, and P7 are accelerated computing instances. All are built on the AWS Nitro System.
+* (**lightsail**) This release adds the fullSnapshotSizeInBytes field to the GetDiskSnapshot, GetDiskSnapshots, GetInstanceSnapshot, and GetInstanceSnapshots API responses, which reports the full stored size of a snapshot in bytes.
+* (**medialive**) This release adds the AribDynamicAudioTrack setting to AWS Elemental MediaLive audio descriptions, which updates input audio channel selection and AAC settings dynamically based on the audio mode signaled in ARIB STD-B39 VANC.
+* (**mediatailor**) Add DASH tag processor function
+* (**resiliencehubv2**) AWS Resilience Hub adds attributed resources to ListDependencies, the busiest resources whose DNS queries are attributed to each dependency, with the number of attributed resources per dependency and per data point.
+* (**sagemaker**) Amazon SageMaker Batch Transform now supports G7 instances, powered by NVIDIA RTX PRO 4500 Blackwell Server Edition GPUs. They deliver highly cost-effective and powerful performance for generative AI inference.
+
+## [1.10.0] - 12/22/2026
+
+### Features
+* (**account**) This release adds three new API operations (GetMpaConfiguration, PutMpaConfiguration, and DeleteMpaConfiguration) to manage multi-party approval for an AWS Organizations management account. It also makes AccountId optional in the primary email operations when multi-party approval is enabled.
+* (**bedrockagentcore**) Deprecates the legacy Amazon Bedrock AgentCore Registry SearchRegistryRecords operation, which reached end of support on 2026-10-30. Use AWS Agent Registry instead.
+* (**bedrockagentcorecontrol**) Deprecates the legacy Amazon Bedrock AgentCore Registry operations for registries and registry records, which reached end of support on 2026-10-30. Use AWS Agent Registry instead.
+* (**connect**) Amazon Connect Customer now offers 14 public APIs to create, manage, and search analytics dashboards and widgets. You can use these APIs to create dashboards and widgets in bulk, keep their definitions consistent across instances, and manage them in your existing CI-CD workflows.
+* (**dsql**) Adds support for ephemeral clusters and early-access features in Amazon Aurora DSQL, including creating a cluster on a preview major version. Adds ephemeral, earlyAccess, and versions to CreateCluster requests and to CreateCluster and GetCluster responses.
+* (**ec2**) Add nlb to IpamPolicyResourceType.
+* (**kms**) This release adds support for ML-DSA (Module-Lattice-Based Digital Signature Algorithm) data key pairs with the GenerateDataKeyPair and GenerateDataKeyPairWithoutPlaintext APIs in AWS KMS. ML-DSA, as specified in NIST FIPS 204, is a post-quantum digital signature algorithm.
+* (**mpa**) Multi-party approval now blocks deletion of an approval team while an integrated AWS service still depends on it, and reports which service blocked the request to end customers.
+* ⚠ **IMPORTANT**: Make the new retry behavior the default and remove the `AWS_NEW_RETRIES_2026` opt-in. The `standard` and `adaptive` retry modes now use a 50 ms base delay, a scale factor of 2.0, a retry cost of 14 tokens, a throttling retry cost of 5 tokens, and long-polling backoff, and they retry unmodeled HTTP 429 responses as throttling errors. The `legacy` retry mode remains an alias for `standard`.
+* Supported AWS credential providers now continue using cached credentials after refresh failures and retry refresh with backoff. Requests rejected with `ExpiredToken` or `ExpiredTokenException` now invalidate cached credentials and are retried, with credentials resolved again for each retry attempt. This improves resilience to temporary credential source outages. Credential refresh also uses standard refresh windows. During an outage, requests may reach the service and return authentication errors instead of failing client-side during credential refresh. `SsoCredentialsProvider`, `StsAssumeRoleCredentialsProvider` and `StsWebIdentityCredentialsProvider` are now closeable; close them when you are done with them to release the cache. See https://docs.aws.amazon.com/sdkref/latest/guide/feature-credential-refresh.html for details and the full list of providers.
+
+### Fixes
+* (**aws-config**) Leave the expiration unset on credentials from a credential process that does not report one, instead of reporting an expiration in the year 275760 that suppressed refresh entirely
+
+### Miscellaneous
+* ⚠ **IMPORTANT**: Publish only the [reduced-size JVM JARs](https://github.com/aws/aws-sdk-kotlin/discussions/1818). The default JAR for each artifact is now the reduced JAR, and the `optimized` classifier is no longer published. Remove the `optimized` classifier from any dependencies that use it.
+* **Breaking**: Remove the `macosX64` Kotlin/Native target, which Kotlin 2.5.0 no longer supports. The SDK no longer publishes `macosX64` artifacts; consumers targeting `macosX64` must remove that target
+* **Breaking**: Upgrade to Kotlin 2.5.0
+
+## [1.9.63] - 12/21/2026
+
+### Features
+* (**connecthealth**) Amazon Connect Health adds baseSectionsToInclude to CustomTemplate. A custom note template can now keep some or all standard sections of its base template and only give instructions for sections it rewrites or adds.
+* (**continuum**) Adds optional accessToken to GitHubConfiguration in CreateIntegration for GitHub fine-grained access tokens. Adds optional sourceRepository to GetCodeFinding, ListCodeFindings, GetCodeIssue and ListCodeIssues. Enables tagging for Continuum environments and collectors.
+* (**omics**) Adds the resourceDigestsUri field to GetRun, a presigned URL to a file that lists the digest of every input of a run started with parametersUri. Adds the parametersUri field to the per-run settings of StartRunBatch, so each run in a batch can read its parameters from a file in Amazon S3.
+* (**securityhub**) Introducing AWS Security Hub Extended Auto Deployment, which lets you set up an Extended plan partner product and deploy its security capabilities to the accounts in your organization from Security Hub, with deployment status in one place.
+* (**securityir**) Update public SDK docs to remove internal comments.
+* (**workspaces**) Adds SelectedSnapshotTimestamp to RestoreWorkspace and RebuildWorkspaces, so customers can restore or rebuild a WorkSpace from a specific snapshot. DescribeWorkspaceSnapshots now returns when each snapshot expires and how it differs from the current WorkSpace.
+
+### Documentation
+* (**route53resolver**) Documentation updates for Route 53 Resolver on Outposts and DNS Firewall AutoAllowlist.
+
 ## [1.9.62] - 12/18/2026
 
 ### Features

@@ -60,7 +60,6 @@ The AWS SDK for Kotlin is a Kotlin Multiplatform project. In addition to Kotlin/
 |---------------------|----------|-----------------|
 | `linuxX64`          | Linux    | Yes             |
 | `linuxArm64`        | Linux    | No              |
-| `macosX64`          | macOS    | No              |
 | `macosArm64`        | macOS    | Yes             |
 | `iosArm64`          | macOS    | No              |
 | `iosX64`            | macOS    | No              |

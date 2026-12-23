@@ -116,4 +116,4 @@ configureMinorVersionStrategyRules(lintPaths)
 tasks.register<SonatypeCentralPortalPublishTask>("publishToCentralPortal") { }
 tasks.register<SonatypeCentralPortalWaitForPublicationTask>("waitForCentralPortalPublication") { }
 
-configureJarReduction("aws/sdk/kotlin")
+configureJarReduction()
