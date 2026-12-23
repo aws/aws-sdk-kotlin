@@ -7,22 +7,23 @@ package aws.sdk.kotlin.runtime.config.retries
 
 import aws.sdk.kotlin.runtime.ConfigurationException
 import aws.sdk.kotlin.runtime.config.AwsSdkSetting
-import aws.sdk.kotlin.runtime.config.profile.loadAwsSharedConfig
 import aws.smithy.kotlin.runtime.ClientException
+import aws.smithy.kotlin.runtime.client.config.RetryMode
 import aws.smithy.kotlin.runtime.retries.AdaptiveRetryStrategy
 import aws.smithy.kotlin.runtime.retries.StandardRetryStrategy
 import aws.smithy.kotlin.runtime.retries.delay.ExponentialBackoffWithJitter
+import aws.smithy.kotlin.runtime.retries.delay.RetryCapacityExceededException
 import aws.smithy.kotlin.runtime.retries.delay.StandardRetryTokenBucket
+import aws.smithy.kotlin.runtime.retries.policy.RetryErrorType
 import aws.smithy.kotlin.runtime.util.TestFile
 import aws.smithy.kotlin.runtime.util.TestPlatformProvider
-import aws.smithy.kotlin.runtime.util.asyncLazy
 import kotlinx.coroutines.test.runTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFailsWith
-import kotlin.test.assertFalse
 import kotlin.test.assertIs
 import kotlin.test.assertTrue
+import kotlin.time.Duration.Companion.milliseconds
 
 class ResolveRetryStrategyTest {
     @Test
@@ -262,10 +263,8 @@ class ResolveRetryStrategyTest {
     }
 
     @Test
-    fun itResolvesNewRetriesFromEnvironmentVariable() = runTest {
-        val platform = TestPlatformProvider.of(
-            env = mapOf(AwsSdkSetting.AwsNewRetries.envVar to "true"),
-        )
+    fun itAppliesStandardDefaultsWhenNothingIsConfigured() = runTest {
+        val platform = TestPlatformProvider.of() // no environment variables / system properties / profile
 
         val strategy = assertIs<StandardRetryStrategy>(resolveRetryStrategy(platform))
         val delayConfig = assertIs<ExponentialBackoffWithJitter.Config>(strategy.config.delayProvider.config)
@@ -279,12 +278,12 @@ class ResolveRetryStrategyTest {
     }
 
     @Test
-    fun itResolvesNewRetriesFromSystemProperty() = runTest {
+    fun itAppliesStandardDefaultsToAdaptiveMode() = runTest {
         val platform = TestPlatformProvider.of(
-            props = mapOf(AwsSdkSetting.AwsNewRetries.sysProp to "true"),
+            env = mapOf(AwsSdkSetting.AwsRetryMode.envVar to "adaptive"),
         )
 
-        val strategy = assertIs<StandardRetryStrategy>(resolveRetryStrategy(platform))
+        val strategy = assertIs<AdaptiveRetryStrategy>(resolveRetryStrategy(platform))
         val delayConfig = assertIs<ExponentialBackoffWithJitter.Config>(strategy.config.delayProvider.config)
         val bucketConfig = assertIs<StandardRetryTokenBucket.Config>(strategy.config.tokenBucket.config)
 
@@ -296,15 +295,58 @@ class ResolveRetryStrategyTest {
     }
 
     @Test
-    fun itDoesNotApplyNewRetriesDefaultsWhenDisabled() = runTest {
-        val platform = TestPlatformProvider.of(
-            env = mapOf(AwsSdkSetting.AwsNewRetries.envVar to "false"),
-        )
-
-        val config = resolveRetryConfig(platform, asyncLazy { loadAwsSharedConfig(platform).activeProfile })
-        assertFalse(config.useNewRetries)
+    fun itChargesFullRetryCostForTransientRetriesByDefault() = runTest {
+        // The token bucket must charge STANDARD_RETRY_COST (14), not STANDARD_THROTTLING_RETRY_COST (5), for
+        // transient retries without any opt-in.
+        val platform = TestPlatformProvider.of()
 
         val strategy = assertIs<StandardRetryStrategy>(resolveRetryStrategy(platform))
-        assertFalse(strategy.config.enableLongPollingBackoff)
+        assertEquals(500 / STANDARD_RETRY_COST, countTransientRetries(strategy))
+    }
+
+    @Test
+    fun itAppliesStandardDefaultsInLegacyMode() = runTest {
+        val strategy = assertIs<StandardRetryStrategy>(
+            buildRetryStrategy(ResolvedRetryConfig(null, RetryMode.LEGACY), defaultMaxAttempts = 4, defaultInitialDelay = 25.milliseconds),
+        )
+        assertTrue(strategy !is AdaptiveRetryStrategy)
+        val delayConfig = assertIs<ExponentialBackoffWithJitter.Config>(strategy.config.delayProvider.config)
+        val bucketConfig = assertIs<StandardRetryTokenBucket.Config>(strategy.config.tokenBucket.config)
+
+        assertEquals(4, strategy.config.maxAttempts)
+        assertEquals(25.milliseconds, delayConfig.initialDelay)
+        assertEquals(STANDARD_SCALE_FACTOR, delayConfig.scaleFactor)
+        assertEquals(STANDARD_RETRY_COST, bucketConfig.retryCost)
+        assertEquals(STANDARD_THROTTLING_RETRY_COST, bucketConfig.timeoutRetryCost)
+        assertTrue(strategy.config.enableLongPollingBackoff)
+        assertEquals(500 / STANDARD_RETRY_COST, countTransientRetries(strategy))
+    }
+
+    @Test
+    fun itAppliesServiceDefaultsInStandardMode() = runTest {
+        val strategy = assertIs<StandardRetryStrategy>(
+            buildRetryStrategy(ResolvedRetryConfig(null, RetryMode.STANDARD), defaultMaxAttempts = 4, defaultInitialDelay = 25.milliseconds),
+        )
+        val delayConfig = assertIs<ExponentialBackoffWithJitter.Config>(strategy.config.delayProvider.config)
+
+        assertEquals(4, strategy.config.maxAttempts)
+        assertEquals(25.milliseconds, delayConfig.initialDelay)
+    }
+
+    /**
+     * Schedule transient retries on the strategy's bucket (maxCapacity=500, circuit-breaker mode, initialTryCost=0)
+     * until capacity is exhausted. The count reveals the per-retry cost.
+     */
+    private suspend fun countTransientRetries(strategy: StandardRetryStrategy): Int {
+        var token = strategy.config.tokenBucket.acquireToken()
+        var transientRetries = 0
+        val result = runCatching {
+            while (true) {
+                token = token.scheduleRetry(RetryErrorType.Transient)
+                transientRetries++
+            }
+        }
+        assertIs<RetryCapacityExceededException>(result.exceptionOrNull())
+        return transientRetries
     }
 }
