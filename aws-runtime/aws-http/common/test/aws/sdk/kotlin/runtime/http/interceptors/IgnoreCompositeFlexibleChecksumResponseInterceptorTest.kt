@@ -6,7 +6,7 @@ package aws.sdk.kotlin.runtime.http.interceptors
 
 import aws.smithy.kotlin.runtime.client.config.ResponseHttpChecksumConfig
 import aws.smithy.kotlin.runtime.http.*
-import aws.smithy.kotlin.runtime.http.interceptors.FlexibleChecksumsResponseInterceptor
+import aws.smithy.kotlin.runtime.http.interceptors.ResponseChecksumAttributes
 import aws.smithy.kotlin.runtime.http.operation.HttpDeserializer
 import aws.smithy.kotlin.runtime.http.operation.HttpSerializer
 import aws.smithy.kotlin.runtime.http.operation.SdkHttpOperation
@@ -35,7 +35,7 @@ class IgnoreCompositeFlexibleChecksumResponseInterceptorTest {
         }
         op.interceptors.add(IgnoreCompositeFlexibleChecksumResponseInterceptor(false, ResponseHttpChecksumConfig.WHEN_SUPPORTED, null))
         op.roundTrip(client, Unit)
-        return op.context.getOrNull(FlexibleChecksumsResponseInterceptor.ChecksumHeaderValidated)
+        return op.context.getOrNull(ResponseChecksumAttributes.ValidatedChecksumHeader)
     }
 
     // Cases from the flexible checksums SEP's S3 customization tests
@@ -63,6 +63,6 @@ class IgnoreCompositeFlexibleChecksumResponseInterceptorTest {
 
     @Test
     fun itValidatesFullObjectChecksums() = runTest {
-        assertEquals("x-amz-checksum-crc32", validatedHeader(Headers { append("x-amz-checksum-crc32", "i9aeUg==") }))
+        assertEquals("x-amz-checksum-crc64nvme", validatedHeader(Headers { append("x-amz-checksum-crc64nvme", "OOJZ0D8xKts=") }))
     }
 }
