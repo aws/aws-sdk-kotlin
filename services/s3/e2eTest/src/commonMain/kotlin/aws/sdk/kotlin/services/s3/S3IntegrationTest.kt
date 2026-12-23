@@ -225,18 +225,23 @@ class S3BucketOpsIntegrationTest {
             checksumAlgorithm = ChecksumAlgorithm.Sha256
         }
 
+        // The checksum mode is left unset to check that the SDK enables it by default
         val req = GetObjectRequest {
             bucket = testBucket
             key = keyName
-            checksumMode = ChecksumMode.Enabled
         }
 
-        val roundTrippedContents = client.getObject(req) {
-            assertEquals(resp.checksumSha256, it.checksumSha256)
-            it.body?.decodeToString()
+        val recorder = ChecksumModeRecorder()
+        val roundTrippedContents = client.withConfig { interceptors += recorder }.use { s3 ->
+            s3.getObject(req) {
+                assertEquals(resp.checksumSha256, it.checksumSha256)
+                it.body?.decodeToString()
+            }
         }
 
         assertEquals(contents, roundTrippedContents)
+        assertEquals("ENABLED", recorder.checksumModeSent)
+        assertEquals("x-amz-checksum-sha256", recorder.validatedChecksumHeader)
     }
 
     @Test

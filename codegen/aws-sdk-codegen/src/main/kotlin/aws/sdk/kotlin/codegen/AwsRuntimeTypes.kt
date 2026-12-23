@@ -73,6 +73,8 @@ object AwsRuntimeTypes {
         object Interceptors : RuntimeTypePackage(AwsKotlinDependency.AWS_HTTP, "interceptors") {
             val AddUserAgentMetadataInterceptor = symbol("AddUserAgentMetadataInterceptor")
             val IgnoreCompositeFlexibleChecksumResponseInterceptor = symbol("IgnoreCompositeFlexibleChecksumResponseInterceptor")
+            val UnsignedAwsChunkedInterceptor = symbol("UnsignedAwsChunkedInterceptor")
+            val EnableAwsChunkedForTrailersInterceptor = symbol("EnableAwsChunkedForTrailersInterceptor")
 
             object BusinessMetrics : RuntimeTypePackage(AwsKotlinDependency.AWS_HTTP, "interceptors.businessmetrics") {
                 val BusinessMetricsInterceptor = symbol("BusinessMetricsInterceptor")
