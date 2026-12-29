@@ -67,6 +67,21 @@ class ClockSkewConfigTest {
     }
 
     @Test
+    fun applicationClockSkewInterceptorPreventsSdkInterceptor() {
+        val applicationInterceptor = ClockSkewInterceptor()
+
+        ClockSkewTestClient {
+            httpClient = TestEngine()
+            interceptors.add(applicationInterceptor)
+        }.use { client ->
+            val clockSkewInterceptors = client.config.interceptors.filterIsInstance<ClockSkewInterceptor>()
+
+            assertEquals(1, clockSkewInterceptors.size)
+            assertSame(applicationInterceptor, clockSkewInterceptors.single())
+        }
+    }
+
+    @Test
     fun withConfigUsesANewSdkInterceptorAndPreservesCustomInterceptors() {
         val customInterceptor = object : HttpInterceptor {}
 
@@ -146,7 +161,7 @@ class ClockSkewConfigTest {
     }
 
     @Test
-    fun withConfigPreservesAnApplicationClockSkewInterceptorOnADirectlyBuiltClient() {
+    fun withConfigPreservesAnApplicationClockSkewInterceptorWithoutAddingADuplicate() {
         val applicationInterceptor = ClockSkewInterceptor()
 
         ClockSkewTestClient.builder().apply {
@@ -156,9 +171,8 @@ class ClockSkewConfigTest {
             source.withConfig {}.use { derived ->
                 val clockSkewInterceptors = derived.config.interceptors.filterIsInstance<ClockSkewInterceptor>()
 
-                assertEquals(2, clockSkewInterceptors.size)
-                assertTrue(clockSkewInterceptors.any { it === applicationInterceptor })
-                assertTrue(clockSkewInterceptors.any { it !== applicationInterceptor })
+                assertEquals(1, clockSkewInterceptors.size)
+                assertSame(applicationInterceptor, clockSkewInterceptors.single())
             }
         }
     }
