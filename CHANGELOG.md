@@ -1,5 +1,16 @@
 # Changelog
 
+## [1.10.2] - 12/28/2026
+
+### Features
+* (**agentregistrycontrol**) Update API parameter public documentation.
+* (**connect**) This release makes AfterContactWorkTimeLimit optional and adds AfterContactWorkMode to AfterContactWorkConfig, letting agents enter after contact work always, never, or on demand per channel. Also adds AgentContactHandlingConfig to UpdateContact and DescribeContact .
+* (**kiroadmin**) Initial release of the Kiro Admin API, which lets administrators subscribe users and groups to Kiro subscription tiers, and manage credit pools and credit usage limits for their organization.
+* (**mediaconvert**) This release adds final segment fill for HLS, DASH ISO, and CMAF outputs, border width for Dynamic Multiview, Duration and EndTime settings for motion image overlays, and support for the AS-10 MXF profile.
+* (**medialive**) Adds support for switching set IDs for CMAF ingest Outputs and AC4 Encode.
+* (**sagemaker**) This release adds t3 instance types for SageMaker inference endpoints.
+* (**workspaces**) This release adds support for IAM roles for WorkSpaces. Use the new ModifyWorkspaceIamProperties API to set the IAM role for a WorkSpace or the default role for a directory, and the new IamProperties member to set a role when you create a WorkSpace.
+
 ## [1.10.1] - 12/23/2026
 
 ### Features

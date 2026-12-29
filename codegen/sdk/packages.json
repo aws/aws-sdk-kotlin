@@ -1333,6 +1333,12 @@
             "brazilName": "AwsSdkKotlinKinesisVideoWebrtcStorage"
         },
         {
+            "sdkId": "Kiro Admin",
+            "namespace": "aws.sdk.kotlin.services.kiroadmin",
+            "artifactName": "kiroadmin",
+            "brazilName": "AwsSdkKotlinKiroAdmin"
+        },
+        {
             "sdkId": "LakeFormation",
             "namespace": "aws.sdk.kotlin.services.lakeformation",
             "artifactName": "lakeformation",
