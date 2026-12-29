@@ -11,6 +11,7 @@ import aws.smithy.kotlin.runtime.awsprotocol.ClockSkewInterceptor
 import aws.smithy.kotlin.runtime.http.interceptors.HttpInterceptor
 import aws.smithy.kotlin.runtime.httptest.TestEngine
 import kotlin.test.Test
+import kotlin.test.assertEquals
 import kotlin.test.assertFalse
 import kotlin.test.assertNotSame
 import kotlin.test.assertSame
@@ -112,6 +113,52 @@ class ClockSkewConfigTest {
                 assertFalse(derived.config.disableClockSkewCorrection)
                 assertTrue(derived.config.interceptors.any { it is ClockSkewInterceptor })
                 assertTrue(derived.config.interceptors.any { it === customInterceptor })
+            }
+        }
+    }
+
+    @Test
+    fun withConfigSupportsADirectlyBuiltClientWithoutInterceptors() {
+        ClockSkewTestClient.builder().apply {
+            config.httpClient = TestEngine()
+        }.build().use { source ->
+            assertTrue(source.config.interceptors.isEmpty())
+
+            source.withConfig {}.use { derived ->
+                assertEquals(1, derived.config.interceptors.filterIsInstance<ClockSkewInterceptor>().size)
+            }
+        }
+    }
+
+    @Test
+    fun withConfigPreservesACustomInterceptorOnADirectlyBuiltClient() {
+        val customInterceptor = object : HttpInterceptor {}
+
+        ClockSkewTestClient.builder().apply {
+            config.httpClient = TestEngine()
+            config.interceptors.add(customInterceptor)
+        }.build().use { source ->
+            source.withConfig {}.use { derived ->
+                assertTrue(derived.config.interceptors.any { it === customInterceptor })
+                assertEquals(1, derived.config.interceptors.filterIsInstance<ClockSkewInterceptor>().size)
+            }
+        }
+    }
+
+    @Test
+    fun withConfigPreservesAnApplicationClockSkewInterceptorOnADirectlyBuiltClient() {
+        val applicationInterceptor = ClockSkewInterceptor()
+
+        ClockSkewTestClient.builder().apply {
+            config.httpClient = TestEngine()
+            config.interceptors.add(applicationInterceptor)
+        }.build().use { source ->
+            source.withConfig {}.use { derived ->
+                val clockSkewInterceptors = derived.config.interceptors.filterIsInstance<ClockSkewInterceptor>()
+
+                assertEquals(2, clockSkewInterceptors.size)
+                assertTrue(clockSkewInterceptors.any { it === applicationInterceptor })
+                assertTrue(clockSkewInterceptors.any { it !== applicationInterceptor })
             }
         }
     }
