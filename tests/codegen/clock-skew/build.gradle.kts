@@ -10,6 +10,10 @@ import aws.sdk.kotlin.tests.codegen.Model
 
 description = "AWS SDK for Kotlin clock-skew codegen tests"
 
+dependencies {
+    testImplementation(libs.smithy.kotlin.testing)
+}
+
 smithyBuild {
     listOf(
         CodegenTest("clock-skew", Model("clock-skew.smithy"), "aws.sdk.kotlin.test.clockskew#ClockSkewTest"),

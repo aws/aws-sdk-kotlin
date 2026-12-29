@@ -5,11 +5,14 @@
 
 package aws.sdk.kotlin.tests.codegen.clockskew
 
+import aws.sdk.kotlin.runtime.config.AwsSdkSetting
 import aws.sdk.kotlin.test.clockskew.ClockSkewTestClient
 import aws.sdk.kotlin.test.clockskew.withConfig
 import aws.smithy.kotlin.runtime.awsprotocol.ClockSkewInterceptor
 import aws.smithy.kotlin.runtime.http.interceptors.HttpInterceptor
 import aws.smithy.kotlin.runtime.httptest.TestEngine
+import aws.smithy.kotlin.runtime.testing.withEnvVars
+import kotlinx.coroutines.test.runTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
@@ -63,6 +66,28 @@ class ClockSkewConfigTest {
             assertTrue(client.config.disableClockSkewCorrection)
             assertFalse(client.config.interceptors.any { it is ClockSkewInterceptor })
             assertSame(customInterceptor, client.config.interceptors.single())
+        }
+    }
+
+    @Test
+    fun fromEnvironmentConfiguresClockSkewCorrection() = runTest {
+        withEnvVars(mapOf(AwsSdkSetting.AwsDisableClockSkewCorrection.envVar to "true")) {
+            ClockSkewTestClient.fromEnvironment {
+                httpClient = TestEngine()
+                region = "us-east-1"
+            }.use { client ->
+                assertTrue(client.config.disableClockSkewCorrection)
+                assertFalse(client.config.interceptors.any { it is ClockSkewInterceptor })
+            }
+
+            ClockSkewTestClient.fromEnvironment {
+                httpClient = TestEngine()
+                region = "us-east-1"
+                disableClockSkewCorrection = false
+            }.use { client ->
+                assertFalse(client.config.disableClockSkewCorrection)
+                assertEquals(1, client.config.interceptors.filterIsInstance<ClockSkewInterceptor>().size)
+            }
         }
     }
 
