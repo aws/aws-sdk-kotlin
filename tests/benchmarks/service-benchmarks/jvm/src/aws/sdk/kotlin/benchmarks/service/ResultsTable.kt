@@ -92,10 +92,10 @@ private data class ColumnMapper(val count: Int, val mapping: Map<String, Map<Str
                 service.values.forEach { operation ->
                     operation.entries.forEach { (metric, summary) ->
                         val metricMapping = mapping.getOrPut(metric, ::mutableMapOf)
-                        metricMapping.getOrPut(NAME_FIELD) { count++ }
-                        metricMapping.getOrPut(COUNT_FIELD) { count++ }
+                        val _ = metricMapping.getOrPut(NAME_FIELD) { count++ }
+                        val _ = metricMapping.getOrPut(COUNT_FIELD) { count++ }
                         summary.statistics.keys.forEach { statistic ->
-                            metricMapping.getOrPut(statistic) { count++ }
+                            val _ = metricMapping.getOrPut(statistic) { count++ }
                         }
                     }
                 }

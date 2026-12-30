@@ -85,8 +85,12 @@ class MultiRegionAccessPointTest {
             }
             print(mrapManifest)
         } finally {
-            if (::usWestBucket.isInitialized) runCatching { S3TestUtils.deleteBucket(s3West, usWestBucket) }
-            if (::usEastBucket.isInitialized) runCatching { S3TestUtils.deleteBucket(s3East, usEastBucket) }
+            if (::usWestBucket.isInitialized) {
+                val _ = runCatching { S3TestUtils.deleteBucket(s3West, usWestBucket) }
+            }
+            if (::usEastBucket.isInitialized) {
+                val _ = runCatching { S3TestUtils.deleteBucket(s3East, usEastBucket) }
+            }
 
             s3West.close()
             s3East.close()
