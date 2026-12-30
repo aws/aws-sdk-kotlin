@@ -22416,6 +22416,7 @@
               "tags" : [ "dualstack" ]
             } ]
           },
+          "eu-south-2" : { },
           "eu-west-1" : {
             "variants" : [ {
               "tags" : [ "dualstack" ]
@@ -39203,6 +39204,11 @@
           "eu-isoe-west-1" : {
             "deprecated" : true
           }
+        }
+      },
+      "identitystore" : {
+        "endpoints" : {
+          "eu-isoe-west-1" : { }
         }
       },
       "kinesis" : {
