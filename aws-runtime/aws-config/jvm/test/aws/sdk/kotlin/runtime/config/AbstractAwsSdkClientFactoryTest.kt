@@ -29,6 +29,7 @@ import kotlinx.io.files.SystemFileSystem
 import kotlinx.io.writeString
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertFalse
 import kotlin.test.assertIs
 import kotlin.test.assertSame
 import kotlin.test.assertTrue
@@ -107,6 +108,25 @@ class AbstractAwsSdkClientFactoryTest {
                     TestClient.fromEnvironment { applicationId = "explicit-app-id" }.config.applicationId,
                 )
             }
+        }
+    }
+
+    @Test
+    fun testDirectConstructionDoesNotLoadClockSkewEnvironmentSetting() = runTest {
+        withEnvVars(mapOf(AwsSdkSetting.AwsDisableClockSkewCorrection.envVar to "true")) {
+            assertFalse(TestClient { }.config.disableClockSkewCorrection)
+        }
+    }
+
+    @Test
+    fun testFromEnvironmentResolvesClockSkewCorrection() = runTest {
+        withEnvVars(mapOf(AwsSdkSetting.AwsDisableClockSkewCorrection.envVar to "true")) {
+            assertTrue(TestClient.fromEnvironment().config.disableClockSkewCorrection)
+            assertFalse(
+                TestClient.fromEnvironment {
+                    disableClockSkewCorrection = false
+                }.config.disableClockSkewCorrection,
+            )
         }
     }
 

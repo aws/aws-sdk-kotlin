@@ -51,6 +51,7 @@ class AwsServiceConfigIntegrationTest {
     override val region: String? = (builder.region ?: runBlocking { builder.regionProvider?.getRegion() ?: resolveRegion() })?.let { validateRegion(it) }
     override val regionProvider: RegionProvider = builder.regionProvider ?: DefaultRegionProviderChain()
     override val credentialsProvider: CredentialsProvider = builder.credentialsProvider ?: DefaultChainCredentialsProvider(httpClient = httpClient, region = region).manage()
+    override val disableClockSkewCorrection: Boolean = builder.disableClockSkewCorrection ?: false
 """
         contents.shouldContainOnlyOnceWithDiff(expectedProps)
 
@@ -85,6 +86,20 @@ class AwsServiceConfigIntegrationTest {
          * client will not close it when the client is closed.
          */
         override var credentialsProvider: CredentialsProvider? = null
+
+        /**
+         * Whether clock-skew correction is disabled for this client. Clock-skew correction is enabled by default.
+         *
+         * When the client is constructed with `fromEnvironment()`, the SDK resolves this setting from the following
+         * sources in order:
+         * 1. JVM system property `aws.disableClockSkewCorrection`
+         * 2. Environment variable `AWS_DISABLE_CLOCK_SKEW_CORRECTION`
+         * 3. Shared AWS configuration property `disable_clock_skew_correction`
+         * 4. Default value `false`
+         *
+         * An explicitly configured value takes precedence over external settings.
+         */
+        override var disableClockSkewCorrection: Boolean? = null
 """
         contents.shouldContainOnlyOnceWithDiff(expectedImpl)
     }

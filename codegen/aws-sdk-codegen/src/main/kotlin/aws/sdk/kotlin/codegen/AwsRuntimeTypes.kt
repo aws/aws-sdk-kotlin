@@ -39,6 +39,7 @@ object AwsRuntimeTypes {
 
         val AwsSdkClientConfig = symbol("AwsSdkClientConfig", "config")
         val AwsSdkClientOption = symbol("AwsSdkClientOption", "config")
+        val ClockSkewConfig = symbol("ClockSkewConfig", "config")
 
         object Endpoints : RuntimeTypePackage(AwsKotlinDependency.AWS_CONFIG, "config.endpoints") {
             val AccountIdEndpointMode = symbol("AccountIdEndpointMode")

@@ -8,6 +8,7 @@ package aws.sdk.kotlin.runtime.config
 import aws.sdk.kotlin.runtime.config.auth.resolveAuthSchemePreference
 import aws.sdk.kotlin.runtime.config.checksums.resolveRequestChecksumCalculation
 import aws.sdk.kotlin.runtime.config.checksums.resolveResponseChecksumValidation
+import aws.sdk.kotlin.runtime.config.clockskew.resolveDisableClockSkewCorrection
 import aws.sdk.kotlin.runtime.config.compression.resolveDisableRequestCompression
 import aws.sdk.kotlin.runtime.config.compression.resolveRequestMinCompressionSizeBytes
 import aws.sdk.kotlin.runtime.config.endpoints.resolveUseDualStack
@@ -115,6 +116,10 @@ public abstract class AbstractAwsSdkClientFactory<
             config.region = config.region ?: config.regionProvider?.getRegion() ?: resolveRegion(profile = profile)
             config.useFips = config.useFips ?: resolveUseFips(profile = profile)
             config.useDualStack = config.useDualStack ?: resolveUseDualStack(profile = profile)
+            if (config is ClockSkewConfig.Builder) {
+                config.disableClockSkewCorrection =
+                    config.disableClockSkewCorrection ?: resolveDisableClockSkewCorrection(platform, profile)
+            }
             config.applicationId = config.applicationId ?: resolveUserAgentAppId(platform, profile)
 
             if (config is CompressionClientConfig.Builder) {

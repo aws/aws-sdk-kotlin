@@ -1,0 +1,5 @@
+{
+    "id": "c05f3b46-c0bd-44f8-b035-024bec5581cb",
+    "type": "feature",
+    "description": "Add clock skew correction configuration through client settings, environment variables, JVM properties, and shared configuration profiles"
+}
