@@ -52,7 +52,11 @@ class StsAuthTests {
             httpClient = mockEngine
         }
 
-        runCatching { client.assumeRole { } }
+        try {
+            client.assumeRole { }
+        } catch (_: Throwable) {
+            // only the captured request matters here; the mocked empty response may fail to deserialize
+        }
         val request = assertNotNull(mockEngine.capturedRequest)
         assertTrue(request.headers.contains("AUTHORIZATION"))
     }
@@ -65,7 +69,11 @@ class StsAuthTests {
             httpClient = mockEngine
         }
 
-        runCatching { client.assumeRoleWithWebIdentity { } }
+        try {
+            client.assumeRoleWithWebIdentity { }
+        } catch (_: Throwable) {
+            // only the captured request matters here; the mocked empty response may fail to deserialize
+        }
         val request = assertNotNull(mockEngine.capturedRequest)
         assertFalse(request.headers.contains("AUTHORIZATION"), "assumeRoleWithWebIdentity should not require a signed request")
     }
@@ -78,7 +86,11 @@ class StsAuthTests {
             httpClient = mockEngine
         }
 
-        runCatching { client.assumeRoleWithSaml { } }
+        try {
+            client.assumeRoleWithSaml { }
+        } catch (_: Throwable) {
+            // only the captured request matters here; the mocked empty response may fail to deserialize
+        }
         val request = assertNotNull(mockEngine.capturedRequest)
         assertFalse(request.headers.contains("AUTHORIZATION"), "assumeRoleWithSaml should not require a signed request")
     }

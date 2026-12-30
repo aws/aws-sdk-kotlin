@@ -170,6 +170,9 @@
                     "target": "com.amazonaws.iotsitewise#DeletePipeline"
                 },
                 {
+                    "target": "com.amazonaws.iotsitewise#DeletePipelineExecutionArtifacts"
+                },
+                {
                     "target": "com.amazonaws.iotsitewise#DeletePortal"
                 },
                 {
@@ -429,6 +432,9 @@
                 },
                 {
                     "target": "com.amazonaws.iotsitewise#PutStorageConfiguration"
+                },
+                {
+                    "target": "com.amazonaws.iotsitewise#RedrivePipelineExecution"
                 },
                 {
                     "target": "com.amazonaws.iotsitewise#StartPipelineExecution"
@@ -1924,6 +1930,47 @@
             },
             "traits": {
                 "smithy.api#documentation": "<p>Summary of an application for list operations</p>"
+            }
+        },
+        "com.amazonaws.iotsitewise#ArtifactsPersistenceConfiguration": {
+            "type": "structure",
+            "members": {
+                "failedExecutionRetentionInHours": {
+                    "target": "com.amazonaws.iotsitewise#FailedExecutionRetentionInHours",
+                    "traits": {
+                        "smithy.api#documentation": "<p>The number of hours to retain artifacts from a failed pipeline execution. Specify 0 to delete artifacts when the execution fails.</p>",
+                        "smithy.api#required": {}
+                    }
+                }
+            },
+            "traits": {
+                "smithy.api#documentation": "<p>Configures how long artifacts from failed pipeline executions are retained.</p>"
+            }
+        },
+        "com.amazonaws.iotsitewise#ArtifactsPersistenceStatus": {
+            "type": "enum",
+            "members": {
+                "AVAILABLE": {
+                    "target": "smithy.api#Unit",
+                    "traits": {
+                        "smithy.api#enumValue": "AVAILABLE"
+                    }
+                },
+                "DELETING": {
+                    "target": "smithy.api#Unit",
+                    "traits": {
+                        "smithy.api#enumValue": "DELETING"
+                    }
+                },
+                "DELETED": {
+                    "target": "smithy.api#Unit",
+                    "traits": {
+                        "smithy.api#enumValue": "DELETED"
+                    }
+                }
+            },
+            "traits": {
+                "smithy.api#documentation": "<p>The status of a pipeline execution's retained artifacts.</p>"
             }
         },
         "com.amazonaws.iotsitewise#AssetBindingValueFilter": {
@@ -6382,6 +6429,12 @@
                         "smithy.api#required": {}
                     }
                 },
+                "attemptNumber": {
+                    "target": "com.amazonaws.iotsitewise#ComputeNodeExecutionDetailsAttemptNumberInteger",
+                    "traits": {
+                        "smithy.api#documentation": "<p>The attempt number for this compute node execution. The first attempt is 1,\nand the value increases each time the compute node is re-driven.</p>"
+                    }
+                },
                 "dependsOn": {
                     "target": "com.amazonaws.iotsitewise#ComputeNodeNameList",
                     "traits": {
@@ -6413,10 +6466,24 @@
                     "traits": {
                         "smithy.api#documentation": "<p>The fully resolved environment variables used for this compute node execution.</p>"
                     }
+                },
+                "executionMounts": {
+                    "target": "com.amazonaws.iotsitewise#MountList",
+                    "traits": {
+                        "smithy.api#documentation": "<p>The fully resolved mounts used for this compute node execution, after merging\ntask-defined mounts with any execution-level mount overrides. Each mount attaches an\nexternal data source to the container filesystem at a relative path under the\nservice-owned mount root.</p>"
+                    }
                 }
             },
             "traits": {
                 "smithy.api#documentation": "<p>Contains detailed execution information for a compute node within a pipeline execution.</p>"
+            }
+        },
+        "com.amazonaws.iotsitewise#ComputeNodeExecutionDetailsAttemptNumberInteger": {
+            "type": "integer",
+            "traits": {
+                "smithy.api#range": {
+                    "min": 1
+                }
             }
         },
         "com.amazonaws.iotsitewise#ComputeNodeExecutionDetailsList": {
@@ -6522,6 +6589,28 @@
             },
             "traits": {
                 "smithy.api#documentation": "<p>A list of compute nodes forming a pipeline DAG.</p>",
+                "smithy.api#length": {
+                    "min": 0,
+                    "max": 50
+                }
+            }
+        },
+        "com.amazonaws.iotsitewise#ComputeNodeMountsMap": {
+            "type": "map",
+            "key": {
+                "target": "com.amazonaws.iotsitewise#ResourceName",
+                "traits": {
+                    "smithy.api#documentation": "<p>The compute node name from the pipeline definition.</p>"
+                }
+            },
+            "value": {
+                "target": "com.amazonaws.iotsitewise#MountList",
+                "traits": {
+                    "smithy.api#documentation": "<p>The mount overrides applied to this compute node for this execution. Each entry is merged into the compute node's task-defined mounts by mount name: a matching name replaces the task-defined mount, a new name adds a mount, and task-defined mounts not referenced remain unchanged.</p>"
+                }
+            },
+            "traits": {
+                "smithy.api#documentation": "<p>A map of compute node names to their mount overrides. Applies to a single pipeline execution.</p>",
                 "smithy.api#length": {
                     "min": 0,
                     "max": 50
@@ -6668,6 +6757,12 @@
                         "smithy.api#required": {}
                     }
                 },
+                "ephemeralStorageConfiguration": {
+                    "target": "com.amazonaws.iotsitewise#EphemeralStorageConfiguration",
+                    "traits": {
+                        "smithy.api#documentation": "<p>Ephemeral storage configuration for the container task.</p>"
+                    }
+                },
                 "command": {
                     "target": "com.amazonaws.iotsitewise#CommandList",
                     "traits": {
@@ -6684,6 +6779,12 @@
                     "target": "com.amazonaws.iotsitewise#EnvironmentVariablesMap",
                     "traits": {
                         "smithy.api#documentation": "<p>Environment variables passed to the container at runtime.</p>"
+                    }
+                },
+                "mounts": {
+                    "target": "com.amazonaws.iotsitewise#MountList",
+                    "traits": {
+                        "smithy.api#documentation": "<p>Mounts attached to the container filesystem. Each mount exposes an external\ndata source as a local directory inside the container. The service assigns each mount\na container path based on the mount name. The container reads files through that path\nas if the data were on the local filesystem.</p>"
                     }
                 }
             },
@@ -7906,6 +8007,12 @@
                         "smithy.api#required": {}
                     }
                 },
+                "jobName": {
+                    "target": "com.amazonaws.iotsitewise#DatasetExportJobNameInput",
+                    "traits": {
+                        "smithy.api#documentation": "<p>An optional name for the export job. When omitted, one will be created based on type of job\nand start time.</p>"
+                    }
+                },
                 "errorReportLocation": {
                     "target": "com.amazonaws.iotsitewise#ExportErrorReportLocation",
                     "traits": {
@@ -8315,6 +8422,12 @@
                     "target": "com.amazonaws.iotsitewise#EnvironmentVariablesMap",
                     "traits": {
                         "smithy.api#documentation": "<p>Environment variables shared across all compute nodes in the pipeline. Individual compute nodes can override these values with their own environment variables.</p>"
+                    }
+                },
+                "artifactsPersistenceConfiguration": {
+                    "target": "com.amazonaws.iotsitewise#ArtifactsPersistenceConfiguration",
+                    "traits": {
+                        "smithy.api#documentation": "<p>Configures how long artifacts from failed executions of this pipeline are retained. If omitted, failed execution artifacts are not retained.</p>"
                     }
                 },
                 "computations": {
@@ -9371,6 +9484,28 @@
                     "max": 36
                 },
                 "smithy.api#pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$"
+            }
+        },
+        "com.amazonaws.iotsitewise#DatasetExportJobName": {
+            "type": "string",
+            "traits": {
+                "smithy.api#documentation": "<p>An optional name for a dataset export job. When omitted on CreateDatasetExportJob, one will be\ncreated based on type of job and start time.</p>",
+                "smithy.api#length": {
+                    "min": 1,
+                    "max": 350
+                },
+                "smithy.api#pattern": "^[^\\x00-\\x1f\\x7f]+$"
+            }
+        },
+        "com.amazonaws.iotsitewise#DatasetExportJobNameInput": {
+            "type": "string",
+            "traits": {
+                "smithy.api#documentation": "<p>An optional name for a dataset export job. When omitted on CreateDatasetExportJob, one will be\ncreated based on type of job and start time.</p>",
+                "smithy.api#length": {
+                    "min": 1,
+                    "max": 256
+                },
+                "smithy.api#pattern": "^[^\\x00-\\x1f\\x7f]+$"
             }
         },
         "com.amazonaws.iotsitewise#DatasetExportJobStatus": {
@@ -10614,6 +10749,113 @@
                     "code": 200
                 },
                 "smithy.api#idempotent": {}
+            }
+        },
+        "com.amazonaws.iotsitewise#DeletePipelineExecutionArtifacts": {
+            "type": "operation",
+            "input": {
+                "target": "com.amazonaws.iotsitewise#DeletePipelineExecutionArtifactsRequest"
+            },
+            "output": {
+                "target": "com.amazonaws.iotsitewise#DeletePipelineExecutionArtifactsResponse"
+            },
+            "errors": [
+                {
+                    "target": "com.amazonaws.iotsitewise#AccessDeniedException"
+                },
+                {
+                    "target": "com.amazonaws.iotsitewise#ConflictingOperationException"
+                },
+                {
+                    "target": "com.amazonaws.iotsitewise#InternalFailureException"
+                },
+                {
+                    "target": "com.amazonaws.iotsitewise#InvalidRequestException"
+                },
+                {
+                    "target": "com.amazonaws.iotsitewise#LimitExceededException"
+                },
+                {
+                    "target": "com.amazonaws.iotsitewise#ResourceNotFoundException"
+                },
+                {
+                    "target": "com.amazonaws.iotsitewise#ThrottlingException"
+                }
+            ],
+            "traits": {
+                "smithy.api#documentation": "<p>Deletes the retained artifacts of a FAILED pipeline execution before their retention period ends,\nincluding the shared storage that its compute nodes used. The pipeline execution remains FAILED, but\nit can no longer be re-driven once deletion begins. This operation is asynchronous: it returns\nDELETING while the retained artifacts are being deleted and DELETED once they are deleted. This\noperation is idempotent: calling it when retained artifacts are already DELETING or DELETED returns\nsuccess with the current status. Calling it on an execution that is not FAILED returns a conflict\nerror. Use DescribePipelineExecution to check the deletion status.</p>",
+                "smithy.api#endpoint": {
+                    "hostPrefix": "data."
+                },
+                "smithy.api#examples": [
+                    {
+                        "title": "Delete the retained artifacts of a failed pipeline execution",
+                        "documentation": "Starts deleting the retained artifacts of a FAILED pipeline execution. The status is DELETING until deletion finishes.",
+                        "input": {
+                            "workspaceName": "my-workspace",
+                            "pipelineName": "my-pipeline",
+                            "pipelineExecutionId": "a1b2c3d4-5678-90ab-cdef-111122223333"
+                        },
+                        "output": {
+                            "artifactsPersistenceStatus": "DELETING"
+                        }
+                    }
+                ],
+                "smithy.api#http": {
+                    "method": "DELETE",
+                    "uri": "/workspaces/{workspaceName}/pipelines/{pipelineName}/executions/{pipelineExecutionId}/artifacts",
+                    "code": 202
+                },
+                "smithy.api#idempotent": {}
+            }
+        },
+        "com.amazonaws.iotsitewise#DeletePipelineExecutionArtifactsRequest": {
+            "type": "structure",
+            "members": {
+                "workspaceName": {
+                    "target": "com.amazonaws.iotsitewise#WorkspaceName",
+                    "traits": {
+                        "smithy.api#documentation": "<p>The name of the workspace.</p>",
+                        "smithy.api#httpLabel": {},
+                        "smithy.api#required": {}
+                    }
+                },
+                "pipelineName": {
+                    "target": "com.amazonaws.iotsitewise#ResourceName",
+                    "traits": {
+                        "smithy.api#documentation": "<p>The name of the pipeline.</p>",
+                        "smithy.api#httpLabel": {},
+                        "smithy.api#required": {}
+                    }
+                },
+                "pipelineExecutionId": {
+                    "target": "com.amazonaws.iotsitewise#ID",
+                    "traits": {
+                        "smithy.api#documentation": "<p>The unique identifier of the failed pipeline execution whose retained artifacts to delete.</p>",
+                        "smithy.api#httpLabel": {},
+                        "smithy.api#required": {}
+                    }
+                }
+            },
+            "traits": {
+                "smithy.api#documentation": "<p>Request structure for DeletePipelineExecutionArtifacts operation.</p>",
+                "smithy.api#input": {}
+            }
+        },
+        "com.amazonaws.iotsitewise#DeletePipelineExecutionArtifactsResponse": {
+            "type": "structure",
+            "members": {
+                "artifactsPersistenceStatus": {
+                    "target": "com.amazonaws.iotsitewise#ArtifactsPersistenceStatus",
+                    "traits": {
+                        "smithy.api#documentation": "<p>The deletion status of the pipeline execution's retained artifacts. Can only be DELETING or DELETED.</p>",
+                        "smithy.api#required": {}
+                    }
+                }
+            },
+            "traits": {
+                "smithy.api#documentation": "<p>Response structure for DeletePipelineExecutionArtifacts operation.</p>",
+                "smithy.api#output": {}
             }
         },
         "com.amazonaws.iotsitewise#DeletePipelineRequest": {
@@ -12884,6 +13126,12 @@
                         "smithy.api#required": {}
                     }
                 },
+                "jobName": {
+                    "target": "com.amazonaws.iotsitewise#DatasetExportJobName",
+                    "traits": {
+                        "smithy.api#documentation": "<p>The name of the dataset export job.</p>"
+                    }
+                },
                 "status": {
                     "target": "com.amazonaws.iotsitewise#DatasetExportJobStatus",
                     "traits": {
@@ -13734,7 +13982,7 @@
                 }
             ],
             "traits": {
-                "smithy.api#documentation": "<p>Retrieves detailed information about a specific pipeline execution, including the\noverall execution status and the status of each individual compute node. Use this\noperation to monitor execution progress and inspect per-node results, environment\nvariables, and error details.</p>",
+                "smithy.api#documentation": "<p>Retrieves detailed information about a specific pipeline execution, including the\noverall execution status and the status of each individual compute node. Use this\noperation to monitor execution progress and inspect per-node results, environment\nvariables, error details, and the lifecycle of retained execution artifacts.</p>",
                 "smithy.api#endpoint": {
                     "hostPrefix": "data."
                 },
@@ -13866,10 +14114,34 @@
                         "smithy.api#required": {}
                     }
                 },
+                "requestMountOverrides": {
+                    "target": "com.amazonaws.iotsitewise#MountOverrides",
+                    "traits": {
+                        "smithy.api#documentation": "<p>The mount overrides provided as input for the pipeline execution. Present when mount overrides were supplied at execution time.</p>"
+                    }
+                },
                 "executionPriority": {
                     "target": "com.amazonaws.iotsitewise#ExecutionPriority",
                     "traits": {
                         "smithy.api#documentation": "<p>Scheduling priority for the execution. When not specified, defaults to lowest priority.</p>"
+                    }
+                },
+                "artifactsPersistenceConfiguration": {
+                    "target": "com.amazonaws.iotsitewise#ArtifactsPersistenceConfiguration",
+                    "traits": {
+                        "smithy.api#documentation": "<p>The effective artifacts persistence configuration captured when this execution was started.\nThis value is unaffected by subsequent updates to the pipeline.</p>"
+                    }
+                },
+                "artifactsPersistenceStatus": {
+                    "target": "com.amazonaws.iotsitewise#ArtifactsPersistenceStatus",
+                    "traits": {
+                        "smithy.api#documentation": "<p>The current status of the pipeline execution's retained artifacts. Use this value\nto monitor deletion after calling DeletePipelineExecutionArtifacts. This field is absent\nfor executions that do not participate in retained-artifact lifecycle management.</p>"
+                    }
+                },
+                "artifactsPersistenceExpiresAt": {
+                    "target": "smithy.api#Timestamp",
+                    "traits": {
+                        "smithy.api#documentation": "<p>The timestamp when the pipeline execution's retained artifacts expire.\nThis field is present after an expiration time has been assigned to the execution.</p>"
                     }
                 },
                 "computeNodeExecutionDetails": {
@@ -13964,6 +14236,12 @@
                     "target": "com.amazonaws.iotsitewise#EnvironmentVariablesMap",
                     "traits": {
                         "smithy.api#documentation": "<p>The environment variables shared across all compute nodes in the pipeline.</p>"
+                    }
+                },
+                "artifactsPersistenceConfiguration": {
+                    "target": "com.amazonaws.iotsitewise#ArtifactsPersistenceConfiguration",
+                    "traits": {
+                        "smithy.api#documentation": "<p>The configured retention period for artifacts from failed executions. This field is omitted if the configuration was not set on the pipeline.</p>"
                     }
                 },
                 "computations": {
@@ -15650,6 +15928,37 @@
                 "smithy.api#sensitive": {}
             }
         },
+        "com.amazonaws.iotsitewise#EphemeralStorageConfiguration": {
+            "type": "structure",
+            "members": {
+                "storageClass": {
+                    "target": "com.amazonaws.iotsitewise#StorageClass",
+                    "traits": {
+                        "smithy.api#documentation": "<p>Storage type that determines I/O performance family and level.</p>",
+                        "smithy.api#required": {}
+                    }
+                },
+                "storageSizeInGiB": {
+                    "target": "com.amazonaws.iotsitewise#EphemeralStorageConfigurationStorageSizeInGiBInteger",
+                    "traits": {
+                        "smithy.api#documentation": "<p>Storage volume size in GiB.</p>",
+                        "smithy.api#required": {}
+                    }
+                }
+            },
+            "traits": {
+                "smithy.api#documentation": "<p>Configuration for ephemeral storage attached to the container task.</p>"
+            }
+        },
+        "com.amazonaws.iotsitewise#EphemeralStorageConfigurationStorageSizeInGiBInteger": {
+            "type": "integer",
+            "traits": {
+                "smithy.api#range": {
+                    "min": 1,
+                    "max": 16384
+                }
+            }
+        },
         "com.amazonaws.iotsitewise#ErrorCode": {
             "type": "enum",
             "members": {
@@ -16273,6 +16582,12 @@
                         "smithy.api#required": {}
                     }
                 },
+                "jobName": {
+                    "target": "com.amazonaws.iotsitewise#DatasetExportJobName",
+                    "traits": {
+                        "smithy.api#documentation": "<p>The name of the dataset export job.</p>"
+                    }
+                },
                 "status": {
                     "target": "com.amazonaws.iotsitewise#DatasetExportJobStatus",
                     "traits": {
@@ -16520,6 +16835,16 @@
             "type": "list",
             "member": {
                 "target": "com.amazonaws.iotsitewise#FailedDataSegmentDisassociation"
+            }
+        },
+        "com.amazonaws.iotsitewise#FailedExecutionRetentionInHours": {
+            "type": "integer",
+            "traits": {
+                "smithy.api#documentation": "<p>The number of hours to retain artifacts from a failed pipeline execution.</p>",
+                "smithy.api#range": {
+                    "min": 0,
+                    "max": 168
+                }
             }
         },
         "com.amazonaws.iotsitewise#File": {
@@ -22469,6 +22794,130 @@
         "com.amazonaws.iotsitewise#MonitorErrorMessage": {
             "type": "string"
         },
+        "com.amazonaws.iotsitewise#Mount": {
+            "type": "structure",
+            "members": {
+                "name": {
+                    "target": "com.amazonaws.iotsitewise#ResourceName",
+                    "traits": {
+                        "smithy.api#documentation": "<p>A unique name for the mount within the task.</p>",
+                        "smithy.api#required": {}
+                    }
+                },
+                "relativePath": {
+                    "target": "com.amazonaws.iotsitewise#MountRelativePath",
+                    "traits": {
+                        "smithy.api#documentation": "<p>The relative path under the service-owned mount root where this mount is attached inside the container.</p>",
+                        "smithy.api#required": {}
+                    }
+                },
+                "source": {
+                    "target": "com.amazonaws.iotsitewise#MountSource",
+                    "traits": {
+                        "smithy.api#documentation": "<p>The data source for the mount.</p>",
+                        "smithy.api#required": {}
+                    }
+                },
+                "storageType": {
+                    "target": "com.amazonaws.iotsitewise#MountStorageType",
+                    "traits": {
+                        "smithy.api#documentation": "<p>The type of storage used for the mount.</p>",
+                        "smithy.api#required": {}
+                    }
+                }
+            },
+            "traits": {
+                "smithy.api#documentation": "<p>Attaches a data source to the container filesystem for a task at a customer-supplied relative path under the service-owned mount root.</p>"
+            }
+        },
+        "com.amazonaws.iotsitewise#MountList": {
+            "type": "list",
+            "member": {
+                "target": "com.amazonaws.iotsitewise#Mount"
+            },
+            "traits": {
+                "smithy.api#documentation": "<p>A list of mounts for a task. Each mount attaches an external data source to the container filesystem at a customer-supplied relative path under the service-owned mount root.</p>",
+                "smithy.api#length": {
+                    "min": 0,
+                    "max": 5
+                }
+            }
+        },
+        "com.amazonaws.iotsitewise#MountOverrides": {
+            "type": "structure",
+            "members": {
+                "computeNodes": {
+                    "target": "com.amazonaws.iotsitewise#ComputeNodeMountsMap",
+                    "traits": {
+                        "smithy.api#documentation": "<p>The mount overrides for each compute node, keyed by compute node name.</p>",
+                        "smithy.api#required": {}
+                    }
+                }
+            },
+            "traits": {
+                "smithy.api#documentation": "<p>Runtime mount overrides applied to a single pipeline execution. Overrides are transient — they do not modify the stored task configuration.</p>"
+            }
+        },
+        "com.amazonaws.iotsitewise#MountRelativePath": {
+            "type": "string",
+            "traits": {
+                "smithy.api#documentation": "<p>A relative path under the service-owned mount root where this mount is attached inside the container.</p>",
+                "smithy.api#length": {
+                    "min": 1,
+                    "max": 1024
+                },
+                "smithy.api#pattern": "^((?!.*(^|/)\\.\\.?(/|$))(?!.*//)[a-zA-Z0-9._-][a-zA-Z0-9._/-]*[a-zA-Z0-9._-]|[a-zA-Z0-9_-])$"
+            }
+        },
+        "com.amazonaws.iotsitewise#MountS3AccessPointArn": {
+            "type": "string",
+            "traits": {
+                "smithy.api#documentation": "<p>The Amazon Resource Name (ARN) of the Amazon S3 access point. The mount reads objects from the bucket associated with this access point. Access is governed by the access point policy and the task execution role's IAM permissions.</p>",
+                "smithy.api#length": {
+                    "min": 4,
+                    "max": 128
+                },
+                "smithy.api#pattern": "^arn:aws(-cn|-us-gov)?:s3:[a-z0-9-]*:\\d{12}:accesspoint[/:][a-zA-Z0-9._-]+$"
+            }
+        },
+        "com.amazonaws.iotsitewise#MountS3KeyPrefix": {
+            "type": "string",
+            "traits": {
+                "smithy.api#documentation": "<p>An object key name prefix. If specified, the mount includes only objects whose keys begin with this prefix. The maximum prefix length is 1,024 characters. To include all objects at the access point, omit this field.</p>",
+                "smithy.api#length": {
+                    "min": 1,
+                    "max": 1024
+                }
+            }
+        },
+        "com.amazonaws.iotsitewise#MountSource": {
+            "type": "union",
+            "members": {
+                "s3AccessPoint": {
+                    "target": "com.amazonaws.iotsitewise#S3AccessPointSource",
+                    "traits": {
+                        "smithy.api#documentation": "<p>Configuration for a mount that reads from an Amazon S3 access point.</p>"
+                    }
+                }
+            },
+            "traits": {
+                "smithy.api#documentation": "<p>The data source configuration for a mount. Specify exactly one of the following.</p>"
+            }
+        },
+        "com.amazonaws.iotsitewise#MountStorageType": {
+            "type": "enum",
+            "members": {
+                "SHARED_STORAGE": {
+                    "target": "smithy.api#Unit",
+                    "traits": {
+                        "smithy.api#enumValue": "SHARED_STORAGE"
+                    }
+                }
+            },
+            "traits": {
+                "smithy.api#documentation": "<p>The type of storage used for a mount inside the container.</p>"
+            }
+        },
         "com.amazonaws.iotsitewise#Mp4": {
             "type": "structure",
             "members": {},
@@ -24294,6 +24743,149 @@
                 }
             }
         },
+        "com.amazonaws.iotsitewise#RedriveComputeNodeNameList": {
+            "type": "list",
+            "member": {
+                "target": "com.amazonaws.iotsitewise#ResourceName"
+            },
+            "traits": {
+                "smithy.api#documentation": "<p>A list of compute node names to re-drive. A pipeline has at most 50 compute nodes.</p>",
+                "smithy.api#length": {
+                    "min": 1,
+                    "max": 50
+                }
+            }
+        },
+        "com.amazonaws.iotsitewise#RedrivePipelineExecution": {
+            "type": "operation",
+            "input": {
+                "target": "com.amazonaws.iotsitewise#RedrivePipelineExecutionRequest"
+            },
+            "output": {
+                "target": "com.amazonaws.iotsitewise#RedrivePipelineExecutionResponse"
+            },
+            "errors": [
+                {
+                    "target": "com.amazonaws.iotsitewise#AccessDeniedException"
+                },
+                {
+                    "target": "com.amazonaws.iotsitewise#ConflictingOperationException"
+                },
+                {
+                    "target": "com.amazonaws.iotsitewise#InternalFailureException"
+                },
+                {
+                    "target": "com.amazonaws.iotsitewise#InvalidRequestException"
+                },
+                {
+                    "target": "com.amazonaws.iotsitewise#LimitExceededException"
+                },
+                {
+                    "target": "com.amazonaws.iotsitewise#ResourceNotFoundException"
+                },
+                {
+                    "target": "com.amazonaws.iotsitewise#ThrottlingException"
+                }
+            ],
+            "traits": {
+                "smithy.api#documentation": "<p>Re-runs the failed compute nodes of a pipeline execution in place, on the same pipeline\nexecution. Compute nodes that succeeded are not re-run, and compute nodes that were blocked\nby a failure run after their parents succeed. The execution keeps its inputs.</p>\n<p>When computeNodeNames is omitted, every compute node that is FAILED at the time of the call\nis re-run. When computeNodeNames is provided, only the named compute nodes are re-run. In both\ncases the pipeline execution can be FAILED or RUNNING.</p>\n<p>A FAILED pipeline execution can be re-driven only while its retained artifacts have not expired or\nbeen deleted. Calling it on an execution in any state other than FAILED or RUNNING returns a\nconflict error. Calling it on a FAILED execution whose retained artifacts have expired,\nare being deleted or have been deleted returns a conflict error. Calling it when no compute node is\nFAILED, or when a named compute node is not FAILED (for example, because it is already being re-run),\nreturns a conflict error. This operation is asynchronous; use DescribePipelineExecution to see the\nexecution status.</p>",
+                "smithy.api#endpoint": {
+                    "hostPrefix": "data."
+                },
+                "smithy.api#examples": [
+                    {
+                        "title": "Re-drive the failed compute nodes of a pipeline execution",
+                        "documentation": "Re-runs every compute node that is FAILED in the pipeline execution. Omit computeNodeNames to re-run all failed compute nodes.",
+                        "input": {
+                            "workspaceName": "my-workspace",
+                            "pipelineName": "my-pipeline",
+                            "pipelineExecutionId": "a1b2c3d4-5678-90ab-cdef-111122223333"
+                        },
+                        "output": {
+                            "pipelineExecutionId": "a1b2c3d4-5678-90ab-cdef-111122223333",
+                            "computeNodeNames": [
+                                "transform-node"
+                            ]
+                        }
+                    }
+                ],
+                "smithy.api#http": {
+                    "method": "POST",
+                    "uri": "/workspaces/{workspaceName}/pipelines/{pipelineName}/executions/{pipelineExecutionId}/redrive",
+                    "code": 202
+                },
+                "smithy.api#idempotent": {}
+            }
+        },
+        "com.amazonaws.iotsitewise#RedrivePipelineExecutionRequest": {
+            "type": "structure",
+            "members": {
+                "workspaceName": {
+                    "target": "com.amazonaws.iotsitewise#WorkspaceName",
+                    "traits": {
+                        "smithy.api#documentation": "<p>The name of the workspace.</p>",
+                        "smithy.api#httpLabel": {},
+                        "smithy.api#required": {}
+                    }
+                },
+                "pipelineName": {
+                    "target": "com.amazonaws.iotsitewise#ResourceName",
+                    "traits": {
+                        "smithy.api#documentation": "<p>The name of the pipeline.</p>",
+                        "smithy.api#httpLabel": {},
+                        "smithy.api#required": {}
+                    }
+                },
+                "pipelineExecutionId": {
+                    "target": "com.amazonaws.iotsitewise#ID",
+                    "traits": {
+                        "smithy.api#documentation": "<p>The unique identifier of the pipeline execution to re-drive.</p>",
+                        "smithy.api#httpLabel": {},
+                        "smithy.api#required": {}
+                    }
+                },
+                "computeNodeNames": {
+                    "target": "com.amazonaws.iotsitewise#RedriveComputeNodeNameList",
+                    "traits": {
+                        "smithy.api#documentation": "<p>The names of the failed compute nodes to re-run. When omitted, every compute node that is FAILED at the time of the call is re-run.</p>"
+                    }
+                },
+                "clientToken": {
+                    "target": "com.amazonaws.iotsitewise#ClientToken",
+                    "traits": {
+                        "smithy.api#documentation": "<p>A unique, case-sensitive identifier that you provide to ensure the idempotency of the request.\nIf you retry a request that completed successfully using the same client token, the server returns the\ncached result from the original successful request without performing the operation again.</p>",
+                        "smithy.api#idempotencyToken": {}
+                    }
+                }
+            },
+            "traits": {
+                "smithy.api#documentation": "<p>Request structure for RedrivePipelineExecution operation.</p>",
+                "smithy.api#input": {}
+            }
+        },
+        "com.amazonaws.iotsitewise#RedrivePipelineExecutionResponse": {
+            "type": "structure",
+            "members": {
+                "pipelineExecutionId": {
+                    "target": "com.amazonaws.iotsitewise#ID",
+                    "traits": {
+                        "smithy.api#documentation": "<p>The unique identifier of the pipeline execution that was re-driven.</p>",
+                        "smithy.api#required": {}
+                    }
+                },
+                "computeNodeNames": {
+                    "target": "com.amazonaws.iotsitewise#RedriveComputeNodeNameList",
+                    "traits": {
+                        "smithy.api#documentation": "<p>The names of the compute nodes accepted for re-drive: the compute nodes that were FAILED at the time of the call.</p>",
+                        "smithy.api#required": {}
+                    }
+                }
+            },
+            "traits": {
+                "smithy.api#documentation": "<p>Response structure for RedrivePipelineExecution operation.</p>",
+                "smithy.api#output": {}
+            }
+        },
         "com.amazonaws.iotsitewise#Reference": {
             "type": "structure",
             "members": {
@@ -24672,6 +25264,27 @@
             "type": "list",
             "member": {
                 "target": "com.amazonaws.iotsitewise#Row"
+            }
+        },
+        "com.amazonaws.iotsitewise#S3AccessPointSource": {
+            "type": "structure",
+            "members": {
+                "accessPointArn": {
+                    "target": "com.amazonaws.iotsitewise#MountS3AccessPointArn",
+                    "traits": {
+                        "smithy.api#documentation": "<p>The Amazon Resource Name (ARN) of the S3 access point.</p>",
+                        "smithy.api#required": {}
+                    }
+                },
+                "prefix": {
+                    "target": "com.amazonaws.iotsitewise#MountS3KeyPrefix",
+                    "traits": {
+                        "smithy.api#documentation": "<p>An optional key prefix to scope the mount to a subset of objects at the access point.</p>"
+                    }
+                }
+            },
+            "traits": {
+                "smithy.api#documentation": "<p>Configures a mount that reads from an Amazon S3 access point.</p>"
             }
         },
         "com.amazonaws.iotsitewise#S3Uri": {
@@ -25164,10 +25777,22 @@
                         "smithy.api#documentation": "<p>Runtime environment variable overrides for the execution. Includes global variables\nthat apply to all compute nodes and computeNodes for per-node overrides. These take the highest\npriority in the environment variable hierarchy.</p>"
                     }
                 },
+                "executionMountOverrides": {
+                    "target": "com.amazonaws.iotsitewise#MountOverrides",
+                    "traits": {
+                        "smithy.api#documentation": "<p>Runtime mount overrides for the execution. Overrides are merged by mount name into\neach listed compute node's task-defined mounts: a matching name replaces the task-defined\nmount, a new name adds a mount, and task-defined mounts not referenced remain unchanged.\nCompute nodes not listed use their task-defined mounts as-is.</p>"
+                    }
+                },
                 "executionPriority": {
                     "target": "com.amazonaws.iotsitewise#ExecutionPriority",
                     "traits": {
                         "smithy.api#documentation": "<p>Scheduling priority for the execution. Lower values indicate higher priority. Defaults to 2 when not specified.</p>"
+                    }
+                },
+                "executionArtifactsPersistenceConfigurationOverrides": {
+                    "target": "com.amazonaws.iotsitewise#ArtifactsPersistenceConfiguration",
+                    "traits": {
+                        "smithy.api#documentation": "<p>Overrides the pipeline's artifacts persistence configuration for this execution. When omitted,\nthe execution uses the configuration defined on the pipeline.</p>"
                     }
                 },
                 "clientToken": {
@@ -25420,6 +26045,38 @@
             "traits": {
                 "smithy.api#documentation": "<p>Output of the StartSearch operation.</p>",
                 "smithy.api#output": {}
+            }
+        },
+        "com.amazonaws.iotsitewise#StorageClass": {
+            "type": "enum",
+            "members": {
+                "STANDARD_1": {
+                    "target": "smithy.api#Unit",
+                    "traits": {
+                        "smithy.api#enumValue": "STANDARD_1"
+                    }
+                },
+                "STANDARD_2": {
+                    "target": "smithy.api#Unit",
+                    "traits": {
+                        "smithy.api#enumValue": "STANDARD_2"
+                    }
+                },
+                "THROUGHPUT_1": {
+                    "target": "smithy.api#Unit",
+                    "traits": {
+                        "smithy.api#enumValue": "THROUGHPUT_1"
+                    }
+                },
+                "THROUGHPUT_2": {
+                    "target": "smithy.api#Unit",
+                    "traits": {
+                        "smithy.api#enumValue": "THROUGHPUT_2"
+                    }
+                }
+            },
+            "traits": {
+                "smithy.api#documentation": "<p>The storage type that determines I/O performance characteristics. Family name indicates workload pattern, level number indicates performance within that family.</p>"
             }
         },
         "com.amazonaws.iotsitewise#StorageType": {
@@ -25877,8 +26534,7 @@
             "traits": {
                 "smithy.api#documentation": "<p>The timeout in seconds for task execution. Default: 3600 (1 hour).</p>",
                 "smithy.api#range": {
-                    "min": 60,
-                    "max": 86400
+                    "min": 60
                 }
             }
         },
@@ -27300,6 +27956,12 @@
                         "smithy.api#documentation": "<p>Updated environment variables shared across all compute nodes.</p>"
                     }
                 },
+                "artifactsPersistenceConfiguration": {
+                    "target": "com.amazonaws.iotsitewise#ArtifactsPersistenceConfiguration",
+                    "traits": {
+                        "smithy.api#documentation": "<p>Updated configuration for retaining artifacts from failed executions. If omitted, the existing configuration is preserved.</p>"
+                    }
+                },
                 "computations": {
                     "target": "com.amazonaws.iotsitewise#ComputeNodeList",
                     "traits": {
@@ -27561,6 +28223,9 @@
                 },
                 {
                     "target": "com.amazonaws.iotsitewise#InvalidRequestException"
+                },
+                {
+                    "target": "com.amazonaws.iotsitewise#LimitExceededException"
                 },
                 {
                     "target": "com.amazonaws.iotsitewise#ResourceNotFoundException"

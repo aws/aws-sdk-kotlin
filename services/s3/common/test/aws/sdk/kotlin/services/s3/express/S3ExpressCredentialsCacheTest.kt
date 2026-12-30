@@ -5,6 +5,8 @@
 package aws.sdk.kotlin.services.s3.express
 
 import aws.smithy.kotlin.runtime.auth.awscredentials.Credentials
+import aws.smithy.kotlin.runtime.auth.awscredentials.copy
+import aws.smithy.kotlin.runtime.time.Instant
 import kotlinx.coroutines.test.runTest
 import kotlin.test.*
 import kotlin.time.Duration.Companion.minutes
@@ -22,6 +24,43 @@ public class S3ExpressCredentialsCacheTest {
         val key2 = S3ExpressCredentialsCacheKey(bucket, testCredentials)
 
         assertEquals(key1, key2)
+    }
+
+    @Test
+    fun testCacheKeyIgnoresTheBaseCredentialsExpirationAndAttributes() = runTest {
+        val base = Credentials("accessKeyId", "secretAccessKey", "sessionToken", Instant.fromEpochSeconds(2_000_000_000))
+        val key = S3ExpressCredentialsCacheKey("bucket", base)
+
+        // For example after a credentials cache marks rejected credentials as expired: the identity is unchanged.
+        val expired = S3ExpressCredentialsCacheKey("bucket", base.copy(expiration = Instant.fromEpochSeconds(1_000_000_000)))
+        val renamed = S3ExpressCredentialsCacheKey("bucket", base.copy(providerName = "another provider"))
+
+        assertEquals(key, expired)
+        assertEquals(key.hashCode(), expired.hashCode())
+        assertEquals(key, renamed)
+        assertEquals(key.hashCode(), renamed.hashCode())
+    }
+
+    @Test
+    fun testCacheKeySeparatesBucketsAndIdentities() = runTest {
+        val base = Credentials("accessKeyId", "secretAccessKey", "sessionToken")
+        val key = S3ExpressCredentialsCacheKey("bucket", base)
+
+        assertNotEquals(key, S3ExpressCredentialsCacheKey("other-bucket", base))
+        assertNotEquals(key, S3ExpressCredentialsCacheKey("bucket", base.copy(accessKeyId = "otherAccessKeyId")))
+        assertNotEquals(key, S3ExpressCredentialsCacheKey("bucket", base.copy(secretAccessKey = "otherSecretAccessKey")))
+        assertNotEquals(key, S3ExpressCredentialsCacheKey("bucket", base.copy(sessionToken = "otherSessionToken")))
+    }
+
+    @Test
+    fun testACacheEntryIsFoundWhenOnlyTheBaseCredentialsExpirationChanged() = runTest {
+        val cache = S3ExpressCredentialsCache()
+        val base = Credentials("accessKeyId", "secretAccessKey", "sessionToken", Instant.fromEpochSeconds(2_000_000_000))
+        val session = ExpiringValue(Credentials("sessionAccessKey", "sessionSecretKey", "s3SessionToken"), TestTimeSource().markNow() + 5.minutes)
+        cache.put(S3ExpressCredentialsCacheKey("bucket", base), S3ExpressCredentialsCacheValue(session))
+
+        val lookup = S3ExpressCredentialsCacheKey("bucket", base.copy(expiration = Instant.fromEpochSeconds(1_000_000_000)))
+        assertEquals(session, cache.get(lookup)?.expiringCredentials, "the session for the same identity is reused")
     }
 
     @Test

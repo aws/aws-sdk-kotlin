@@ -8,6 +8,11 @@ package aws.sdk.kotlin.runtime.auth.credentials
 import aws.sdk.kotlin.runtime.auth.credentials.internal.credentials
 import aws.sdk.kotlin.runtime.http.interceptors.businessmetrics.AwsBusinessMetric
 import aws.sdk.kotlin.runtime.http.interceptors.businessmetrics.withBusinessMetric
+import aws.smithy.kotlin.runtime.auth.awscredentials.CallerHasValidCachedCredentials
+import aws.smithy.kotlin.runtime.auth.awscredentials.CallerOwnsCredentialsRefresh
+import aws.smithy.kotlin.runtime.auth.awscredentials.CredentialsRefreshBehavior
+import aws.smithy.kotlin.runtime.auth.awscredentials.isNonRecoverableCredentialsError
+import aws.smithy.kotlin.runtime.collections.attributesOf
 import aws.smithy.kotlin.runtime.http.Headers
 import aws.smithy.kotlin.runtime.http.HttpBody
 import aws.smithy.kotlin.runtime.http.HttpStatusCode
@@ -24,6 +29,8 @@ import kotlinx.coroutines.test.runTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFailsWith
+import kotlin.test.assertFalse
+import kotlin.test.assertTrue
 
 class SsoCredentialsProviderTest {
 
@@ -108,9 +115,50 @@ class SsoCredentialsProviderTest {
             clock = testClock,
         )
 
-        assertFailsWith<ProviderConfigurationException> {
+        val ex = assertFailsWith<ProviderConfigurationException> {
             provider.resolve()
-        }.message.shouldContain("The SSO session has expired")
+        }
+        ex.message.shouldContain("The SSO session has expired")
+        assertTrue(ex.sdkErrorMetadata.isNonRecoverable)
+    }
+
+    @Test
+    fun testExpiredLegacyTokenIsRecoverableWhileTheCachedCredentialsAreValid() = runTest {
+        val testClock = ManualClock(epoch = Instant.fromIso8601("2020-10-16T03:56:00Z"))
+        val contents = """
+        {
+            "accessToken": "a-token",
+            "expiresAt": "2020-10-16T03:51:00Z"
+        }
+        """
+        val key = getCacheFilename("https://expired-token")
+        val testPlatform = TestPlatformProvider.of(
+            env = mapOf("HOME" to "/home"),
+            fs = mapOf("/home/.aws/sso/cache/$key" to TestFile(contents)),
+        )
+        val provider = SsoCredentialsProvider(
+            accountId = "123456789",
+            roleName = "TestRole",
+            startUrl = "https://expired-token",
+            ssoRegion = "us-east-2",
+            httpClient = TestConnection(),
+            platformProvider = testPlatform,
+            clock = testClock,
+        )
+
+        val ex = assertFailsWith<ProviderConfigurationException> {
+            // As called by a credentials cache above that holds valid role credentials. Without
+            // CallerOwnsCredentialsRefresh, the provider's own cache, which holds nothing, would answer instead.
+            provider.resolve(
+                attributesOf {
+                    CallerOwnsCredentialsRefresh to true
+                    CallerHasValidCachedCredentials to true
+                },
+            )
+        }
+
+        ex.message.shouldContain("The SSO session has expired")
+        assertFalse(ex.isNonRecoverableCredentialsError(), "the cached role credentials still authorize requests")
     }
 
     @Test
@@ -151,6 +199,39 @@ class SsoCredentialsProviderTest {
         assertFailsWith<CredentialsNotLoadedException> {
             provider.resolve()
         }.message.shouldContain("GetRoleCredentials operation failed")
+    }
+
+    @Test
+    fun testAResponseWithoutAnExpirationHasNoExpiration() = runTest {
+        // The field is optional in the model, whose default is 0: absent and 0 both mean no expiration.
+        listOf("", ", \"expiration\": 0").forEach { expirationField ->
+            val serviceResp = """{ "roleCredentials": { "accessKeyId": "AKID", "secretAccessKey": "secret", "sessionToken": "session-token"$expirationField } }"""
+            val engine = buildTestConnection {
+                expect(HttpResponse(HttpStatusCode.OK, Headers.Empty, HttpBody.fromBytes(serviceResp.encodeToByteArray())))
+            }
+            val contents = """
+            {
+                "accessToken": "a-token",
+                "expiresAt": "2020-10-16T05:20:00Z",
+                "startUrl": "https://no-expiration"
+            }
+            """
+            val testPlatform = TestPlatformProvider.of(
+                env = mapOf("HOME" to "/home"),
+                fs = mapOf("/home/.aws/sso/cache/${getCacheFilename("https://no-expiration")}" to TestFile(contents)),
+            )
+            val provider = SsoCredentialsProvider(
+                accountId = "123456789",
+                roleName = "TestRole",
+                startUrl = "https://no-expiration",
+                ssoRegion = "us-east-2",
+                httpClient = engine,
+                platformProvider = testPlatform,
+                clock = ManualClock(epoch = Instant.fromIso8601("2020-10-16T03:56:00Z")),
+            )
+
+            assertEquals(null, provider.resolve().expiration, "for `$expirationField`: missing, not 1970-01-01")
+        }
     }
 
     @Test
@@ -211,7 +292,62 @@ class SsoCredentialsProviderTest {
             expectedExpiration,
             "SSO",
             "123456789",
+            refreshBehavior = CredentialsRefreshBehavior.RefreshableWithStaticStability,
         ).withBusinessMetric(AwsBusinessMetric.Credentials.CREDENTIALS_SSO_LEGACY)
         assertEquals(expected, actual)
+    }
+
+    @Test
+    fun testCachesBetweenResolutions() = runTest {
+        // 34 minutes of lifetime, so both resolutions below land well inside the refresh window.
+        val expectedExpiration = Instant.fromIso8601("2020-10-16T04:30:00Z")
+
+        val serviceResp = """
+        {
+           "roleCredentials": {
+              "accessKeyId": "AKID",
+              "secretAccessKey": "secret",
+              "sessionToken": "session-token",
+              "expiration": ${expectedExpiration.epochMilliseconds}
+           }
+        }
+        """
+
+        // A single expectation: a second `GetRoleCredentials` call would fail the connection assertion below.
+        val engine = buildTestConnection {
+            expect(
+                HttpResponse(HttpStatusCode.OK, Headers.Empty, HttpBody.fromBytes(serviceResp.encodeToByteArray())),
+            )
+        }
+
+        val testClock = ManualClock(epoch = Instant.fromIso8601("2020-10-16T03:56:00Z"))
+
+        val contents = """
+        {
+            "accessToken": "a-token",
+            "expiresAt": "2020-10-16T05:20:00Z",
+            "startUrl": "https://cached-response"
+        }
+        """
+
+        val key = getCacheFilename("https://cached-response")
+
+        val testPlatform = TestPlatformProvider.of(
+            env = mapOf("HOME" to "/home"),
+            fs = mapOf("/home/.aws/sso/cache/$key" to TestFile(contents)),
+        )
+
+        val provider = SsoCredentialsProvider(
+            accountId = "123456789",
+            roleName = "TestRole",
+            startUrl = "https://cached-response",
+            ssoRegion = "us-east-2",
+            httpClient = engine,
+            platformProvider = testPlatform,
+            clock = testClock,
+        )
+
+        assertEquals(provider.resolve(), provider.resolve())
+        engine.assertRequests()
     }
 }
