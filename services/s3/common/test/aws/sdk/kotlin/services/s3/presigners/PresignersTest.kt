@@ -6,6 +6,7 @@ package aws.sdk.kotlin.services.s3.presigners
 
 import aws.sdk.kotlin.runtime.auth.credentials.StaticCredentialsProvider
 import aws.sdk.kotlin.services.s3.S3Client
+import aws.sdk.kotlin.services.s3.model.ChecksumAlgorithm
 import aws.sdk.kotlin.services.s3.model.GetPartRequest
 import aws.sdk.kotlin.services.s3.model.ObjectCannedAcl
 import aws.sdk.kotlin.services.s3.model.PutObjectRequest
@@ -102,6 +103,38 @@ class PresignersTest {
         assertEquals("test-upload-id", params["uploadId"]?.single())
         assertEquals("1", params["partNumber"]?.single())
         assertEquals(HttpMethod.PUT, presigned.method)
+    }
+
+    @Test
+    fun testPresignPutObjectSignsChecksumHeaders() = runTest {
+        val req = PutObjectRequest {
+            bucket = "foo"
+            key = "bar"
+            checksumAlgorithm = ChecksumAlgorithm.Crc32
+            checksumCrc32 = "dBBx+Q=="
+        }
+
+        val presigned = testClient().use { s3 -> s3.presignPutObject(req, 1.days) }
+        val signedHeaders = presigned.url.parameters.decodedParameters["X-Amz-SignedHeaders"]!!.single().split(';')
+
+        // S3 validates checksums sent as headers but ignores checksum query parameters
+        assertEquals("CRC32", presigned.headers["x-amz-sdk-checksum-algorithm"])
+        assertEquals("dBBx+Q==", presigned.headers["x-amz-checksum-crc32"])
+        assertTrue(signedHeaders.containsAll(listOf("x-amz-checksum-crc32", "x-amz-sdk-checksum-algorithm")), "$signedHeaders")
+    }
+
+    @Test
+    fun testPresignPutObjectHasNoDefaultChecksum() = runTest {
+        val req = PutObjectRequest {
+            bucket = "foo"
+            key = "bar"
+        }
+
+        val presigned = testClient().use { s3 -> s3.presignPutObject(req, 1.days) }
+        val params = presigned.url.parameters.decodedParameters
+
+        assertTrue(params.keys.none { it.startsWith("x-amz-checksum-") || it == "x-amz-sdk-checksum-algorithm" }, "$params")
+        assertTrue(presigned.headers.names().none { it.startsWith("x-amz-checksum-") }, "${presigned.headers}")
     }
 
     private fun testClient() = S3Client {

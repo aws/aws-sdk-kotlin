@@ -13,6 +13,8 @@ description = "AWS SDK for Kotlin's checksums codegen test suite"
 smithyBuild {
     listOf(
         CodegenTest("checksums", Model("checksums.smithy"), "aws.sdk.kotlin.test#TestService"),
+        // The model and test cases in src/test/resources/sep are copied unchanged from the flexible checksums SEP
+        CodegenTest("sep", Model("test-model.smithy", "src/test/resources/sep/"), "test#TestService"),
     ).forEach { test ->
         projections.register(test.name) {
             imports = listOf(layout.projectDirectory.file(test.model.path + test.model.fileName).asFile.absolutePath)

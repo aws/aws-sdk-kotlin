@@ -13,6 +13,7 @@ import aws.smithy.kotlin.runtime.content.toByteArray
 import aws.smithy.kotlin.runtime.http.SdkHttpClient
 import aws.smithy.kotlin.runtime.http.complete
 import aws.smithy.kotlin.runtime.http.toByteStream
+import aws.smithy.kotlin.runtime.io.use
 import kotlinx.coroutines.runBlocking
 import kotlin.random.Random
 import kotlin.test.*
@@ -85,21 +86,26 @@ class S3GetPartTest {
         part: UploadedPart,
         expectedStatus: MultipartUploadStatus,
     ) {
-        getPart(
-            GetPartRequest {
-                bucket = testBucket
-                key = objKey
-                this.uploadId = uploadId
-                partNumber = part.partNumber
-                checksumMode = ChecksumMode.Enabled
-            },
-        ) { resp ->
-            assertContentEquals(part.bytes, resp.body!!.toByteArray(), "part ${part.partNumber} body")
-            assertEquals(part.bytes.size.toLong(), resp.contentLength)
-            assertEquals(assertNotNull(part.eTag), resp.eTag)
-            assertEquals(assertNotNull(part.checksumCrc32), resp.checksumCrc32)
-            assertEquals(expectedStatus, resp.multipartUploadStatus)
+        // The checksum mode is left unset to check that the SDK enables it by default
+        val recorder = ChecksumModeRecorder()
+        withConfig { interceptors += recorder }.use { s3 ->
+            s3.getPart(
+                GetPartRequest {
+                    bucket = testBucket
+                    key = objKey
+                    this.uploadId = uploadId
+                    partNumber = part.partNumber
+                },
+            ) { resp ->
+                assertContentEquals(part.bytes, resp.body!!.toByteArray(), "part ${part.partNumber} body")
+                assertEquals(part.bytes.size.toLong(), resp.contentLength)
+                assertEquals(assertNotNull(part.eTag), resp.eTag)
+                assertEquals(assertNotNull(part.checksumCrc32), resp.checksumCrc32)
+                assertEquals(expectedStatus, resp.multipartUploadStatus)
+            }
         }
+        assertEquals("ENABLED", recorder.checksumModeSent, "part ${part.partNumber} checksum mode")
+        assertEquals("x-amz-checksum-crc32", recorder.validatedChecksumHeader, "part ${part.partNumber} validated checksum")
     }
 
     @Test
