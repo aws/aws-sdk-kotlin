@@ -1,5 +1,13 @@
 # Changelog
 
+## [1.10.4] - 12/30/2026
+
+### Features
+* (**bedrockagentcorecontrol**) Prompt Caching support for custom evaluators
+* (**connect**) Amazon Connect now supports agent proficiency levels from 0 to 10. New SearchTaskTemplates API allows for users to search for task templates based on task template name, task template description, field names, and field descriptions. CreateTaskTemplate now supports tag-on-create capabilities.
+* (**emrcontainers**) This feature adds managedLogs and the S3 log encryptionKeyArn to job template monitoring configuration.
+* (**sagemaker**) Adds the SecurityConfig parameter to CreateHub and DescribeHub to encrypt hub content with a customer managed AWS KMS key. Adds the IncludedData parameter to DescribeHubContent. Set it to MetadataOnly to retrieve metadata without decrypt permission on the key (default AllData returns full content).
+
 ## [1.10.3] - 12/29/2026
 
 ### Features
