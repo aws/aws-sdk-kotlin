@@ -29,8 +29,8 @@ import aws.smithy.kotlin.runtime.http.*
 import aws.smithy.kotlin.runtime.http.auth.sigV4
 import aws.smithy.kotlin.runtime.http.engine.HttpClientEngine
 import aws.smithy.kotlin.runtime.http.interceptors.ChecksumMismatchException
-import aws.smithy.kotlin.runtime.http.interceptors.FlexibleChecksumsResponseInterceptor
 import aws.smithy.kotlin.runtime.http.interceptors.HttpInterceptor
+import aws.smithy.kotlin.runtime.http.interceptors.ResponseChecksumAttributes
 import aws.smithy.kotlin.runtime.http.operation.HttpDeserializer
 import aws.smithy.kotlin.runtime.http.operation.HttpSerializer
 import aws.smithy.kotlin.runtime.http.operation.SdkHttpOperation
@@ -51,14 +51,9 @@ import kotlin.test.*
  * Runs the test cases defined by the flexible checksums SEP against a client generated from the SEP's test model.
  */
 class SepTestCasesTest {
-    // The runtime doesn't support these algorithms yet, so their cases are skipped
-    private val unsupportedAlgorithms = Regex("crc64nvme|sha512|xxhash", RegexOption.IGNORE_CASE)
-
     private fun cases(file: String): List<ObjectNode> {
         val text = checkNotNull(this::class.java.getResource("/sep/$file")) { "missing test case file $file" }.readText()
-        return Node.parse(text).expectArrayNode().elements
-            .map { it.expectObjectNode() }
-            .filterNot { unsupportedAlgorithms.containsMatchIn(Node.printJson(it)) }
+        return Node.parse(text).expectArrayNode().elements.map { it.expectObjectNode() }
     }
 
     private fun ObjectNode.string(name: String): String? = getStringMember(name).map { it.value }.orElse(null)
@@ -275,7 +270,7 @@ class SepTestCasesTest {
             assertEquals("success", case.getObjectMember("expect").get().string("kind"), doc)
             op.roundTrip(client, Unit)
             // Composite checksums are not validated
-            assertNull(op.context.getOrNull(FlexibleChecksumsResponseInterceptor.ChecksumHeaderValidated), doc)
+            assertNull(op.context.getOrNull(ResponseChecksumAttributes.ValidatedChecksumHeader), doc)
         }
     }
 
@@ -288,7 +283,7 @@ class SepTestCasesTest {
             var validatedHeader: String? = null
             val reader = object : HttpInterceptor {
                 override fun readAfterExecution(context: ResponseInterceptorContext<Any, Any, HttpRequest?, HttpResponse?>) {
-                    validatedHeader = context.executionContext.getOrNull(FlexibleChecksumsResponseInterceptor.ChecksumHeaderValidated)
+                    validatedHeader = context.executionContext.getOrNull(ResponseChecksumAttributes.ValidatedChecksumHeader)
                 }
             }
             val engine = engine(captured, responseHeaders, case.string("responsePayload")!!.encodeToByteArray())

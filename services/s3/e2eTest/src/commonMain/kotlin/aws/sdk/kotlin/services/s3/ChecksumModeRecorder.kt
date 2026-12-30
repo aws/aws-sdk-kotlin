@@ -6,8 +6,8 @@ package aws.sdk.kotlin.e2etest
 
 import aws.smithy.kotlin.runtime.client.ProtocolRequestInterceptorContext
 import aws.smithy.kotlin.runtime.client.ResponseInterceptorContext
-import aws.smithy.kotlin.runtime.http.interceptors.FlexibleChecksumsResponseInterceptor
 import aws.smithy.kotlin.runtime.http.interceptors.HttpInterceptor
+import aws.smithy.kotlin.runtime.http.interceptors.ResponseChecksumAttributes
 import aws.smithy.kotlin.runtime.http.request.HttpRequest
 import aws.smithy.kotlin.runtime.http.response.HttpResponse
 
@@ -27,6 +27,6 @@ internal class ChecksumModeRecorder : HttpInterceptor {
     }
 
     override fun readAfterExecution(context: ResponseInterceptorContext<Any, Any, HttpRequest?, HttpResponse?>) {
-        validatedChecksumHeader = context.executionContext.getOrNull(FlexibleChecksumsResponseInterceptor.ChecksumHeaderValidated)
+        validatedChecksumHeader = context.executionContext.getOrNull(ResponseChecksumAttributes.ValidatedChecksumHeader)
     }
 }

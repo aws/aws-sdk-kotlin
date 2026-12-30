@@ -12,9 +12,10 @@ import aws.smithy.kotlin.runtime.client.ResponseInterceptorContext
 import aws.smithy.kotlin.runtime.content.ByteStream
 import aws.smithy.kotlin.runtime.content.toByteArray
 import aws.smithy.kotlin.runtime.hashing.Crc32
+import aws.smithy.kotlin.runtime.hashing.Crc64Nvme
 import aws.smithy.kotlin.runtime.hashing.hash
-import aws.smithy.kotlin.runtime.http.interceptors.FlexibleChecksumsResponseInterceptor
 import aws.smithy.kotlin.runtime.http.interceptors.HttpInterceptor
+import aws.smithy.kotlin.runtime.http.interceptors.ResponseChecksumAttributes
 import aws.smithy.kotlin.runtime.http.request.HttpRequest
 import aws.smithy.kotlin.runtime.http.response.HttpResponse
 import aws.smithy.kotlin.runtime.io.use
@@ -75,6 +76,33 @@ class S3ExpressFlexibleChecksumsTest {
         assertEquals(payload.hash(Crc32()).encodeBase64String(), put.headers["x-amz-checksum-crc32"])
         assertEquals("x-amz-checksum-crc32", recorder.validatedChecksumHeader)
     }
+
+    @Test
+    fun testCrc64Nvme(): Unit = runBlocking {
+        val payload = Random.nextBytes(1024)
+        val expected = payload.hash(Crc64Nvme()).encodeBase64String()
+        val recorder = ExpressChecksumRecorder()
+        client.withConfig { interceptors += recorder }.use {
+            val putResp = it.putObject {
+                bucket = testBucket
+                key = "crc64nvme"
+                body = ByteStream.fromBytes(payload)
+                checksumAlgorithm = ChecksumAlgorithm.Crc64Nvme
+            }
+            assertEquals(expected, putResp.checksumCrc64Nvme)
+
+            it.getObject(
+                GetObjectRequest {
+                    bucket = testBucket
+                    key = "crc64nvme"
+                },
+            ) { resp ->
+                assertContentEquals(payload, resp.body!!.toByteArray())
+                assertEquals(expected, resp.checksumCrc64Nvme)
+            }
+        }
+        assertEquals("x-amz-checksum-crc64nvme", recorder.validatedChecksumHeader)
+    }
 }
 
 private class ExpressChecksumRecorder : HttpInterceptor {
@@ -88,6 +116,6 @@ private class ExpressChecksumRecorder : HttpInterceptor {
     }
 
     override fun readAfterExecution(context: ResponseInterceptorContext<Any, Any, HttpRequest?, HttpResponse?>) {
-        validatedChecksumHeader = context.executionContext.getOrNull(FlexibleChecksumsResponseInterceptor.ChecksumHeaderValidated)
+        validatedChecksumHeader = context.executionContext.getOrNull(ResponseChecksumAttributes.ValidatedChecksumHeader)
     }
 }
